@@ -111,7 +111,19 @@ class DesignerController
             redirect(APP_URL . '/designer/dashboard');
         }
 
-        $title = 'Pesanan #' . e($order['order_code']);
+        $attachments = $this->db->prepare('
+            SELECT a.id, a.original_name, a.file_path, a.file_size, a.created_at, u.name AS uploader_name
+            FROM order_attachments a
+            JOIN users u ON a.uploaded_by = u.id
+            WHERE a.order_id = ?
+            ORDER BY a.created_at DESC
+        ');
+        $attachments->execute([$id]);
+        $attachments = $attachments->fetchAll();
+
+        $title = 'Pesanan #' . $order['order_code'];
+        $unreadCount = NotificationHelper::unreadCount($userId);
+        $recentNotifications = NotificationHelper::recent($userId);
         require VIEW_PATH . '/designer/order-detail.php';
     }
 
@@ -139,7 +151,7 @@ class DesignerController
 
         if (!in_array($status, $allowedStatuses)) {
             Session::flash('error', 'Status tidak valid.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/dashboard');
+            redirectBack(APP_URL . '/designer/orders/' . $id);
         }
 
         $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
@@ -149,7 +161,7 @@ class DesignerController
         logAudit('order', $id, 'status_update', ['status' => $status]);
 
         Session::flash('success', 'Status pesanan berhasil diperbarui.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirectBack(APP_URL . '/designer/orders/' . $id);
     }
 
     /**
@@ -160,6 +172,7 @@ class DesignerController
         Session::requirePermission('upload_assets');
         verifyCsrf();
         $userId = Session::userId();
+        $back   = APP_URL . '/designer/orders/' . $orderId;
 
         // Cek akses
         if (!RolePermission::canAccessOrder($orderId)) {
@@ -169,7 +182,7 @@ class DesignerController
 
         if (!isset($_FILES['asset']) || $_FILES['asset']['error'] !== UPLOAD_ERR_OK) {
             Session::flash('error', 'File wajib dipilih.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack($back);
         }
 
         $file = $_FILES['asset'];
@@ -178,7 +191,7 @@ class DesignerController
         $maxSize = 10 * 1024 * 1024;
         if ($file['size'] > $maxSize) {
             Session::flash('error', 'Ukuran file maksimal 10MB.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack($back);
         }
 
         // Whitelist ekstensi — file eksekusi (php, html, js, dll) TIDAK diizinkan sama sekali,
@@ -187,7 +200,7 @@ class DesignerController
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if (!in_array($ext, $allowedExtensions, true)) {
             Session::flash('error', 'Tipe file tidak diizinkan. Gunakan: ' . implode(', ', $allowedExtensions) . '.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack($back);
         }
 
         // Verifikasi MIME type sebenarnya (bukan cuma percaya ekstensi/nama file dari client),
@@ -203,13 +216,16 @@ class DesignerController
         finfo_close($finfo);
         if (!in_array($mimeType, $allowedMimes, true)) {
             Session::flash('error', 'File tidak valid atau rusak.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack($back);
         }
 
-        // Simpan file ke folder uploads
-        $uploadDir = ROOT_PATH . '/public/uploads/assets/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
+        // Simpan di luar document root: file klien tidak boleh bisa diunduh
+        // hanya dengan menebak/membagikan URL. Unduhan lewat OrderFileController.
+        $relativeDir = 'order-assets/' . $orderId;
+        $uploadDir   = PRIVATE_UPLOAD_PATH . '/' . $relativeDir . '/';
+        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0750, true) && !is_dir($uploadDir)) {
+            Session::flash('error', 'Folder penyimpanan tidak bisa dibuat.');
+            redirectBack($back);
         }
 
         // Nama file acak (bukan dari input user) — hindari path traversal & penebakan nama file
@@ -218,18 +234,22 @@ class DesignerController
 
         if (!move_uploaded_file($file['tmp_name'], $filePath)) {
             Session::flash('error', 'Gagal upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack($back);
         }
 
         // Simpan path ke database
+        $originalName = mb_substr(basename((string) $file['name']), 0, 255);
         $stmt = $this->db->prepare('
-            INSERT INTO order_attachments (order_id, uploaded_by, file_path, created_at)
-            VALUES (?, ?, ?, NOW())
+            INSERT INTO order_attachments (order_id, uploaded_by, file_path, original_name, mime_type, file_size, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, NOW())
         ');
-        $stmt->execute([$orderId, $userId, 'assets/' . $fileName]);
+        $stmt->execute([$orderId, $userId, $relativeDir . '/' . $fileName, $originalName, $mimeType, (int) $file['size']]);
+
+        require_once ROOT_PATH . '/app/helpers/AuditLog.php';
+        logAudit('order', $orderId, 'upload_asset', ['file' => $originalName]);
 
         Session::flash('success', 'File berhasil diunggah.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirectBack($back);
     }
 
     /**
@@ -254,6 +274,8 @@ class DesignerController
         $orders = $orders->fetchAll();
 
         $title = 'Pesanan Pending Review';
+        $unreadCount = NotificationHelper::unreadCount($userId);
+        $recentNotifications = NotificationHelper::recent($userId);
         require VIEW_PATH . '/designer/pending-review.php';
     }
 }

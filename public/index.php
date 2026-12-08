@@ -89,6 +89,9 @@ $routes = [
         '/designer/orders/{id}' => ['DesignerController','viewOrder'],
         '/designer/pending'   => ['DesignerController','pendingReview'],
 
+        // Unduhan lampiran order (dicek hak aksesnya, file di luar public/)
+        '/orders/{id}/files/{fileId}' => ['OrderFileController', 'download'],
+
         '/manager/dashboard'  => ['ManagerController', 'dashboard'],
         '/manager/orders'     => ['ManagerController', 'orders'],
         '/manager/orders/{id}/edit' => ['ManagerController','editOrder'],

@@ -89,7 +89,7 @@ class OrderController
 
         if (!$serviceId || empty($briefDescription)) {
             Session::flash('error', 'Mohon isi semua field yang diperlukan.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/services');
+            redirectBack(APP_URL . '/services');
         }
 
         // Validasi service

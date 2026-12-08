@@ -79,6 +79,43 @@ class RolePermission
     ];
 
     /**
+     * Role yang boleh DIKELOLA (diubah role-nya / diaktifkan / dinonaktifkan) oleh tiap role.
+     * Terpisah dari ROLE_HIERARCHY (yang mengatur pewarisan permission).
+     * Admin tidak boleh menyentuh admin lain atau owner, dan tidak bisa menaikkan siapa pun
+     * menjadi admin/owner. Hanya owner yang bisa mengelola admin dan owner.
+     */
+    const MANAGEABLE_ROLES = [
+        'owner' => ['client', 'designer', 'manager', 'finance', 'admin', 'owner'],
+        'admin' => ['client', 'designer', 'manager', 'finance'],
+    ];
+
+    /**
+     * Role yang boleh diberikan oleh $actorRole (key => label, urutan sama dengan ROLES).
+     */
+    public static function assignableRoles(string $actorRole): array
+    {
+        $allowed = self::MANAGEABLE_ROLES[$actorRole] ?? [];
+        return array_filter(
+            self::ROLES,
+            static fn (string $role): bool => in_array($role, $allowed, true),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
+     * Apakah $actor boleh mengelola akun $target (ubah role / status aktif).
+     * Tidak ada yang boleh mengubah role atau menonaktifkan akunnya sendiri.
+     */
+    public static function canManageUser(array $actor, array $target): bool
+    {
+        if ((int) ($actor['id'] ?? 0) === (int) ($target['id'] ?? -1)) {
+            return false;
+        }
+        $allowed = self::MANAGEABLE_ROLES[$actor['role'] ?? ''] ?? [];
+        return in_array($target['role'] ?? '', $allowed, true);
+    }
+
+    /**
      * Check apakah user memiliki permission tertentu
      */
     public static function can(string $permission, ?array $user = null): bool

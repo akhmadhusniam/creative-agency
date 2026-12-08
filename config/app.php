@@ -34,7 +34,10 @@ date_default_timezone_set(APP_TIMEZONE);
 // Path
 define('ROOT_PATH',    dirname(__DIR__));
 define('PUBLIC_PATH',  ROOT_PATH . '/public');
-define('UPLOAD_PATH',  ROOT_PATH . '/uploads');
+// File publik (cover portofolio, thumbnail layanan) — disajikan langsung lewat APP_URL/uploads
+define('UPLOAD_PATH',  PUBLIC_PATH . '/uploads');
+// File privat (aset order klien) — di luar document root, hanya bisa diunduh lewat controller
+define('PRIVATE_UPLOAD_PATH', ROOT_PATH . '/storage/uploads');
 define('VIEW_PATH',    ROOT_PATH . '/app/views');
 
 // Session
@@ -52,7 +55,8 @@ define('MIDTRANS_CLIENT_KEY', getenv('MIDTRANS_CLIENT_KEY') ?: 'YOUR_CLIENT_KEY'
 define('MIDTRANS_ENV',        getenv('MIDTRANS_ENV')        ?: 'sandbox'); // sandbox | production
 
 define('XENDIT_SECRET_KEY',   getenv('XENDIT_SECRET_KEY')   ?: 'YOUR_XENDIT_KEY');
-define('XENDIT_WEBHOOK_TOKEN', getenv('XENDIT_WEBHOOK_TOKEN') ?: 'YOUR_XENDIT_WEBHOOK_TOKEN');
+// Tanpa nilai default: webhook Xendit menolak semua request selama token belum diisi di .env
+define('XENDIT_WEBHOOK_TOKEN', getenv('XENDIT_WEBHOOK_TOKEN') ?: '');
 
 // Mail
 define('MAIL_FROM',      getenv('MAIL_FROM')      ?: 'no-reply@creativeagency.id');

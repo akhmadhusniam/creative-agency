@@ -10,6 +10,7 @@ require_once ROOT_PATH . '/app/helpers/Validator.php';
 require_once ROOT_PATH . '/app/helpers/MailHelper.php';
 require_once ROOT_PATH . '/app/helpers/Totp.php';
 require_once ROOT_PATH . '/app/helpers/RecoveryCodes.php';
+require_once ROOT_PATH . '/app/helpers/RateLimiter.php';
 
 class AuthController
 {
@@ -18,6 +19,19 @@ class AuthController
 
     /** Role yang WAJIB mengaktifkan 2FA */
     private const MANDATORY_2FA_ROLES = ['admin', 'owner'];
+
+    // Batas percobaan (jumlah, jendela detik)
+    private const LOGIN_MAX_PER_EMAIL = 5;     // per akun / 15 menit
+    private const LOGIN_MAX_PER_IP    = 20;    // per IP / 15 menit
+    private const LOGIN_WINDOW        = 900;
+    private const TWOFA_MAX_PER_USER  = 5;     // per akun / 15 menit
+    private const TWOFA_MAX_PER_IP    = 20;
+    private const TWOFA_WINDOW        = 900;
+    private const FORGOT_MAX_PER_EMAIL = 3;    // per email / jam
+    private const FORGOT_MAX_PER_IP    = 10;   // per IP / jam
+    private const FORGOT_WINDOW        = 3600;
+    private const REGISTER_MAX_PER_IP  = 5;    // per IP / jam
+    private const REGISTER_WINDOW      = 3600;
 
     private User $userModel;
 
@@ -40,6 +54,13 @@ class AuthController
     public function register(): void
     {
         verifyCsrf();
+
+        $ip = RateLimiter::clientIp();
+        if (RateLimiter::tooManyAttempts('register_ip', $ip, self::REGISTER_MAX_PER_IP, self::REGISTER_WINDOW)) {
+            Session::flash('errors', ['email' => ['Terlalu banyak pendaftaran dari jaringan ini. Coba lagi dalam 1 jam.']]);
+            Session::flash('old', ['name' => $_POST['name'] ?? '', 'email' => $_POST['email'] ?? '', 'phone' => $_POST['phone'] ?? '']);
+            redirect(APP_URL . '/register');
+        }
 
         $v = new Validator($_POST);
         $v->required(['name','email','password','password_confirm'])
@@ -67,6 +88,7 @@ class AuthController
             'verify_token' => $token,
         ]);
 
+        RateLimiter::hit('register_ip', $ip);
         MailHelper::sendVerification(trim($_POST['email']), trim($_POST['name']), $token);
 
         Session::flash('success', 'Registrasi berhasil! Cek email Anda untuk verifikasi akun, lalu silakan login.');
@@ -110,13 +132,25 @@ class AuthController
             redirect(APP_URL . '/login');
         }
 
+        $ip = RateLimiter::clientIp();
+        if (RateLimiter::tooManyAttempts('login_ip', $ip, self::LOGIN_MAX_PER_IP, self::LOGIN_WINDOW)
+            || RateLimiter::tooManyAttempts('login_email', $email, self::LOGIN_MAX_PER_EMAIL, self::LOGIN_WINDOW)) {
+            Session::flash('error', 'Terlalu banyak percobaan masuk. Coba lagi dalam 15 menit.');
+            Session::flash('old', ['email' => $email]);
+            redirect(APP_URL . '/login');
+        }
+
         $user = $this->userModel->findByEmail($email);
 
         if (!$user || !password_verify($password, $user['password'])) {
+            RateLimiter::hit('login_ip', $ip);
+            RateLimiter::hit('login_email', $email);
             Session::flash('error', 'Email atau password salah.');
             Session::flash('old', ['email' => $email]);
             redirect(APP_URL . '/login');
         }
+
+        RateLimiter::clear('login_email', $email);
 
         // Check apakah user aktif
         if (!$user['is_active']) {
@@ -162,6 +196,17 @@ class AuthController
             redirect(APP_URL . '/admin/2fa');
         }
 
+        // Batasi tebakan kode: per akun (berlaku lintas sesi, jadi mengulang login
+        // tidak me-reset hitungan) dan per IP.
+        $ip = RateLimiter::clientIp();
+        if (RateLimiter::tooManyAttempts('2fa_user', (string) $userId, self::TWOFA_MAX_PER_USER, self::TWOFA_WINDOW)
+            || RateLimiter::tooManyAttempts('2fa_ip', $ip, self::TWOFA_MAX_PER_IP, self::TWOFA_WINDOW)) {
+            Session::remove('2fa_pending_user_id');
+            Session::remove('2fa_pending_expires');
+            Session::flash('error', 'Terlalu banyak kode 2FA yang salah. Coba masuk lagi dalam 15 menit.');
+            redirect(APP_URL . '/login');
+        }
+
         $user = $this->userModel->findById($userId);
         if (!$user) {
             Session::flash('error', 'Akun tidak ditemukan. Silakan masuk kembali.');
@@ -183,10 +228,13 @@ class AuthController
         }
 
         if (!$verified) {
+            RateLimiter::hit('2fa_user', (string) $userId);
+            RateLimiter::hit('2fa_ip', $ip);
             Session::flash('error', 'Kode 2FA tidak valid.');
             redirect(APP_URL . '/admin/2fa');
         }
 
+        RateLimiter::clear('2fa_user', (string) $userId);
         $this->completeLogin($user);
     }
 
@@ -458,7 +506,17 @@ class AuthController
         // Selalu tampilkan pesan sukses (security: jangan bocorkan apakah email terdaftar)
         Session::flash('success', 'Jika email terdaftar, link reset password telah dikirim.');
 
-        if ($user) {
+        // Cegah email bombing & spam: jika batas terlampaui, pesan yang tampil tetap sama
+        // (tidak membocorkan apa pun), hanya email-nya yang tidak dikirim.
+        $ip = RateLimiter::clientIp();
+        $limited = RateLimiter::tooManyAttempts('forgot_ip', $ip, self::FORGOT_MAX_PER_IP, self::FORGOT_WINDOW)
+            || RateLimiter::tooManyAttempts('forgot_email', $email, self::FORGOT_MAX_PER_EMAIL, self::FORGOT_WINDOW);
+        RateLimiter::hit('forgot_ip', $ip);
+        if ($email !== '') {
+            RateLimiter::hit('forgot_email', $email);
+        }
+
+        if ($user && !$limited) {
             $token   = bin2hex(random_bytes(32));
             $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
             $this->userModel->setResetToken($user['id'], $token, $expires);

@@ -5,6 +5,11 @@
 
 class Session
 {
+    /** Key session yang menandai user sudah login */
+    private const AUTH_KEYS = ['user_id', 'user_name', 'user_role', 'user_email', 'user_department', 'user_is_active'];
+
+    private static bool $synced = false;
+
     public static function start(): void
     {
         if (session_status() === PHP_SESSION_NONE) {
@@ -18,6 +23,60 @@ class Session
             ]);
             session_start();
         }
+        self::syncUserFromDatabase();
+    }
+
+    /**
+     * Cocokkan data login di session dengan database, sekali per request.
+     * Tanpa ini, user yang dinonaktifkan atau diubah role-nya tetap memakai
+     * hak akses lama sampai session habis.
+     * - Akun dihapus / dinonaktifkan  → langsung logout.
+     * - Role berubah                  → logout, wajib login ulang (supaya aturan
+     *                                   2FA untuk role baru ikut berlaku).
+     * - Nama/email/department berubah → session diperbarui.
+     */
+    private static function syncUserFromDatabase(): void
+    {
+        if (self::$synced || !isset($_SESSION['user_id']) || !function_exists('db')) {
+            return;
+        }
+        self::$synced = true;
+
+        try {
+            $stmt = db()->prepare('SELECT name, email, role, department, is_active FROM users WHERE id = ?');
+            $stmt->execute([(int) $_SESSION['user_id']]);
+            $row = $stmt->fetch();
+        } catch (PDOException $e) {
+            error_log('Session sync failed: ' . $e->getMessage());
+            return;
+        }
+
+        if (!$row || !$row['is_active']) {
+            self::forceLogout('Akun Anda sudah tidak aktif. Hubungi admin jika ini keliru.');
+            return;
+        }
+
+        if ($row['role'] !== ($_SESSION['user_role'] ?? null)) {
+            self::forceLogout('Hak akses akun Anda telah diubah. Silakan masuk kembali.');
+            return;
+        }
+
+        $_SESSION['user_name']       = $row['name'];
+        $_SESSION['user_email']      = $row['email'];
+        $_SESSION['user_department'] = $row['department'];
+        $_SESSION['user_is_active']  = (int) $row['is_active'];
+    }
+
+    private static function forceLogout(string $message): void
+    {
+        foreach (self::AUTH_KEYS as $key) {
+            unset($_SESSION[$key]);
+        }
+        unset($_SESSION['csrf_token']);
+        if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {
+            session_regenerate_id(true);
+        }
+        self::flash('error', $message);
     }
 
     public static function set(string $key, mixed $value): void

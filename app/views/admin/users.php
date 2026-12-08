@@ -94,15 +94,19 @@ $successMsg = Session::getFlash('success');
                         </td>
                         <td><?= $user['hire_date'] ? date('d M Y', strtotime($user['hire_date'])) : '-' ?></td>
                         <td>
+                            <?php if (RolePermission::canManageUser(Session::user(), $user)): ?>
                             <div class="action-links">
-                                <a href="<?= APP_URL ?>/admin/users/<?= $user['id'] ?>/edit">Edit</a>
-                                <form method="POST" action="<?= APP_URL ?>/admin/users/<?= $user['id'] ?>/toggle" style="display: inline; margin: 0;">
+                                <a href="<?= APP_URL ?>/admin/users/<?= (int) $user['id'] ?>/edit">Edit</a>
+                                <form method="POST" action="<?= APP_URL ?>/admin/users/<?= (int) $user['id'] ?>/toggle" style="display: inline; margin: 0;">
                                     <?= csrfField() ?>
                                     <button type="submit" onclick="return confirm('Apakah Anda yakin?');">
                                         <?= $user['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?>
                                     </button>
                                 </form>
                             </div>
+                            <?php else: ?>
+                            <span style="color:#999;font-size:0.85rem;">—</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

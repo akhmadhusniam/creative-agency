@@ -30,11 +30,13 @@ creative-agency/
 │   └── database.php        # PDO singleton
 ├── database/
 │   ├── migrations.sql      # ALTER + tabel audit_logs/notifications + kolom portfolio
+│   ├── 2026_12_attachments_rate_limits.sql  # Tabel order_attachments + rate_limits
 │   └── seed_sample_content.sql  # 3 portfolio + 3 testimoni contoh (is_sample = 1)
 ├── public/                 # Document root (satu-satunya folder publik)
 │   ├── index.php           # Front controller & router
 │   ├── .htaccess
-│   └── uploads/            # File upload user
+│   └── uploads/            # File upload publik (cover portofolio, thumbnail)
+├── storage/uploads/        # File privat (aset order klien), diunduh lewat /orders/{id}/files/{fileId}
 ├── install.sql             # Schema + seed + migrations (gabungan, sekali import)
 └── schema.sql              # Alternatif schema awal (tanpa migrations)
 ```
@@ -83,6 +85,16 @@ Untuk database yang sudah berjalan, jalankan migrasi lalu (opsional) isi konten 
 mysql -u root -p creative_agency < database/migrations.sql
 mysql -u root -p creative_agency < database/seed_sample_content.sql
 ```
+
+Jika database sudah pernah dimigrasi sebelumnya, cukup tambahkan tabel baru
+(lampiran order dan rate limiting):
+
+```bash
+mysql -u root -p creative_agency < database/2026_12_attachments_rate_limits.sql
+```
+
+Pastikan folder `storage/` bisa ditulis oleh user web server (mis. `www-data`);
+aset order klien disimpan di `storage/uploads/` dan tidak bisa diakses langsung lewat URL.
 
 Semua portfolio/testimoni contoh ditandai `is_sample = 1` dan tampil dengan badge
 **Sampel**/**Contoh**. Hapus atau ganti lewat `/admin/portfolio` setelah konten asli siap.

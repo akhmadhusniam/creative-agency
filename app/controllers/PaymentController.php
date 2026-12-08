@@ -86,7 +86,7 @@ class PaymentController
 
         if (isset($response['error'])) {
             Session::flash('error', 'Gagal membuat pembayaran: ' . $response['error']);
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack(APP_URL . '/dashboard/orders');
         }
 
         // Redirect ke Midtrans Snap
@@ -111,7 +111,7 @@ class PaymentController
         }
 
         Session::flash('error', 'Gagal membuat pembayaran. Silakan coba lagi.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirectBack(APP_URL . '/dashboard/orders');
     }
 
     /**
@@ -243,7 +243,7 @@ class PaymentController
         // Xendit mengirim token verifikasi di header, bukan HMAC seperti Midtrans.
         $callbackToken = $_SERVER['HTTP_X_CALLBACK_TOKEN'] ?? '';
 
-        if (!hash_equals(XENDIT_WEBHOOK_TOKEN, $callbackToken)) {
+        if (XENDIT_WEBHOOK_TOKEN === '' || !hash_equals(XENDIT_WEBHOOK_TOKEN, $callbackToken)) {
             http_response_code(401);
             die('Invalid callback token');
         }

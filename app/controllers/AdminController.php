@@ -622,8 +622,13 @@ class AdminController
             redirect(APP_URL . '/admin/users');
         }
 
-        $roles = RolePermission::getAllRoles();
-        $title = 'Edit User: ' . e($user['name']);
+        if (!RolePermission::canManageUser(Session::user(), $user)) {
+            Session::flash('error', 'Anda tidak berwenang mengubah akun ini.');
+            redirect(APP_URL . '/admin/users');
+        }
+
+        $roles = RolePermission::assignableRoles(Session::userRole() ?? '');
+        $title = 'Edit User: ' . $user['name'];
         require VIEW_PATH . '/admin/user-edit.php';
     }
 
@@ -643,21 +648,40 @@ class AdminController
             redirect(APP_URL . '/admin/users/' . $id . '/edit');
         }
 
-        $role = $_POST['role'];
-        $department = trim($_POST['department']);
-        $allowed_roles = array_keys(RolePermission::getAllRoles());
+        $target = $this->userModel->findById($id);
+        if (!$target) {
+            Session::flash('error', 'User tidak ditemukan.');
+            redirect(APP_URL . '/admin/users');
+        }
 
-        if (!in_array($role, $allowed_roles)) {
-            Session::flash('error', 'Role tidak valid.');
+        // Hierarki: admin hanya boleh mengelola client/designer/manager/finance,
+        // tidak bisa mengangkat siapa pun (termasuk dirinya) menjadi admin/owner.
+        if (!RolePermission::canManageUser(Session::user(), $target)) {
+            Session::flash('error', 'Anda tidak berwenang mengubah akun ini.');
+            redirect(APP_URL . '/admin/users');
+        }
+
+        $role = (string) $_POST['role'];
+        $department = mb_substr(trim((string) $_POST['department']), 0, 50);
+        $allowed_roles = array_keys(RolePermission::assignableRoles(Session::userRole() ?? ''));
+
+        if (!in_array($role, $allowed_roles, true)) {
+            Session::flash('error', 'Role tidak valid atau di luar wewenang Anda.');
+            redirect(APP_URL . '/admin/users/' . $id . '/edit');
+        }
+
+        if ($target['role'] === 'owner' && $role !== 'owner' && $this->isLastActiveOwner($id)) {
+            Session::flash('error', 'Owner aktif terakhir tidak bisa diturunkan role-nya.');
             redirect(APP_URL . '/admin/users/' . $id . '/edit');
         }
 
         $this->userModel->updateRole($id, $role, $department);
 
-        // Log perubahan
-        if (function_exists('logAudit')) {
-            logAudit('user', $id, 'update_role', ['role' => $role, 'department' => $department]);
-        }
+        logAudit(
+            'user', $id, 'update_role',
+            ['role' => $role, 'department' => $department],
+            ['role' => $target['role'], 'department' => $target['department'] ?? null]
+        );
 
         Session::flash('success', 'User berhasil diperbarui.');
         redirect(APP_URL . '/admin/users');
@@ -677,6 +701,16 @@ class AdminController
             redirect(APP_URL . '/admin/users');
         }
 
+        if (!RolePermission::canManageUser(Session::user(), $user)) {
+            Session::flash('error', 'Anda tidak berwenang mengubah status akun ini.');
+            redirect(APP_URL . '/admin/users');
+        }
+
+        if ($user['is_active'] && $user['role'] === 'owner' && $this->isLastActiveOwner($id)) {
+            Session::flash('error', 'Owner aktif terakhir tidak bisa dinonaktifkan.');
+            redirect(APP_URL . '/admin/users');
+        }
+
         if ($user['is_active']) {
             $this->userModel->deactivate($id);
             $msg = 'User berhasil dinonaktifkan.';
@@ -692,6 +726,16 @@ class AdminController
     }
 
     /**
+     * True jika $userId adalah satu-satunya owner yang masih aktif.
+     */
+    private function isLastActiveOwner(int $userId): bool
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM users WHERE role = "owner" AND is_active = 1 AND id != ?');
+        $stmt->execute([$userId]);
+        return (int) $stmt->fetchColumn() === 0;
+    }
+
+    /**
      * Update status order
      */
     public function updateOrderStatus(int $id): void
@@ -704,14 +748,14 @@ class AdminController
 
         if (!in_array($status, $allowedStatuses)) {
             Session::flash('error', 'Status tidak valid.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/admin/orders');
+            redirectBack(APP_URL . '/admin/orders');
         }
 
         $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
         $stmt->execute([$status, $id]);
 
         Session::flash('success', 'Status pesanan berhasil diperbarui.');
-        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/admin/orders');
+        redirectBack(APP_URL . '/admin/orders');
     }
 
     /**

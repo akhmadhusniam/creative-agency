@@ -90,8 +90,12 @@ class ManagerController
     public function orders(): void
     {
         Session::requirePermission('view_all_orders');
-        $statusFilter = $_GET['status'] ?? '';
-        $priorityFilter = $_GET['priority'] ?? '';
+        $allStatuses = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
+        $allPriorities = ['low', 'medium', 'high', 'urgent'];
+
+        // Hanya terima nilai yang dikenal; selain itu dianggap tanpa filter
+        $statusFilter = in_array($_GET['status'] ?? '', $allStatuses, true) ? $_GET['status'] : '';
+        $priorityFilter = in_array($_GET['priority'] ?? '', $allPriorities, true) ? $_GET['priority'] : '';
 
         $query = '
             SELECT o.*, u.name AS client_name, s.name AS service_name,
@@ -124,9 +128,6 @@ class ManagerController
         $stmt->execute($params);
         $orders = $stmt->fetchAll();
 
-        $allStatuses = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
-        $allPriorities = ['low', 'medium', 'high', 'urgent'];
-
         $title = 'Kelola Pesanan';
         require VIEW_PATH . '/manager/orders.php';
     }
@@ -139,13 +140,17 @@ class ManagerController
         Session::requirePermission('assign_orders');
         $order = $this->db->prepare('
             SELECT o.*, u.name AS client_name, s.name AS service_name,
-                   d.name AS designer_name, m.name AS manager_name
+                   d.name AS designer_name, m.name AS manager_name,
+                   p.id AS payment_id, p.status AS payment_status
             FROM orders o
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
             LEFT JOIN users d ON o.assigned_to = d.id
             LEFT JOIN users m ON o.manager_id = m.id
+            LEFT JOIN payments p ON p.order_id = o.id
             WHERE o.id = ?
+            ORDER BY p.id DESC
+            LIMIT 1
         ');
         $order->execute([$id]);
         $order = $order->fetch();
@@ -171,7 +176,7 @@ class ManagerController
         verifyCsrf();
 
         $v = new Validator($_POST);
-        $v->required('assigned_to');
+        $v->required(['assigned_to']);
 
         if (!$v->passes()) {
             Session::flash('errors', $v->errors());
@@ -183,6 +188,12 @@ class ManagerController
         $priority = $_POST['priority'] ?? 'medium';
         $status = $_POST['status'] ?? '';
         $deadline_date = $_POST['deadline_date'] ?? null;
+
+        if (!in_array($priority, ['low', 'medium', 'high', 'urgent'], true)
+            || !in_array($status, ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'], true)) {
+            Session::flash('error', 'Status atau prioritas tidak valid.');
+            redirect(APP_URL . '/manager/orders/' . $id . '/edit');
+        }
 
         // Cek designer valid
         if (!$this->userModel->isDesignerAvailable((int) $assigned_to)) {
@@ -253,7 +264,7 @@ class ManagerController
             $message = 'Pesanan dikembalikan untuk revisi.';
         } else {
             Session::flash('error', 'Aksi tidak valid.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirectBack(APP_URL . '/manager/orders');
         }
 
         $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
@@ -282,7 +293,7 @@ class ManagerController
         logAudit('order', $id, $action === 'approve' ? 'approve' : 'reject', ['status' => $status]);
 
         Session::flash('success', $message);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirectBack(APP_URL . '/manager/orders');
     }
 
     /**

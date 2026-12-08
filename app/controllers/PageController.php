@@ -366,6 +366,15 @@ class PageController
             $returnUrl .= '?' . http_build_query($returnParams);
         }
 
+        // Anti-spam: maksimal 5 pesan per IP per jam
+        require_once ROOT_PATH . '/app/helpers/RateLimiter.php';
+        $ip = RateLimiter::clientIp();
+        if (RateLimiter::tooManyAttempts('contact_ip', $ip, 5, 3600)) {
+            Session::flash('error', 'Terlalu banyak pesan terkirim dari jaringan ini. Coba lagi dalam 1 jam, atau hubungi kami lewat WhatsApp.');
+            Session::flash('old', $_POST);
+            redirect($returnUrl . '#form-konsultasi');
+        }
+
         $v = new Validator($_POST);
         $v->required(['name','email','body'])->email('email');
         if ($inquiryType === 'Klien Baru') {
@@ -409,6 +418,8 @@ class PageController
                 'body'    => $payload['body'],
             ]);
         }
+
+        RateLimiter::hit('contact_ip', $ip);
 
         $submittedService = null;
         if (isset($returnParams['service'])) {

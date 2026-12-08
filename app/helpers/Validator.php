@@ -72,6 +72,22 @@ function redirect(string $url): never
     exit;
 }
 
+/**
+ * Kembali ke halaman sebelumnya dengan aman.
+ * Header Referer bisa kosong (privacy setting, bookmark, request langsung) atau
+ * menunjuk ke situs lain, jadi hanya dipakai jika berasal dari APP_URL sendiri.
+ */
+function redirectBack(string $fallback): never
+{
+    $referer = $_SERVER['HTTP_REFERER'] ?? '';
+    $base    = rtrim(APP_URL, '/');
+
+    if ($referer !== '' && ($referer === $base || str_starts_with($referer, $base . '/') || str_starts_with($referer, $base . '?'))) {
+        redirect($referer);
+    }
+    redirect($fallback);
+}
+
 function e(string $str): string
 {
     return htmlspecialchars($str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -118,7 +134,7 @@ function uploadFile(array $file, string $dir, array $allowed): string|false
     $dest = UPLOAD_PATH . '/' . $dir;
     if (!is_dir($dest)) mkdir($dest, 0755, true);
 
-    $filename = uniqid('', true) . '.' . $ext;
-    move_uploaded_file($file['tmp_name'], $dest . '/' . $filename);
+    $filename = bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!move_uploaded_file($file['tmp_name'], $dest . '/' . $filename)) return false;
     return $dir . '/' . $filename;
 }
