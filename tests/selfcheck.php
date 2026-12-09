@@ -8,6 +8,7 @@ $root = dirname(__DIR__);
 require $root . '/app/helpers/Totp.php';
 require $root . '/app/helpers/RecoveryCodes.php';
 require $root . '/app/helpers/RolePermission.php';
+require $root . '/app/helpers/Validator.php';
 
 $checks = 0;
 function check(bool $ok, string $what): void
@@ -49,5 +50,14 @@ check(!RolePermission::can('manage_users', $as('manager')), 'manager tidak kelol
 check(!RolePermission::can('approve_payments', $as('designer')), 'designer tidak approve pembayaran');
 check(!RolePermission::can('view_all_orders', $as('client')), 'klien tidak lihat semua pesanan');
 check(!RolePermission::can('manage_users', $as('hacker')), 'role tak dikenal ditolak');
+
+// --- Transisi status pesanan oleh manager ---
+check(!in_array('confirmed', managerStatusOptions('pending'), true), 'manager tidak bisa melewati konfirmasi pembayaran');
+foreach (ORDER_STATUSES as $st) {
+    check(!in_array('completed', managerStatusOptions($st), true) || $st === 'completed', "manager tidak bisa set selesai dari $st");
+    check(in_array($st, managerStatusOptions($st), true), "status $st tetap bisa disimpan tanpa diubah");
+}
+check(managerStatusOptions('cancelled') === ['cancelled'], 'pesanan batal tidak bisa dibuka lagi');
+check(in_array('revision', managerStatusOptions('in_progress'), true), 'manager bisa minta revisi');
 
 echo "OK: $checks cek lolos\n";

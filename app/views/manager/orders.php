@@ -1,83 +1,60 @@
 <?php
-$orders = $orders ?? [];
-$success  = Session::getFlash('success');
-$errorMsg = Session::getFlash('error');
+// app/views/manager/orders.php — semua pesanan dengan filter status & prioritas
+$activeAdmin  = 'orders';
+$pageTitle    = $title;
+$pageSubtitle = 'Assign designer, atur jadwal, dan tinjau hasil kerja.';
+require VIEW_PATH . '/manager/_shell.php';
+$today = date('Y-m-d');
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title) ?></title>
-    <link rel="stylesheet" href="<?= APP_URL ?>/css/style.css">
-    <style>
-        .page { max-width: 1300px; margin: 2rem auto; padding: 2rem; }
-        .filters { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; align-items: center; }
-        .filters select { padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; }
-        .orders-table { width: 100%; border-collapse: collapse; background: white; }
-        .orders-table thead { background: #122A1C; color: white; }
-        .orders-table th, .orders-table td { padding: 0.85rem; text-align: left; }
-        .orders-table td { border-bottom: 1px solid #D3DBD5; }
-        .btn { padding: 0.5rem 1rem; font-size: 0.85rem; background: #122A1C; color: white; border: none; border-radius: 4px; text-decoration: none; display: inline-block; cursor: pointer; }
-        .btn-secondary { background: #E4E9E5; color: #122A1C; }
-        .alert { padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; }
-        .alert-success { background: #e7f5e7; color: #006600; }
-        .alert-error { background: #ffe7e7; color: #cc0000; }
-        .overdue { color: #cc0000; font-weight: bold; }
-        .empty-state { text-align: center; padding: 3rem; color: #999; }
-    </style>
-</head>
-<body>
-    <div class="page">
-        <p><a href="<?= APP_URL ?>/manager/dashboard" class="btn btn-secondary">← Dashboard</a></p>
-        <h1><?= e($title) ?></h1>
+<style>
+.filters{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
+.filters select{font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;background:#fff}
+</style>
 
-        <?php if ($success): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
-        <?php if ($errorMsg): ?><div class="alert alert-error"><?= e($errorMsg) ?></div><?php endif; ?>
+<div class="card">
+  <form method="GET" class="filters">
+    <select name="status" aria-label="Filter status">
+      <option value="">Semua status</option>
+      <?php foreach (ORDER_STATUS_LABELS as $key => $label): ?>
+        <option value="<?= $key ?>" <?= $statusFilter === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <select name="priority" aria-label="Filter prioritas">
+      <option value="">Semua prioritas</option>
+      <?php foreach (ORDER_PRIORITY_LABELS as $key => $label): ?>
+        <option value="<?= $key ?>" <?= $priorityFilter === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+    <button type="submit" class="btn btn-primary">Terapkan</button>
+    <?php if ($statusFilter || $priorityFilter): ?><a href="<?= APP_URL ?>/manager/orders" class="btn btn-ghost">Reset</a><?php endif; ?>
+  </form>
 
-        <form method="GET" class="filters">
-            <select name="status">
-                <option value="">Semua status</option>
-                <?php foreach ($allStatuses as $s): ?>
-                    <option value="<?= $s ?>" <?= $statusFilter === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <select name="priority">
-                <option value="">Semua prioritas</option>
-                <?php foreach ($allPriorities as $p): ?>
-                    <option value="<?= $p ?>" <?= $priorityFilter === $p ? 'selected' : '' ?>><?= ucfirst($p) ?></option>
-                <?php endforeach; ?>
-            </select>
-            <button type="submit" class="btn">Filter</button>
-        </form>
-
-        <?php if (empty($orders)): ?>
-            <div class="empty-state">Tidak ada pesanan.</div>
-        <?php else: ?>
-            <table class="orders-table">
-                <thead>
-                    <tr><th>Order Code</th><th>Klien</th><th>Jasa</th><th>Designer</th><th>Status</th><th>Prioritas</th><th>Deadline</th><th>Aksi</th></tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($orders as $order): ?>
-                        <?php $late = !empty($order['deadline_date']) && strtotime($order['deadline_date']) < time()
-                            && !in_array($order['status'], ['completed', 'cancelled'], true); ?>
-                        <tr>
-                            <td><strong><?= e($order['order_code']) ?></strong></td>
-                            <td><?= e($order['client_name']) ?></td>
-                            <td><?= e($order['service_name']) ?></td>
-                            <td><?= e($order['designer_name'] ?? '-') ?></td>
-                            <td><?= e(ucfirst($order['status'])) ?></td>
-                            <td><?= e(ucfirst($order['priority'] ?? 'medium')) ?></td>
-                            <td class="<?= $late ? 'overdue' : '' ?>">
-                                <?= !empty($order['deadline_date']) ? date('d M Y', strtotime($order['deadline_date'])) : '-' ?>
-                            </td>
-                            <td><a href="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/edit" class="btn">Edit</a></td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        <?php endif; ?>
+  <?php if (!$orders): ?>
+    <div class="empty"><h3>Tidak ada pesanan</h3></div>
+  <?php else: ?>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Kode</th><th>Klien</th><th>Layanan</th><th>Designer</th><th>Status</th><th>Prioritas</th><th>Deadline</th><th></th></tr></thead>
+        <tbody>
+          <?php foreach ($orders as $o):
+            $late = !empty($o['deadline_date']) && $o['deadline_date'] < $today && !in_array($o['status'], ['completed', 'cancelled'], true); ?>
+            <tr>
+              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><?= e($o['client_name']) ?></td>
+              <td><?= e($o['service_name']) ?></td>
+              <td><?= $o['designer_name'] ? e($o['designer_name']) : '<span class="late">Belum di-assign</span>' ?></td>
+              <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
+              <td><span class="badge badge-<?= e($o['priority']) ?>"><?= e(ORDER_PRIORITY_LABELS[$o['priority']] ?? $o['priority']) ?></span></td>
+              <td class="<?= $late ? 'late' : '' ?>"><?= !empty($o['deadline_date']) ? date('d M Y', strtotime($o['deadline_date'])) . ($late ? ' · terlambat' : '') : '—' ?></td>
+              <td><a href="<?= APP_URL ?>/manager/orders/<?= (int) $o['id'] ?>/edit" class="btn btn-sm">Buka</a></td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
     </div>
+  <?php endif; ?>
+</div>
+
+</main>
 </body>
 </html>

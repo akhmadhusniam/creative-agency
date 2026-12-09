@@ -31,19 +31,18 @@ class ManagerController
     public function dashboard(): void
     {
         Session::requirePermission('view_team_dashboard');
-        // Statistics
-        $totalOrders = $this->db->query('SELECT COUNT(*) FROM orders')->fetchColumn();
-        $pendingOrders = $this->db->query(
-            'SELECT COUNT(*) FROM orders WHERE status = "pending"'
-        )->fetchColumn();
-        $inProgressOrders = $this->db->query(
-            'SELECT COUNT(*) FROM orders WHERE status = "in_progress"'
-        )->fetchColumn();
-        $completedOrders = $this->db->query(
-            'SELECT COUNT(*) FROM orders WHERE status = "completed"'
-        )->fetchColumn();
 
-        // Recent orders
+        // Angka yang perlu ditindaklanjuti manager (pesanan aktif = belum selesai/batal).
+        $stats = $this->db->query('
+            SELECT
+                SUM(assigned_to IS NULL AND status NOT IN ("completed", "cancelled")) AS unassigned,
+                SUM(status = "in_progress") AS in_progress,
+                SUM(status = "revision") AS revision,
+                SUM(deadline_date < CURDATE() AND status NOT IN ("completed", "cancelled")) AS overdue
+            FROM orders
+        ')->fetch();
+        $stats = array_map('intval', $stats);
+
         $recentOrders = $this->db->query('
             SELECT o.*, u.name AS client_name, s.name AS service_name,
                    d.name AS designer_name, p.status AS payment_status
@@ -56,32 +55,38 @@ class ManagerController
             LIMIT 10
         ')->fetchAll();
 
-        // Designer workload
-        $designerWorkload = $this->db->query('
-            SELECT u.id, u.name, COUNT(o.id) AS active_orders,
-                   SUM(CASE WHEN o.status = "in_progress" THEN 1 ELSE 0 END) AS in_progress,
-                   SUM(CASE WHEN o.priority = "urgent" THEN 1 ELSE 0 END) AS urgent_orders
-            FROM users u
-            LEFT JOIN orders o ON u.id = o.assigned_to AND o.status != "cancelled"
-            WHERE u.role = "designer" AND u.is_active = 1
-            GROUP BY u.id
-            ORDER BY active_orders DESC
-        ')->fetchAll();
+        $designerWorkload = $this->workload();
 
-        // Overdue orders
         $overdueOrders = $this->db->query('
             SELECT o.*, u.name AS client_name, d.name AS designer_name
             FROM orders o
             JOIN users u ON o.user_id = u.id
             LEFT JOIN users d ON o.assigned_to = d.id
-            WHERE o.deadline_date < NOW() AND o.status NOT IN ("completed", "cancelled")
+            WHERE o.deadline_date < CURDATE() AND o.status NOT IN ("completed", "cancelled")
             ORDER BY o.deadline_date ASC
         ')->fetchAll();
 
-        $title = 'Manager Dashboard';
-        $unreadCount = NotificationHelper::unreadCount(Session::userId());
-        $recentNotifications = NotificationHelper::recent(Session::userId());
+        $title = 'Dashboard Manager';
         require VIEW_PATH . '/manager/dashboard.php';
+    }
+
+    /**
+     * Beban kerja designer aktif: hanya pesanan yang masih harus dikerjakan.
+     */
+    private function workload(): array
+    {
+        return $this->db->query('
+            SELECT u.id, u.name, u.email, u.department,
+                   COUNT(o.id) AS active_orders,
+                   SUM(o.status = "in_progress") AS in_progress,
+                   SUM(o.status = "revision") AS revision,
+                   SUM(o.priority IN ("high", "urgent")) AS urgent_orders
+            FROM users u
+            LEFT JOIN orders o ON u.id = o.assigned_to AND o.status IN ("confirmed", "in_progress", "revision")
+            WHERE u.role = "designer" AND u.is_active = 1
+            GROUP BY u.id
+            ORDER BY active_orders DESC, u.name
+        ')->fetchAll();
     }
 
     /**
@@ -108,12 +113,12 @@ class ManagerController
 
         $params = [];
 
-        if ($statusFilter) {
+        if (in_array($statusFilter, ORDER_STATUSES, true)) {
             $query .= ' AND o.status = ?';
             $params[] = $statusFilter;
         }
 
-        if ($priorityFilter) {
+        if (in_array($priorityFilter, ORDER_PRIORITIES, true)) {
             $query .= ' AND o.priority = ?';
             $params[] = $priorityFilter;
         }
@@ -123,9 +128,6 @@ class ManagerController
         $stmt = $this->db->prepare($query);
         $stmt->execute($params);
         $orders = $stmt->fetchAll();
-
-        $allStatuses = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
-        $allPriorities = ['low', 'medium', 'high', 'urgent'];
 
         $title = 'Kelola Pesanan';
         require VIEW_PATH . '/manager/orders.php';
@@ -160,130 +162,132 @@ class ManagerController
         $designers = $this->userModel->findByRole('designer');
         $managers = $this->userModel->findByRole('manager');
 
-        $title = 'Edit Pesanan #' . e($order['order_code']);
+        $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/manager/order-edit.php';
     }
 
     /**
-     * Update order
+     * Update order: assign designer, jadwal, dan status sesuai managerStatusOptions().
      */
     public function updateOrder(int $id): void
     {
         Session::requirePermission('assign_orders');
         verifyCsrf();
+        $back = APP_URL . '/manager/orders/' . $id . '/edit';
 
-        $v = new Validator($_POST);
-        $v->required(['assigned_to']);
-
-        if (!$v->passes()) {
-            Session::flash('errors', $v->errors());
-            redirect(APP_URL . '/manager/orders/' . $id . '/edit');
+        $current = $this->db->prepare('SELECT assigned_to, status, order_code FROM orders WHERE id = ?');
+        $current->execute([$id]);
+        $current = $current->fetch();
+        if (!$current) {
+            Session::flash('error', 'Pesanan tidak ditemukan.');
+            redirect(APP_URL . '/manager/orders');
         }
 
-        $assigned_to = $_POST['assigned_to'];
-        $manager_id = $_POST['manager_id'] ?? null;
-        $priority = $_POST['priority'] ?? 'medium';
-        $status = $_POST['status'] ?? '';
-        $deadline_date = $_POST['deadline_date'] ?? null;
-
+        if (empty($_POST['assigned_to'])) {
+            Session::flash('error', 'Pilih designer untuk pesanan ini.');
+            redirect($back);
+        }
         if ($error = orderUpdateError($_POST)) {
             Session::flash('error', $error);
-            redirect(APP_URL . '/manager/orders/' . $id . '/edit');
+            redirect($back);
+        }
+        $status = $_POST['status'];
+        if (!in_array($status, managerStatusOptions($current['status']), true)) {
+            Session::flash('error', 'Perubahan status ini tidak diizinkan. "Siap dikerjakan" diatur finance, "Selesai" lewat tombol Setujui.');
+            redirect($back);
         }
 
+        $assignedTo = (int) $_POST['assigned_to'];
         $updates = [
-            'assigned_to' => $assigned_to,
-            'priority'    => $priority,
+            'assigned_to' => $assignedTo,
+            'priority'    => $_POST['priority'],
             'status'      => $status,
         ];
-
-        if ($manager_id) {
-            $updates['manager_id'] = $manager_id;
+        if (!empty($_POST['manager_id'])) {
+            $updates['manager_id'] = (int) $_POST['manager_id'];
         }
-        if ($deadline_date) {
-            $updates['deadline_date'] = $deadline_date;
+        if (!empty($_POST['deadline_date'])) {
+            $updates['deadline_date'] = $_POST['deadline_date'];
         }
 
         $fields = [];
-        $params = [];
-        foreach ($updates as $col => $val) {
+        foreach (array_keys($updates) as $col) {
             $fields[] = "$col = :$col";
-            $params[$col] = $val;
         }
-        $params['id'] = $id;
+        $this->db->prepare('UPDATE orders SET ' . implode(', ', $fields) . ', updated_at = NOW() WHERE id = :id')
+                 ->execute($updates + ['id' => $id]);
 
-        $sql = 'UPDATE orders SET ' . implode(', ', $fields) . ', updated_at = NOW() WHERE id = :id';
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-
-        require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
-        $orderRow = $this->db->prepare('SELECT order_code FROM orders WHERE id = ?');
-        $orderRow->execute([$id]);
-        $orderCode = $orderRow->fetchColumn();
-
-        NotificationHelper::notify(
-            (int) $assigned_to,
-            'Tugas baru ditugaskan',
-            "Kamu ditugaskan mengerjakan order {$orderCode}. Prioritas: " . ucfirst($priority) . ".",
-            'assignment',
-            'order',
-            $id
-        );
+        // Notifikasi tugas hanya bila designer-nya berganti, bukan setiap simpan.
+        if ($assignedTo !== (int) $current['assigned_to']) {
+            NotificationHelper::notify(
+                $assignedTo,
+                'Tugas baru ditugaskan',
+                "Kamu ditugaskan mengerjakan order {$current['order_code']}. Prioritas: " . (ORDER_PRIORITY_LABELS[$updates['priority']] ?? $updates['priority']) . '.',
+                'assignment',
+                'order',
+                $id
+            );
+        }
 
         logAudit('order', $id, 'assign', $updates);
 
-        Session::flash('success', 'Pesanan berhasil diperbarui dan di-assign.');
-        redirect(APP_URL . '/manager/orders');
+        Session::flash('success', 'Pesanan berhasil diperbarui.');
+        redirect($back);
     }
 
     /**
-     * Approve / Reject order completion
+     * Setujui hasil (-> selesai) atau minta revisi. Hanya untuk pesanan yang sedang dikerjakan.
      */
     public function approveOrder(int $id): void
     {
         Session::requirePermission('approve_completion');
         verifyCsrf();
+        $back = APP_URL . '/manager/orders/' . $id . '/edit';
 
         $action = $_POST['action'] ?? '';
-
-        if ($action === 'approve') {
-            $status = 'completed';
-            $message = 'Pesanan telah disetujui sebagai selesai.';
-        } elseif ($action === 'reject') {
-            $status = 'revision';
-            $message = 'Pesanan dikembalikan untuk revisi.';
-        } else {
+        if (!in_array($action, ['approve', 'reject'], true)) {
             Session::flash('error', 'Aksi tidak valid.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/manager/orders');
+            redirect($back);
+        }
+        $status = $action === 'approve' ? 'completed' : 'revision';
+
+        $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ? AND status = "in_progress"');
+        $stmt->execute([$status, $id]);
+        if ($stmt->rowCount() !== 1) {
+            Session::flash('error', 'Hanya pesanan berstatus "Dikerjakan" yang bisa disetujui atau dikembalikan untuk revisi.');
+            redirect($back);
         }
 
-        $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
-        $stmt->execute([$status, $id]);
-
-        require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
-        $orderRow = $this->db->prepare('SELECT user_id, order_code FROM orders WHERE id = ?');
+        $orderRow = $this->db->prepare('SELECT user_id, assigned_to, order_code FROM orders WHERE id = ?');
         $orderRow->execute([$id]);
         $orderRow = $orderRow->fetch();
 
-        if ($orderRow) {
-            $clientMsg = $action === 'approve'
-                ? "Order {$orderRow['order_code']} telah selesai dan disetujui. Terima kasih!"
-                : "Order {$orderRow['order_code']} perlu revisi. Tim kami sedang mengerjakannya kembali.";
-
+        $code = $orderRow['order_code'];
+        NotificationHelper::notify(
+            (int) $orderRow['user_id'],
+            $action === 'approve' ? 'Order selesai' : 'Order direvisi',
+            $action === 'approve'
+                ? "Order {$code} telah selesai dan disetujui. Terima kasih!"
+                : "Order {$code} perlu revisi. Tim kami sedang mengerjakannya kembali.",
+            'approval',
+            'order',
+            $id
+        );
+        if ($orderRow['assigned_to']) {
             NotificationHelper::notify(
-                (int) $orderRow['user_id'],
-                $action === 'approve' ? 'Order selesai' : 'Order direvisi',
-                $clientMsg,
+                (int) $orderRow['assigned_to'],
+                $action === 'approve' ? 'Hasil disetujui' : 'Perlu revisi',
+                $action === 'approve' ? "Order {$code} disetujui manager." : "Manager meminta revisi untuk order {$code}.",
                 'approval',
                 'order',
                 $id
             );
         }
 
-        logAudit('order', $id, $action === 'approve' ? 'approve' : 'reject', ['status' => $status]);
+        logAudit('order', $id, $action, ['status' => $status]);
 
-        Session::flash('success', $message);
-        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/manager/orders');
+        Session::flash('success', $action === 'approve' ? 'Pesanan disetujui sebagai selesai.' : 'Pesanan dikembalikan ke designer untuk revisi.');
+        redirect($back);
     }
 
     /**
@@ -292,22 +296,9 @@ class ManagerController
     public function teamWorkload(): void
     {
         Session::requirePermission('view_team_dashboard');
-        $designers = $this->db->query('
-            SELECT u.id, u.name, u.department, u.email,
-                   COUNT(DISTINCT CASE WHEN o.status != "cancelled" THEN o.id END) AS total_orders,
-                   COUNT(DISTINCT CASE WHEN o.status = "pending" THEN o.id END) AS pending_orders,
-                   COUNT(DISTINCT CASE WHEN o.status = "in_progress" THEN o.id END) AS in_progress_orders,
-                   COUNT(DISTINCT CASE WHEN o.priority = "urgent" THEN o.id END) AS urgent_orders
-            FROM users u
-            LEFT JOIN orders o ON u.id = o.assigned_to
-            WHERE u.role = "designer" AND u.is_active = 1
-            GROUP BY u.id
-            ORDER BY total_orders DESC
-        ')->fetchAll();
+        $designers = $this->workload();
 
-        $title = 'Workload Tim Designer';
-        $unreadCount = NotificationHelper::unreadCount(Session::userId());
-        $recentNotifications = NotificationHelper::recent(Session::userId());
+        $title = 'Beban Kerja Tim';
         require VIEW_PATH . '/manager/team-workload.php';
     }
 
@@ -336,13 +327,14 @@ class ManagerController
         ')->fetch();
 
         // Monthly revenue
+        // Dihitung per bulan pembayaran dikonfirmasi, bukan saat tagihan dibuat.
         $monthlyRevenue = $this->db->query('
-            SELECT 
-                DATE_FORMAT(p.created_at, "%Y-%m") AS month,
+            SELECT
+                DATE_FORMAT(COALESCE(p.paid_date, p.paid_at, p.created_at), "%Y-%m") AS month,
                 SUM(p.amount) AS total
             FROM payments p
-            WHERE p.status = "paid" AND p.created_at >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
-            GROUP BY DATE_FORMAT(p.created_at, "%Y-%m")
+            WHERE p.status = "paid" AND COALESCE(p.paid_date, p.paid_at, p.created_at) >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+            GROUP BY month
             ORDER BY month DESC
         ')->fetchAll();
 
@@ -370,9 +362,7 @@ class ManagerController
             GROUP BY status
         ')->fetchAll();
 
-        $title = 'Analytics & Reporting';
-        $unreadCount = NotificationHelper::unreadCount(Session::userId());
-        $recentNotifications = NotificationHelper::recent(Session::userId());
+        $title = 'Analytics';
         require VIEW_PATH . '/manager/analytics.php';
     }
 }
