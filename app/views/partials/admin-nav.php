@@ -6,7 +6,7 @@
 // ============================================================
 $activeAdmin = $activeAdmin ?? '';
 $pageTitle   = $pageTitle ?? ($title ?? 'Admin');
-$adminNav = [
+$adminNav = $adminNav ?? [ // view role lain (mis. designer) bisa mengirim menu sendiri
     'dashboard' => ['Dashboard',  APP_URL . '/admin',           '▦'],
     'orders'    => ['Pesanan',    APP_URL . '/admin/orders',    '▤'],
     'services'  => ['Layanan',    APP_URL . '/admin/services',  '◈'],
@@ -23,7 +23,7 @@ $errorMsg   = Session::getFlash('error');
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= e($pageTitle) ?> — Admin</title>
+<title><?= e($pageTitle) ?> — <?= e($shellLabel ?? 'Admin') ?></title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -90,6 +90,22 @@ img{max-width:100%;display:block}
 .badge-draft{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
 .badge-sample{background:#FFF6E5;border-color:#EBCF9A;color:#7A4B0B}
 .badge-featured{background:var(--accent);border-color:var(--ink);color:var(--ink)}
+/* Status & prioritas pesanan */
+.badge-pending{background:#FFF6E5;border-color:#EBCF9A;color:#7A4B0B}
+.badge-confirmed{background:#EAF2FF;border-color:#B9D0F5;color:#1E3F7A}
+.badge-in_progress{background:#F1ECFF;border-color:#CDBEF5;color:#4B2A9A}
+.badge-revision{background:#FFEFF3;border-color:#F3BCCB;color:#8A1C3B}
+.badge-completed,.badge-paid{background:#EFFBE3;border-color:#C8E6A0;color:#254A1E}
+.badge-cancelled{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
+.badge-high,.badge-urgent{background:#FDF0EF;border-color:#F3C0BC;color:#7A1C14}
+.badge-low{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
+/* Kartu statistik */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem;margin-bottom:1.25rem}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.25rem}
+.stat b{display:block;font-family:var(--ff-head);font-size:1.9rem;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.stat span{font-size:.78rem;color:var(--muted)}
+.stat.is-alert b{color:var(--danger)}
+.late{color:var(--danger);font-weight:600}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.55rem 1rem;border-radius:8px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-family:var(--fm);font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;cursor:pointer;transition:all .15s;white-space:nowrap}

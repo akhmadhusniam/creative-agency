@@ -64,6 +64,7 @@ $routes = [
         '/admin'              => ['AdminController',  'dashboard'],
         '/admin/dashboard'    => ['AdminController',  'dashboard'],
         '/admin/orders'       => ['AdminController',  'orders'],
+        '/admin/orders/create' => ['AdminController','createOrder'],
         '/admin/orders/{id}/edit' => ['AdminController','editOrder'],
         '/admin/users'        => ['AdminController',  'users'],
         '/admin/users/{id}/edit' => ['AdminController','editUser'],
@@ -104,6 +105,7 @@ $routes = [
         '/admin/2fa/setup'    => ['AuthController',   'enableTwoFactor'],
         '/admin/2fa/disable'  => ['AuthController',   'disableTwoFactor'],
         
+        '/admin/orders/store'  => ['AdminController','storeOrder'],
         '/admin/orders/{id}/status' => ['AdminController','updateOrderStatus'],
         '/admin/orders/{id}/update' => ['AdminController','updateOrder'],
         '/admin/users/{id}/update'  => ['AdminController','updateUser'],
@@ -118,7 +120,7 @@ $routes = [
         '/notifications/read-all'  => ['NotificationController', 'markAllRead'],
 
         '/designer/orders/{id}/status' => ['DesignerController','updateOrderStatus'],
-        '/designer/orders/{id}/upload' => ['DesignerController','uploadAsset'],
+        '/designer/orders/{id}/submit' => ['DesignerController','submitForReview'],
 
         '/manager/orders/{id}/update'  => ['ManagerController','updateOrder'],
         '/manager/orders/{id}/approve' => ['ManagerController','approveOrder'],

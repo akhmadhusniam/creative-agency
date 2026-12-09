@@ -1,67 +1,67 @@
 <?php
-$success  = Session::getFlash('success');
-$errorMsg = Session::getFlash('error');
-$designerStatuses = ['confirmed', 'in_progress', 'revision', 'completed'];
+// app/views/designer/order-detail.php — detail pesanan + aksi designer
+$activeAdmin  = 'dashboard';
+$pageTitle    = 'Pesanan ' . $order['order_code'];
+$pageSubtitle = ORDER_STATUS_LABELS[$order['status']] ?? $order['status'];
+$pageActions  = '<a href="' . APP_URL . '/designer/dashboard" class="btn btn-ghost">← Kembali</a>';
+require VIEW_PATH . '/designer/_shell.php';
+
+$info = [
+    'Klien'      => $order['client_name'],
+    'Kontak'     => $order['client_email'] . (!empty($order['phone']) ? ' · ' . $order['phone'] : ''),
+    'Layanan'    => $order['service_name'],
+    'Manager'    => $order['manager_name'] ?? '—',
+    'Prioritas'  => ORDER_PRIORITY_LABELS[$order['priority']] ?? $order['priority'],
+    'Deadline'   => !empty($order['deadline_date']) ? date('d M Y', strtotime($order['deadline_date'])) : '—',
+    'Pembayaran' => ($order['payment_status'] ?? '') === 'paid' ? 'Lunas' : 'Belum dikonfirmasi',
+];
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title) ?></title>
-    <link rel="stylesheet" href="<?= APP_URL ?>/css/style.css">
-    <style>
-        .detail-container { max-width: 900px; margin: 2rem auto; padding: 2rem; background: white; border-radius: 8px; }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; background: #E4E9E5; padding: 1rem; border-radius: 4px; margin-bottom: 2rem; }
-        .info-item strong { display: block; font-size: 0.85rem; color: #666; text-transform: uppercase; margin-bottom: 0.25rem; }
-        .section { margin-bottom: 2rem; }
-        .section h2 { font-size: 1.1rem; border-bottom: 2px solid #E4E9E5; padding-bottom: 0.5rem; }
-        .brief { white-space: pre-wrap; background: #F7FBF3; padding: 1rem; border-radius: 4px; }
-        .alert { padding: 1rem; border-radius: 4px; margin-bottom: 1.5rem; }
-        .alert-success { background: #e7f5e7; color: #006600; }
-        .alert-error { background: #ffe7e7; color: #cc0000; }
-        select { padding: 0.6rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
-        .btn { padding: 0.6rem 1.2rem; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 0.95rem; }
-        .btn-primary { background: #122A1C; color: white; }
-        .btn-secondary { background: #E4E9E5; color: #122A1C; }
-    </style>
-</head>
-<body>
-    <div class="detail-container">
-        <p><a href="<?= APP_URL ?>/designer/dashboard" class="btn btn-secondary">← Kembali</a></p>
-        <h1><?= e($title) ?></h1>
+<style>
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem 1.5rem}
+.info dt{font-size:.72rem;color:var(--muted);margin-bottom:.15rem}
+.info dd{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
+.brief{white-space:pre-wrap;line-height:1.75;font-size:.9rem;background:var(--cream-2);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem}
+.step-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.step-actions p{font-size:.85rem;color:var(--muted)}
+</style>
 
-        <?php if ($success): ?><div class="alert alert-success"><?= e($success) ?></div><?php endif; ?>
-        <?php if ($errorMsg): ?><div class="alert alert-error"><?= e($errorMsg) ?></div><?php endif; ?>
+<div class="card">
+  <div class="card-head"><h2>Informasi</h2></div>
+  <dl class="info">
+    <?php foreach ($info as $label => $value): ?>
+      <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
+    <?php endforeach; ?>
+  </dl>
+</div>
 
-        <div class="info-grid">
-            <div class="info-item"><strong>Klien</strong><?= e($order['client_name']) ?></div>
-            <div class="info-item"><strong>Kontak</strong><?= e($order['client_email']) ?><?= $order['phone'] ? ' · ' . e($order['phone']) : '' ?></div>
-            <div class="info-item"><strong>Jasa</strong><?= e($order['service_name']) ?></div>
-            <div class="info-item"><strong>Manager</strong><?= e($order['manager_name'] ?? '-') ?></div>
-            <div class="info-item"><strong>Prioritas</strong><?= e(ucfirst($order['priority'] ?? 'medium')) ?></div>
-            <div class="info-item"><strong>Deadline</strong><?= !empty($order['deadline_date']) ? date('d M Y', strtotime($order['deadline_date'])) : '-' ?></div>
-            <div class="info-item"><strong>Status</strong><?= e(ucfirst($order['status'])) ?></div>
-            <div class="info-item"><strong>Pembayaran</strong><?= e(ucfirst($order['payment_status'] ?? 'belum ada')) ?></div>
-        </div>
+<div class="card">
+  <div class="card-head"><h2>Brief klien</h2></div>
+  <div class="brief"><?= !empty($order['brief']) ? e($order['brief']) : '—' ?></div>
+</div>
 
-        <div class="section">
-            <h2>Brief Klien</h2>
-            <div class="brief"><?= e($order['brief'] ?? '') ?: '-' ?></div>
-        </div>
+<div class="card">
+  <div class="card-head"><h2>Langkah berikutnya</h2></div>
+  <div class="step-actions">
+    <?php if (in_array($order['status'], ['confirmed', 'revision'], true)): ?>
+      <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/status">
+        <?= csrfField() ?>
+        <input type="hidden" name="status" value="in_progress">
+        <button type="submit" class="btn btn-primary"><?= $order['status'] === 'revision' ? 'Mulai revisi' : 'Mulai kerjakan' ?></button>
+      </form>
+    <?php elseif ($order['status'] === 'in_progress'): ?>
+      <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/submit">
+        <?= csrfField() ?>
+        <button type="submit" class="btn btn-accent">Selesai — minta review manager</button>
+      </form>
+      <p>Manager akan menyetujui hasil atau meminta revisi.</p>
+    <?php elseif ($order['status'] === 'pending'): ?>
+      <p>Menunggu pembayaran dikonfirmasi finance sebelum pesanan bisa dikerjakan.</p>
+    <?php else: ?>
+      <p>Tidak ada aksi untuk pesanan dengan status ini.</p>
+    <?php endif; ?>
+  </div>
+</div>
 
-        <div class="section">
-            <h2>Ubah Status</h2>
-            <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/status">
-                <?= csrfField() ?>
-                <select name="status" required>
-                    <?php foreach ($designerStatuses as $s): ?>
-                        <option value="<?= $s ?>" <?= $order['status'] === $s ? 'selected' : '' ?>><?= ucfirst($s) ?></option>
-                    <?php endforeach; ?>
-                </select>
-                <button type="submit" class="btn btn-primary">Simpan</button>
-            </form>
-        </div>
-    </div>
+</main>
 </body>
 </html>

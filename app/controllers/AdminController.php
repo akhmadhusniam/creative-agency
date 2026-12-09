@@ -99,6 +99,100 @@ class AdminController
     }
 
     /**
+     * Form pesanan baru — admin mencatat pesanan setelah konsultasi (kontak/WhatsApp).
+     */
+    public function createOrder(): void
+    {
+        Session::requirePermission('manage_orders');
+        $services  = $this->db->query('SELECT id, name, price FROM services WHERE is_active = 1 ORDER BY sort_order, name')->fetchAll();
+        $designers = $this->userModel->findByRole('designer');
+        $managers  = $this->userModel->findByRole('manager');
+
+        $title = 'Buat Pesanan';
+        require VIEW_PATH . '/admin/order-form.php';
+    }
+
+    /**
+     * Simpan pesanan baru + tagihan manual (dikonfirmasi finance lewat /finance/payments).
+     */
+    public function storeOrder(): void
+    {
+        Session::requirePermission('manage_orders');
+        verifyCsrf();
+
+        $in = array_map(static fn($v) => is_string($v) ? trim($v) : '', $_POST);
+        $in['status'] = 'pending';
+        $fail = static function (string $msg) use ($in): never {
+            Session::flash('error', $msg);
+            Session::flash('old', $in);
+            redirect(APP_URL . '/admin/orders/create');
+        };
+
+        $name  = $in['client_name'] ?? '';
+        $email = strtolower($in['client_email'] ?? '');
+        $phone = $in['client_phone'] ?? '';
+        $total = $in['total'] ?? '';
+        if ($name === '' || mb_strlen($name) > 100) {
+            $fail('Nama klien wajib diisi (maks. 100 karakter).');
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
+            $fail('Email klien tidak valid.');
+        }
+        if (strlen($phone) > 20) {
+            $fail('Nomor WhatsApp maksimal 20 karakter.');
+        }
+        if (!is_numeric($total) || (float) $total <= 0 || (float) $total >= 1e10) {
+            $fail('Total harga harus lebih dari 0.');
+        }
+        $svc = $this->db->prepare('SELECT id FROM services WHERE id = ? AND is_active = 1');
+        $svc->execute([(int) ($in['service_id'] ?? 0)]);
+        if (!$svc->fetchColumn()) {
+            $fail('Pilih layanan yang aktif.');
+        }
+        if ($error = orderUpdateError($in)) {
+            $fail($error);
+        }
+
+        $client = $this->userModel->findByEmail($email);
+        if ($client && $client['role'] !== 'client') {
+            $fail('Email ini milik akun staf. Gunakan email klien.');
+        }
+
+        $this->db->beginTransaction();
+        try {
+            // Akun klien baru belum bisa login (password '!'); klien bisa memakai "lupa password" bila perlu.
+            $clientId = $client ? (int) $client['id'] : $this->userModel->create([
+                'name' => $name, 'email' => $email, 'password' => '!', 'phone' => $phone ?: null, 'role' => 'client',
+            ]);
+            $orderCode = 'ORD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
+            $this->db->prepare('
+                INSERT INTO orders (order_code, user_id, service_id, brief, subtotal, total, status, priority, deadline_date, assigned_to, manager_id)
+                VALUES (?, ?, ?, ?, ?, ?, "pending", ?, ?, ?, ?)
+            ')->execute([
+                $orderCode, $clientId, (int) $in['service_id'], $in['brief'] ?? '', $total, $total,
+                $in['priority'], ($in['deadline_date'] ?? '') ?: null, ($in['assigned_to'] ?? '') ?: null, ($in['manager_id'] ?? '') ?: null,
+            ]);
+            $orderId = (int) $this->db->lastInsertId();
+            $this->db->prepare('INSERT INTO payments (order_id, gateway, amount, status) VALUES (?, "manual", ?, "pending")')
+                     ->execute([$orderId, $total]);
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+
+        foreach (['assigned_to' => 'Pesanan baru untuk Anda', 'manager_id' => 'Pesanan baru di tim Anda'] as $field => $heading) {
+            if (!empty($in[$field])) {
+                NotificationHelper::notify((int) $in[$field], $heading, "Order {$orderCode} menunggu konfirmasi pembayaran.", 'order', 'order', $orderId);
+            }
+        }
+        logAudit('order', $orderId, 'create', ['order_code' => $orderCode, 'client_id' => $clientId, 'total' => $total]);
+
+        Session::flash('success', "Pesanan {$orderCode} dibuat. Tagihan menunggu konfirmasi finance.");
+        redirect(APP_URL . '/admin/orders');
+    }
+
+    /**
      * Edit order dan assign designer
      */
     public function editOrder(int $id): void

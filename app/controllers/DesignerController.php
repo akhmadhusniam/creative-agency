@@ -9,6 +9,7 @@ require_once ROOT_PATH . '/app/models/User.php';
 require_once ROOT_PATH . '/app/helpers/Session.php';
 require_once ROOT_PATH . '/app/helpers/RolePermission.php';
 require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
+require_once ROOT_PATH . '/app/helpers/AuditLog.php';
 
 class DesignerController
 {
@@ -29,52 +30,31 @@ class DesignerController
         Session::requirePermission('view_assigned_orders');
         $userId = Session::userId();
 
-        // Order yang di-assign ke designer ini
-        $assignedOrders = $this->db->prepare('
-            SELECT o.*, u.name AS client_name, s.name AS service_name,
-                   m.name AS manager_name, p.status AS payment_status
+        $stmt = $this->db->prepare('
+            SELECT o.*, u.name AS client_name, s.name AS service_name, m.name AS manager_name
             FROM orders o
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
             LEFT JOIN users m ON o.manager_id = m.id
-            LEFT JOIN payments p ON o.id = p.order_id
             WHERE o.assigned_to = ? AND o.status != "cancelled"
-            ORDER BY o.priority DESC, o.deadline_date ASC
+            ORDER BY o.status = "completed", o.priority DESC, o.deadline_date IS NULL, o.deadline_date ASC
         ');
-        $assignedOrders->execute([$userId]);
-        $assignedOrders = $assignedOrders->fetchAll();
+        $stmt->execute([$userId]);
+        $assignedOrders = $stmt->fetchAll();
 
-        // Count orders by status
-        $statusCounts = $this->db->prepare('
-            SELECT status, COUNT(*) AS count
-            FROM orders
-            WHERE assigned_to = ? AND status != "cancelled"
-            GROUP BY status
-        ');
-        $statusCounts->execute([$userId]);
-        $statusCounts = $statusCounts->fetchAll(PDO::FETCH_KEY_PAIR);
+        // Terlambat = deadline sudah lewat (bukan hari ini) dan pesanan belum selesai.
+        $today = date('Y-m-d');
+        $isOverdue = static fn(array $o): bool =>
+            !empty($o['deadline_date']) && $o['deadline_date'] < $today && $o['status'] !== 'completed';
 
-        // Urgency count
-        $urgentCount = $this->db->prepare('
-            SELECT COUNT(*) FROM orders
-            WHERE assigned_to = ? AND priority IN ("high", "urgent")
-            AND status IN ("pending", "confirmed", "in_progress")
-        ');
-        $urgentCount->execute([$userId]);
-        $urgentCount = $urgentCount->fetchColumn();
+        $stats = ['total' => count($assignedOrders), 'in_progress' => 0, 'urgent' => 0, 'overdue' => 0];
+        foreach ($assignedOrders as $o) {
+            $stats['in_progress'] += (int) ($o['status'] === 'in_progress');
+            $stats['urgent']      += (int) (in_array($o['priority'], ['high', 'urgent'], true) && $o['status'] !== 'completed');
+            $stats['overdue']     += (int) $isOverdue($o);
+        }
 
-        // Overdue count
-        $overdueCount = $this->db->prepare('
-            SELECT COUNT(*) FROM orders
-            WHERE assigned_to = ? AND deadline_date < NOW()
-            AND status NOT IN ("completed", "cancelled")
-        ');
-        $overdueCount->execute([$userId]);
-        $overdueCount = $overdueCount->fetchColumn();
-
-        $title = 'Designer Dashboard - Pesanan Saya';
-        $unreadCount = NotificationHelper::unreadCount($userId);
-        $recentNotifications = NotificationHelper::recent($userId);
+        $title = 'Pesanan Saya';
         require VIEW_PATH . '/designer/dashboard.php';
     }
 
@@ -116,120 +96,72 @@ class DesignerController
     }
 
     /**
-     * Update status order
+     * Designer hanya bisa memulai/melanjutkan pengerjaan. "Selesai" diputuskan manager
+     * (ManagerController::approveOrder), "Siap dikerjakan" oleh finance setelah pembayaran.
      */
     public function updateOrderStatus(int $id): void
     {
         Session::requirePermission('edit_assigned_orders');
         verifyCsrf();
-        $userId = Session::userId();
+        $order = $this->ownOrder($id);
 
-        // Cek akses
-        $stmt = $this->db->prepare('SELECT assigned_to FROM orders WHERE id = ?');
-        $stmt->execute([$id]);
-        $order = $stmt->fetch();
-
-        if (!$order || $order['assigned_to'] != $userId) {
-            http_response_code(403);
-            die('Anda tidak memiliki akses mengubah pesanan ini.');
+        if (($_POST['status'] ?? '') !== 'in_progress' || !in_array($order['status'], ['confirmed', 'revision'], true)) {
+            Session::flash('error', 'Status pesanan ini tidak bisa diubah dari halaman designer.');
+            redirect(APP_URL . '/designer/orders/' . $id);
         }
 
-        $status = $_POST['status'] ?? '';
-        $allowedStatuses = ['confirmed', 'in_progress', 'revision', 'completed'];
+        $this->db->prepare('UPDATE orders SET status = "in_progress", updated_at = NOW() WHERE id = ? AND status IN ("confirmed", "revision")')
+                 ->execute([$id]);
+        logAudit('order', $id, 'status_update', ['status' => 'in_progress']);
 
-        if (!in_array($status, $allowedStatuses)) {
-            Session::flash('error', 'Status tidak valid.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/dashboard');
-        }
-
-        $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
-        $stmt->execute([$status, $id]);
-
-        require_once ROOT_PATH . '/app/helpers/AuditLog.php';
-        logAudit('order', $id, 'status_update', ['status' => $status]);
-
-        Session::flash('success', 'Status pesanan berhasil diperbarui.');
-        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $id);
+        Session::flash('success', 'Pesanan ditandai sedang dikerjakan.');
+        redirect(APP_URL . '/designer/orders/' . $id);
     }
 
     /**
-     * Upload revisi/assets
+     * Minta manager meninjau hasil (status tidak berubah; manager menyetujui atau minta revisi).
      */
-    public function uploadAsset(int $orderId): void
+    public function submitForReview(int $id): void
     {
-        Session::requirePermission('upload_assets');
+        Session::requirePermission('edit_assigned_orders');
         verifyCsrf();
-        $userId = Session::userId();
+        $order = $this->ownOrder($id);
 
-        // Cek akses
-        if (!RolePermission::canAccessOrder($orderId)) {
+        if ($order['status'] !== 'in_progress') {
+            Session::flash('error', 'Hanya pesanan yang sedang dikerjakan yang bisa diajukan untuk review.');
+            redirect(APP_URL . '/designer/orders/' . $id);
+        }
+
+        $managerIds = $order['manager_id']
+            ? [(int) $order['manager_id']]
+            : array_map('intval', array_column((new User())->findByRole('manager'), 'id'));
+        foreach ($managerIds as $managerId) {
+            NotificationHelper::notify(
+                $managerId,
+                'Siap direview',
+                'Order ' . $order['order_code'] . ' siap direview oleh ' . (Session::get('user_name') ?: 'designer') . '.',
+                'order',
+                'order',
+                $id
+            );
+        }
+        logAudit('order', $id, 'submit_review', ['managers' => $managerIds]);
+
+        Session::flash('success', $managerIds ? 'Manager sudah diberi tahu untuk meninjau pesanan ini.' : 'Belum ada manager aktif untuk dinotifikasi.');
+        redirect(APP_URL . '/designer/orders/' . $id);
+    }
+
+    /** Pesanan milik designer yang login, atau 403. */
+    private function ownOrder(int $id): array
+    {
+        $stmt = $this->db->prepare('SELECT id, order_code, status, manager_id FROM orders WHERE id = ? AND assigned_to = ?');
+        $stmt->execute([$id, Session::userId()]);
+        $order = $stmt->fetch();
+        if (!$order) {
             http_response_code(403);
-            die('Akses ditolak.');
+            die('Anda tidak memiliki akses mengubah pesanan ini.');
         }
-
-        if (!isset($_FILES['asset']) || $_FILES['asset']['error'] !== UPLOAD_ERR_OK) {
-            Session::flash('error', 'File wajib dipilih.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
-        }
-
-        $file = $_FILES['asset'];
-
-        // Batas ukuran: 10MB
-        $maxSize = 10 * 1024 * 1024;
-        if ($file['size'] > $maxSize) {
-            Session::flash('error', 'Ukuran file maksimal 10MB.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
-        }
-
-        // Whitelist ekstensi — file eksekusi (php, html, js, dll) TIDAK diizinkan sama sekali,
-        // supaya folder upload publik tidak bisa dipakai menjalankan kode.
-        $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf', 'zip', 'psd', 'ai', 'fig'];
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, $allowedExtensions, true)) {
-            Session::flash('error', 'Tipe file tidak diizinkan. Gunakan: ' . implode(', ', $allowedExtensions) . '.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
-        }
-
-        // Verifikasi MIME type sebenarnya (bukan cuma percaya ekstensi/nama file dari client),
-        // supaya file .php yang di-rename jadi .jpg tetap ketolak.
-        $allowedMimes = [
-            'image/jpeg', 'image/png', 'image/gif', 'image/webp',
-            'application/pdf', 'application/zip', 'application/x-zip-compressed',
-            // psd/ai/fig sering terbaca sebagai octet-stream oleh finfo, jadi diizinkan sebagai fallback
-            'application/octet-stream',
-        ];
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mimeType = finfo_file($finfo, $file['tmp_name']);
-        finfo_close($finfo);
-        if (!in_array($mimeType, $allowedMimes, true)) {
-            Session::flash('error', 'File tidak valid atau rusak.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
-        }
-
-        // Simpan file ke folder uploads
-        $uploadDir = ROOT_PATH . '/public/uploads/assets/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        // Nama file acak (bukan dari input user) — hindari path traversal & penebakan nama file
-        $fileName = bin2hex(random_bytes(16)) . '.' . $ext;
-        $filePath = $uploadDir . $fileName;
-
-        if (!move_uploaded_file($file['tmp_name'], $filePath)) {
-            Session::flash('error', 'Gagal upload file.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
-        }
-
-        // Simpan path ke database
-        $stmt = $this->db->prepare('
-            INSERT INTO order_attachments (order_id, uploaded_by, file_path, created_at)
-            VALUES (?, ?, ?, NOW())
-        ');
-        $stmt->execute([$orderId, $userId, 'assets/' . $fileName]);
-
-        Session::flash('success', 'File berhasil diunggah.');
-        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
+        return $order;
     }
 
     /**
@@ -253,7 +185,7 @@ class DesignerController
         $orders->execute([$userId]);
         $orders = $orders->fetchAll();
 
-        $title = 'Pesanan Pending Review';
+        $title = 'Perlu Dikerjakan';
         require VIEW_PATH . '/designer/pending-review.php';
     }
 }

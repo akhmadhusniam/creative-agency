@@ -84,6 +84,15 @@ function formatRupiah(float $amount): string
 
 const ORDER_STATUSES   = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
 const ORDER_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+const ORDER_STATUS_LABELS = [
+    'pending'     => 'Menunggu pembayaran',
+    'confirmed'   => 'Siap dikerjakan',
+    'in_progress' => 'Dikerjakan',
+    'revision'    => 'Revisi',
+    'completed'   => 'Selesai',
+    'cancelled'   => 'Dibatalkan',
+];
+const ORDER_PRIORITY_LABELS = ['low' => 'Rendah', 'medium' => 'Sedang', 'high' => 'Tinggi', 'urgent' => 'Mendesak'];
 
 /**
  * Validasi form ubah pesanan (dipakai admin & manager).
