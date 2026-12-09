@@ -139,12 +139,14 @@ class ManagerController
         Session::requirePermission('assign_orders');
         $order = $this->db->prepare('
             SELECT o.*, u.name AS client_name, s.name AS service_name,
-                   d.name AS designer_name, m.name AS manager_name
+                   d.name AS designer_name, m.name AS manager_name,
+                   p.id AS payment_id, p.status AS payment_status
             FROM orders o
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
             LEFT JOIN users d ON o.assigned_to = d.id
             LEFT JOIN users m ON o.manager_id = m.id
+            LEFT JOIN payments p ON p.order_id = o.id
             WHERE o.id = ?
         ');
         $order->execute([$id]);
@@ -184,9 +186,8 @@ class ManagerController
         $status = $_POST['status'] ?? '';
         $deadline_date = $_POST['deadline_date'] ?? null;
 
-        // Cek designer valid
-        if (!$this->userModel->isDesignerAvailable((int) $assigned_to)) {
-            Session::flash('error', 'Designer tidak tersedia.');
+        if ($error = orderUpdateError($_POST)) {
+            Session::flash('error', $error);
             redirect(APP_URL . '/manager/orders/' . $id . '/edit');
         }
 
@@ -253,7 +254,7 @@ class ManagerController
             $message = 'Pesanan dikembalikan untuk revisi.';
         } else {
             Session::flash('error', 'Aksi tidak valid.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/manager/orders');
         }
 
         $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
@@ -282,7 +283,7 @@ class ManagerController
         logAudit('order', $id, $action === 'approve' ? 'approve' : 'reject', ['status' => $status]);
 
         Session::flash('success', $message);
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/manager/orders');
     }
 
     /**

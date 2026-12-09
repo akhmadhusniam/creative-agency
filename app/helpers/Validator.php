@@ -82,9 +82,37 @@ function formatRupiah(float $amount): string
     return 'Rp ' . number_format($amount, 0, ',', '.');
 }
 
-function generateOrderCode(): string
+const ORDER_STATUSES   = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
+const ORDER_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
+
+/**
+ * Validasi form ubah pesanan (dipakai admin & manager).
+ * Mengembalikan pesan error pertama, atau null bila valid. Butuh model User.
+ */
+function orderUpdateError(array $in): ?string
 {
-    return 'ORD-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -4));
+    if (!in_array($in['status'] ?? '', ORDER_STATUSES, true)) {
+        return 'Status tidak valid.';
+    }
+    if (!in_array($in['priority'] ?? '', ORDER_PRIORITIES, true)) {
+        return 'Prioritas tidak valid.';
+    }
+
+    $deadline = (string) ($in['deadline_date'] ?? '');
+    $parsed   = DateTime::createFromFormat('!Y-m-d', $deadline);
+    if ($deadline !== '' && (!$parsed || $parsed->format('Y-m-d') !== $deadline)) {
+        return 'Format deadline tidak valid.';
+    }
+
+    $users = new User();
+    if (!empty($in['assigned_to']) && !$users->isActiveWithRole((int) $in['assigned_to'], 'designer')) {
+        return 'Designer tidak tersedia.';
+    }
+    if (!empty($in['manager_id']) && !$users->isActiveWithRole((int) $in['manager_id'], 'manager')) {
+        return 'Manager tidak valid.';
+    }
+
+    return null;
 }
 
 function csrfToken(): string
@@ -109,16 +137,3 @@ function verifyCsrf(): void
     }
 }
 
-function uploadFile(array $file, string $dir, array $allowed): string|false
-{
-    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-    if (!in_array($ext, $allowed)) return false;
-    if ($file['size'] > MAX_UPLOAD_MB * 1024 * 1024) return false;
-
-    $dest = UPLOAD_PATH . '/' . $dir;
-    if (!is_dir($dest)) mkdir($dest, 0755, true);
-
-    $filename = uniqid('', true) . '.' . $ext;
-    move_uploaded_file($file['tmp_name'], $dest . '/' . $filename);
-    return $dir . '/' . $filename;
-}

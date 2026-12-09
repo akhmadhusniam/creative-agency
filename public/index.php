@@ -61,10 +61,6 @@ $routes = [
         '/dashboard/orders'   => ['ClientController', 'orders'],
         '/dashboard/profile'  => ['ClientController', 'profile'],
 
-        // Checkout online dinonaktifkan — situs pakai alur WhatsApp (lihat CTA di service-detail.php).
-        // Aktifkan lagi kalau suatu saat butuh checkout online:
-        // '/order'              => ['OrderController',  'show'],
-
         '/admin'              => ['AdminController',  'dashboard'],
         '/admin/dashboard'    => ['AdminController',  'dashboard'],
         '/admin/orders'       => ['AdminController',  'orders'],
@@ -94,11 +90,6 @@ $routes = [
         '/manager/orders/{id}/edit' => ['ManagerController','editOrder'],
         '/manager/team'       => ['ManagerController', 'teamWorkload'],
         '/manager/analytics'  => ['ManagerController', 'analytics'],
-
-        // '/payment'            => ['PaymentController','show'],
-        // '/payment/finish'     => ['PaymentController','finish'],
-        // '/payment/error'      => ['PaymentController','error'],
-        // '/payment/pending'    => ['PaymentController','pending'],
     ],
     'POST' => [
         '/login'              => ['AuthController',   'login'],
@@ -106,7 +97,6 @@ $routes = [
         '/forgot-password'    => ['AuthController',   'forgotPassword'],
         '/reset-password'     => ['AuthController',   'resetPassword'],
         '/contact'            => ['PageController',   'sendContact'],
-        // '/order'              => ['OrderController',  'create'],  // checkout online dinonaktifkan
 
         // Portal staff + 2FA
         '/admin/login'        => ['AuthController',   'showStaffLogin'],
@@ -133,9 +123,6 @@ $routes = [
         '/manager/orders/{id}/update'  => ['ManagerController','updateOrder'],
         '/manager/orders/{id}/approve' => ['ManagerController','approveOrder'],
 
-        // '/payment/process'    => ['PaymentController','process'],
-        // '/payment/webhook/midtrans' => ['PaymentController','webhookMidtrans'],
-        // '/payment/webhook/xendit'   => ['PaymentController','webhookXendit'],
         '/dashboard/profile'  => ['ClientController', 'updateProfile'],
     ],
 ];

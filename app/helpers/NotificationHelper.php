@@ -37,37 +37,6 @@ class NotificationHelper
         }
     }
 
-    /**
-     * Kirim notifikasi yang sama ke semua user dengan role tertentu.
-     * Berguna untuk "order baru masuk" -> semua manager.
-     *
-     * @param string|string[] $roles
-     */
-    public static function notifyRole(
-        $roles,
-        string $title,
-        ?string $message = null,
-        string $type = 'system',
-        ?string $relatedType = null,
-        ?int $relatedId = null
-    ): void {
-        $roles = (array) $roles;
-        $placeholders = implode(',', array_fill(0, count($roles), '?'));
-
-        try {
-            $stmt = db()->prepare("SELECT id FROM users WHERE role IN ($placeholders) AND is_active = 1");
-            $stmt->execute($roles);
-            $userIds = $stmt->fetchAll(PDO::FETCH_COLUMN);
-        } catch (\Throwable $e) {
-            error_log('[NotificationHelper] notifyRole gagal ambil user: ' . $e->getMessage());
-            return;
-        }
-
-        foreach ($userIds as $userId) {
-            self::notify((int) $userId, $title, $message, $type, $relatedType, $relatedId);
-        }
-    }
-
     public static function unreadCount(int $userId): int
     {
         try {

@@ -79,7 +79,7 @@ class ClientController
         $userId = Session::userId();
 
         $v = new Validator($_POST);
-        $v->required(['name'])->email('email');
+        $v->required(['name']);
 
         if (!$v->passes()) {
             Session::flash('errors', $v->errors());
@@ -91,9 +91,15 @@ class ClientController
         if (!empty($_POST['phone'])) {
             $data['phone'] = trim($_POST['phone']);
         }
-        // Update password jika diisi
+        // Update password jika diisi — wajib konfirmasi password lama agar sesi yang
+        // tertinggal terbuka tidak bisa dipakai mengambil alih akun.
         if (!empty($_POST['password'])) {
-            if (strlen($_POST['password']) < 8) {
+            $current = $userModel->findById($userId);
+            if (!$current || !password_verify($_POST['current_password'] ?? '', $current['password'])) {
+                Session::flash('error', 'Password saat ini salah.');
+                redirect(APP_URL . '/dashboard/profile');
+            }
+            if (mb_strlen($_POST['password']) < 8) {
                 Session::flash('error', 'Password minimal 8 karakter.');
                 redirect(APP_URL . '/dashboard/profile');
             }

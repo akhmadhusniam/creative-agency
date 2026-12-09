@@ -137,6 +137,11 @@ class AdminController
         Session::requirePermission('manage_orders');
         verifyCsrf();
 
+        if ($error = orderUpdateError($_POST)) {
+            Session::flash('error', $error);
+            redirect(APP_URL . '/admin/orders/' . $id . '/edit');
+        }
+
         $assigned_to = $_POST['assigned_to'] ?? null;
         $manager_id = $_POST['manager_id'] ?? null;
         $priority = $_POST['priority'] ?? 'medium';
@@ -726,9 +731,7 @@ class AdminController
         verifyCsrf();
 
         $status = $_POST['status'] ?? '';
-        $allowedStatuses = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
-
-        if (!in_array($status, $allowedStatuses)) {
+        if (!in_array($status, ORDER_STATUSES, true)) {
             Session::flash('error', 'Status tidak valid.');
             redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/admin/orders');
         }

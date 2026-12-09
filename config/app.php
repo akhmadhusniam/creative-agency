@@ -35,7 +35,6 @@ date_default_timezone_set(APP_TIMEZONE);
 // Path
 define('ROOT_PATH',    dirname(__DIR__));
 define('PUBLIC_PATH',  ROOT_PATH . '/public');
-define('UPLOAD_PATH',  ROOT_PATH . '/uploads');
 define('VIEW_PATH',    ROOT_PATH . '/app/views');
 
 // Session
@@ -45,22 +44,10 @@ define('SESSION_LIFETIME', 7200); // 2 jam
 // Upload limits
 define('MAX_UPLOAD_MB',    10);
 define('ALLOWED_IMAGES',   ['jpg','jpeg','png','webp','gif']);
-define('ALLOWED_DOCS',     ['pdf','doc','docx','xls','xlsx','pptx','zip']);
-
-// Payment Gateway
-define('MIDTRANS_SERVER_KEY', getenv('MIDTRANS_SERVER_KEY') ?: 'YOUR_SERVER_KEY');
-define('MIDTRANS_CLIENT_KEY', getenv('MIDTRANS_CLIENT_KEY') ?: 'YOUR_CLIENT_KEY');
-define('MIDTRANS_ENV',        getenv('MIDTRANS_ENV')        ?: 'sandbox'); // sandbox | production
-
-define('XENDIT_SECRET_KEY',   getenv('XENDIT_SECRET_KEY')   ?: 'YOUR_XENDIT_KEY');
-define('XENDIT_WEBHOOK_TOKEN', getenv('XENDIT_WEBHOOK_TOKEN') ?: 'YOUR_XENDIT_WEBHOOK_TOKEN');
 
 // Mail
 define('MAIL_FROM',      getenv('MAIL_FROM')      ?: 'no-reply@creativeagency.id');
 define('MAIL_FROM_NAME', getenv('MAIL_FROM_NAME') ?: APP_NAME);
-
-// Currency
-define('CURRENCY', 'IDR');
 
 // Error reporting
 if (APP_DEBUG) {

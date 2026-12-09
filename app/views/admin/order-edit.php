@@ -57,7 +57,7 @@ $errorMsg = Session::getFlash('error');
   <?php if (!empty($errors)): ?>
     <div class="alert alert-error">
       <ul class="error-list">
-        <?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?>
+        <?php foreach ($errors as $messages): foreach ((array) $messages as $error): ?><li><?= e($error) ?></li><?php endforeach; endforeach; ?>
       </ul>
     </div>
   <?php endif; ?>

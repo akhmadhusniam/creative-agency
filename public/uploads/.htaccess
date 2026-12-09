@@ -4,4 +4,10 @@
     Require all denied
 </FilesMatch>
 Options -ExecCGI
-php_flag engine off
+# php_flag hanya dikenal mod_php; di PHP-FPM baris ini tanpa IfModule memicu error 500.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>

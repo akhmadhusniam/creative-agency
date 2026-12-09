@@ -465,6 +465,11 @@ require VIEW_PATH . '/partials/nav.php';
 
     <form method="POST" action="<?= APP_URL ?>/contact" id="contact-form">
       <?= csrfField() ?>
+      <!-- Honeypot anti-spam: tersembunyi dari pengunjung & pembaca layar; bot biasanya mengisinya. -->
+      <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
+        <label for="website">Jangan isi kolom ini</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
       <input type="hidden" name="service" value="<?= e($requestedService['slug'] ?? '') ?>">
       <input type="hidden" name="intent" value="<?= $isProjectIntent ? 'project' : '' ?>">
 

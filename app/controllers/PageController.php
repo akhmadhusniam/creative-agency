@@ -349,7 +349,12 @@ class PageController
     {
         verifyCsrf();
 
-        $inquiryType = trim($_POST['inquiry_type'] ?? 'Klien Baru') ?: 'Klien Baru';
+        // Honeypot terisi = bot. Pura-pura sukses supaya bot tidak mencoba cara lain.
+        if (trim((string) ($_POST['website'] ?? '')) !== '') {
+            redirect(APP_URL . '/contact?sent=1#form-konsultasi');
+        }
+
+        $inquiryType =trim($_POST['inquiry_type'] ?? 'Klien Baru') ?: 'Klien Baru';
         $serviceSlug = is_string($_POST['service'] ?? null) ? trim($_POST['service']) : '';
         $intent = is_string($_POST['intent'] ?? null) ? trim($_POST['intent']) : '';
         $returnParams = [];

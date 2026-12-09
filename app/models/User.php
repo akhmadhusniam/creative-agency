@@ -176,21 +176,6 @@ class User
     }
 
     /**
-     * Get semua staff (non-client)
-     */
-    public function getAllStaff(): array
-    {
-        $stmt = $this->db->prepare('
-            SELECT id, name, email, phone, role, department, is_active, hire_date
-            FROM users
-            WHERE role IN ("designer", "manager", "finance", "admin", "owner")
-            ORDER BY role DESC, name
-        ');
-        $stmt->execute();
-        return $stmt->fetchAll() ?? [];
-    }
-
-    /**
      * Update user role
      */
     public function updateRole(int $id, string $role, ?string $department = null): bool
@@ -219,16 +204,13 @@ class User
     }
 
     /**
-     * Check user apakah designer available untuk di-assign order
+     * Apakah user ada, aktif, dan memiliki role tertentu (mis. designer untuk di-assign order)?
      */
-    public function isDesignerAvailable(int $id): bool
+    public function isActiveWithRole(int $id, string $role): bool
     {
-        $stmt = $this->db->prepare('
-            SELECT is_active FROM users WHERE id = ? AND role = "designer"
-        ');
-        $stmt->execute([$id]);
-        $user = $stmt->fetch();
-        return $user && $user['is_active'];
+        $stmt = $this->db->prepare('SELECT 1 FROM users WHERE id = ? AND role = ? AND is_active = 1');
+        $stmt->execute([$id, $role]);
+        return (bool) $stmt->fetchColumn();
     }
 
     // ========== TWO-FACTOR AUTHENTICATION (2FA) ==========

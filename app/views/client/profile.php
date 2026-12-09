@@ -54,11 +54,20 @@
     <?php if (!empty($success)): ?>
       <div class="alert alert-success"><?= e($success) ?></div>
     <?php endif; ?>
-    <?php if ($errors = Session::get('errors')): ?>
-      <div class="alert alert-error"><?= e(implode(', ', (array)$errors)) ?></div>
+    <?php
+      $messages = [];
+      foreach ((array) Session::getFlash('errors', []) as $fieldMessages) {
+          $messages = array_merge($messages, (array) $fieldMessages);
+      }
+      if ($error = Session::getFlash('error')) {
+          $messages[] = $error;
+      }
+    ?>
+    <?php if ($messages): ?>
+      <div class="alert alert-error"><?= e(implode(' ', $messages)) ?></div>
     <?php endif; ?>
 
-    <form action="<?= APP_URL ?>/dashboard/profile/update" method="post">
+    <form action="<?= APP_URL ?>/dashboard/profile" method="post">
       <?= csrfField() ?>
       <div class="form-row">
         <div class="form-group">
@@ -67,7 +76,7 @@
         </div>
         <div class="form-group">
           <label for="email">Email</label>
-          <input id="email" name="email" type="email" value="<?= e($user['email'] ?? '') ?>" required>
+          <input id="email" name="email" type="email" value="<?= e($user['email'] ?? '') ?>" readonly>
         </div>
       </div>
 
@@ -78,7 +87,14 @@
         </div>
         <div class="form-group">
           <label for="password">Ganti Password (kosongkan jika tidak diubah)</label>
-          <input id="password" name="password" type="password" placeholder="Minimal 8 karakter">
+          <input id="password" name="password" type="password" placeholder="Minimal 8 karakter" autocomplete="new-password">
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-top:1rem">
+        <div class="form-group">
+          <label for="current_password">Password Saat Ini (wajib jika ganti password)</label>
+          <input id="current_password" name="current_password" type="password" autocomplete="current-password">
         </div>
       </div>
 

@@ -149,7 +149,7 @@ class DesignerController
         logAudit('order', $id, 'status_update', ['status' => $status]);
 
         Session::flash('success', 'Status pesanan berhasil diperbarui.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $id);
     }
 
     /**
@@ -169,7 +169,7 @@ class DesignerController
 
         if (!isset($_FILES['asset']) || $_FILES['asset']['error'] !== UPLOAD_ERR_OK) {
             Session::flash('error', 'File wajib dipilih.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
         }
 
         $file = $_FILES['asset'];
@@ -178,7 +178,7 @@ class DesignerController
         $maxSize = 10 * 1024 * 1024;
         if ($file['size'] > $maxSize) {
             Session::flash('error', 'Ukuran file maksimal 10MB.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
         }
 
         // Whitelist ekstensi — file eksekusi (php, html, js, dll) TIDAK diizinkan sama sekali,
@@ -187,7 +187,7 @@ class DesignerController
         $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
         if (!in_array($ext, $allowedExtensions, true)) {
             Session::flash('error', 'Tipe file tidak diizinkan. Gunakan: ' . implode(', ', $allowedExtensions) . '.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
         }
 
         // Verifikasi MIME type sebenarnya (bukan cuma percaya ekstensi/nama file dari client),
@@ -203,7 +203,7 @@ class DesignerController
         finfo_close($finfo);
         if (!in_array($mimeType, $allowedMimes, true)) {
             Session::flash('error', 'File tidak valid atau rusak.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
         }
 
         // Simpan file ke folder uploads
@@ -218,7 +218,7 @@ class DesignerController
 
         if (!move_uploaded_file($file['tmp_name'], $filePath)) {
             Session::flash('error', 'Gagal upload file.');
-            redirect($_SERVER['HTTP_REFERER']);
+            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
         }
 
         // Simpan path ke database
@@ -229,7 +229,7 @@ class DesignerController
         $stmt->execute([$orderId, $userId, 'assets/' . $fileName]);
 
         Session::flash('success', 'File berhasil diunggah.');
-        redirect($_SERVER['HTTP_REFERER']);
+        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/designer/orders/' . $orderId);
     }
 
     /**

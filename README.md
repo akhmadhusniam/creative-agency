@@ -1,6 +1,6 @@
 # Creative Studio — Website Jasa Desain Profesional
 
-Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, autentikasi klien, dan integrasi payment gateway.
+Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, autentikasi klien, dan portal staff (designer, manager, finance, admin). Pemesanan lewat form kontak/WhatsApp; pembayaran dicatat & dikonfirmasi manual oleh finance.
 
 ---
 
@@ -11,7 +11,6 @@ Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, a
 | Backend     | PHP 8.1+ (no framework, MVC manual) |
 | Database    | MySQL 8.x                           |
 | Frontend    | HTML5, CSS3, Vanilla JS              |
-| Payment     | Midtrans Snap + Xendit Invoice       |
 | Web Server  | Apache 2.4 + mod_rewrite             |
 
 ---
@@ -65,11 +64,8 @@ DB_NAME=creative_agency
 DB_USER=root
 DB_PASS=
 
-MIDTRANS_SERVER_KEY=SB-Mid-server-xxxx
-MIDTRANS_CLIENT_KEY=SB-Mid-client-xxxx
-MIDTRANS_ENV=sandbox
-
-XENDIT_SECRET_KEY=xnd_development_xxxx
+MAIL_FROM=no-reply@creativeagency.id
+MAIL_FROM_NAME=Creative Studio
 ```
 
 ### 2. Import Database
@@ -169,10 +165,8 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Validasi input server-side
 - [x] Dashboard klien
 - [x] Skema database lengkap (users, services, orders, payments, portfolio, testimonials)
-- [x] Helper PaymentGateway (Midtrans Snap + Xendit Invoice)
 - [x] Router sederhana tanpa framework
-- [x] Upload file helper
-- [x] Format Rupiah & generate order code
+- [x] Format Rupiah
 - [x] Login tunggal untuk klien & staff (`/login`) + 2FA (TOTP) untuk owner/admin, dengan kode pemulihan
 - [x] Halaman portfolio dengan filter kategori + halaman studi kasus (`/portfolio/{slug}`)
 - [x] CRUD portfolio di admin (tambah, edit, upload cover, publikasi/draft, hapus)
@@ -182,8 +176,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 ## Roadmap Selanjutnya
 
 - [ ] Halaman detail layanan + form order
-- [ ] Proses checkout & integrasi pembayaran live
-- [ ] Webhook handler Midtrans/Xendit
+- [ ] Checkout & payment gateway online (kode lama Midtrans/Xendit sudah dihapus, masih ada di riwayat git)
 - [ ] Panel admin (CRUD layanan, kelola pesanan)
 - [ ] Email notifikasi (PHPMailer)
 - [ ] Reset password via email
@@ -203,23 +196,8 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - Prepared statements PDO pada semua query
 - Satu halaman login (`/login`) untuk semua role; hak akses dibedakan per role setelah autentikasi
 - 2FA TOTP wajib untuk owner/admin + kode pemulihan sekali pakai (ter-hash)
-
----
-
-## Payment Gateway
-
-### Midtrans
-
-1. Daftar di [dashboard.midtrans.com](https://dashboard.midtrans.com)
-2. Ambil **Server Key** & **Client Key** (mode Sandbox dulu)
-3. Set di `.env`
-4. Untuk production: ganti `MIDTRANS_ENV=production`
-
-### Xendit
-
-1. Daftar di [dashboard.xendit.co](https://dashboard.xendit.co)
-2. Ambil **Secret Key**
-3. Set `XENDIT_SECRET_KEY` di `.env`
+- Akun dikunci 15 menit setelah 5 kali gagal login/2FA
+- Self-check logika keamanan: `php tests/selfcheck.php`
 
 ---
 
