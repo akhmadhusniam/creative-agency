@@ -50,7 +50,6 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
   color: var(--white);
   margin-bottom: 1rem;
 }
-.page-hero h1 em { font-style: normal; color: var(--accent); }
 .page-hero p { color: #C7D4CB; font-size: 1rem; max-width: 52ch; line-height: 1.75; }
 .hero-meta { display: flex; gap: 2.5rem; margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #26402F; }
 .hero-meta-item { }
@@ -558,7 +557,7 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
   <div class="consult-banner">
     <div>
       <h2>Tidak Yakin Paket Mana yang Tepat?</h2>
-      <p>Ceritakan kebutuhan Anda, kami akan bantu rekomendasikan layanan yang paling sesuai — gratis, tanpa komitmen. Pembayaran penuh di awal via Midtrans; pengerjaan dimulai setelah pembayaran terkonfirmasi. Revisi dan garansi mengikuti ketentuan paket.</p>
+      <p>Ceritakan kebutuhan Anda, kami akan bantu rekomendasikan layanan yang paling sesuai — gratis, tanpa komitmen. Pembayaran penuh di awal sesuai penawaran, lalu dikonfirmasi tim kami sebelum pengerjaan dimulai. Revisi dan garansi mengikuti ketentuan paket.</p>
     </div>
     <div class="consult-actions">
       <a href="<?= e(site_start_project_url()) ?>" class="btn btn-white" data-cta="services-start-project">Diskusikan Kebutuhan →</a>

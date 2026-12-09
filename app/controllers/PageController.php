@@ -23,7 +23,7 @@ class PageController
     {
         // Layanan featured (aktif, sort by sort_order)
         $services = $this->db->query('
-            SELECT s.*, sc.name AS category_name
+            SELECT s.*, sc.name AS category_name, sc.slug AS category_slug
             FROM services s
             JOIN service_categories sc ON s.category_id = sc.id
             WHERE s.is_active = 1
