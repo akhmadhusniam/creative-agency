@@ -43,18 +43,27 @@ class Totp
      */
     public static function verify(string $secret, string $code, int $window = 1): bool
     {
+        return self::matchSlice($secret, $code, $window) !== null;
+    }
+
+    /**
+     * Seperti verify(), tapi mengembalikan time-slice yang cocok (null bila tidak cocok),
+     * supaya pemanggil bisa menolak kode yang sama dipakai dua kali.
+     */
+    public static function matchSlice(string $secret, string $code, int $window = 1): ?int
+    {
         $code = preg_replace('/\s+/', '', $code);
         if (!preg_match('/^\d{6}$/', $code)) {
-            return false;
+            return null;
         }
 
         $now = (int) floor(time() / self::TIME_STEP);
         for ($i = -$window; $i <= $window; $i++) {
             if (hash_equals(self::code($secret, $now + $i), $code)) {
-                return true;
+                return $now + $i;
             }
         }
-        return false;
+        return null;
     }
 
     /**

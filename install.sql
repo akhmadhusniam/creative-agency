@@ -387,6 +387,8 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS twofa_recovery TEXT         DEFAULT N
 -- Batas percobaan login: kegagalan password/2FA berturut-turut & waktu kunci akun
 ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins  TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER twofa_recovery;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until   DATETIME     DEFAULT NULL AFTER failed_logins;
+-- Time-slice TOTP terakhir yang dipakai — kode 2FA yang sama tidak bisa dipakai ulang
+ALTER TABLE users ADD COLUMN IF NOT EXISTS twofa_last_slice INT UNSIGNED DEFAULT NULL AFTER twofa_recovery;
 
 -- ============================================================
 --  Status: Ready untuk Phase 1 & 2

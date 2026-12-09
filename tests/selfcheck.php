@@ -29,7 +29,8 @@ foreach ([59 => '287082', 1111111109 => '081804', 1234567890 => '005924', 200000
 check(Totp::verify($secret, Totp::code($secret)), 'kode saat ini diterima');
 check(!Totp::verify($secret, Totp::code($secret, intdiv(time(), 30) + 5)), 'kode jauh di masa depan ditolak');
 check(!Totp::verify($secret, 'abc123'), 'kode bukan angka ditolak');
-
+$nowSlice = intdiv(time(), 30);
+check(Totp::matchSlice($secret, Totp::code($secret, $nowSlice - 1)) === $nowSlice - 1, 'matchSlice mengembalikan slice yang cocok');
 // --- Recovery code: cocok sekali, lalu hangus ---
 $codes  = RecoveryCodes::generate(3);
 $stored = RecoveryCodes::hash($codes);

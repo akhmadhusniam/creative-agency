@@ -69,13 +69,12 @@ class PageController
             ORDER BY sc.sort_order, s.sort_order
         ')->fetchAll();
 
-        // Attach fitur ke setiap layanan
+        // Attach maks. 4 fitur ke setiap layanan — satu query untuk semua layanan
+        $featuresByService = $this->db->query(
+            'SELECT service_id, feature FROM service_features ORDER BY service_id, id'
+        )->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
         foreach ($services as &$svc) {
-            $fStmt = $this->db->prepare(
-                'SELECT feature FROM service_features WHERE service_id = ? ORDER BY id LIMIT 4'
-            );
-            $fStmt->execute([$svc['id']]);
-            $svc['features'] = $fStmt->fetchAll(PDO::FETCH_COLUMN);
+            $svc['features'] = array_slice($featuresByService[$svc['id']] ?? [], 0, 4);
         }
         unset($svc);
 

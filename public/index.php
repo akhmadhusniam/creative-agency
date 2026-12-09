@@ -139,7 +139,8 @@ function matchRoute(array $routeMap, string $path, string $method): ?array
 
     // Pattern match {slug} / {id}
     foreach ($map as $pattern => $handler) {
-        $regex = '#^' . preg_replace('/\{[^}]+\}/', '([^/]+)', $pattern) . '$#';
+        // {id} hanya angka (maks 10 digit, muat di INT) — selain itu 404, bukan TypeError 500.
+        $regex = '#^' . preg_replace(['/\{id\}/', '/\{[a-z_]+\}/'], ['(\d{1,10})', '([^/]+)'], $pattern) . '$#';
         if (preg_match($regex, $path, $matches)) {
             array_shift($matches);
             return ['handler' => $handler, 'params' => $matches];

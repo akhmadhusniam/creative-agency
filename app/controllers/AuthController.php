@@ -190,8 +190,10 @@ class AuthController
         $verified = false;
 
         // Coba kode TOTP
-        if (!empty($user['twofa_secret']) && Totp::verify($user['twofa_secret'], $code)) {
-            $verified = true;
+        $slice = !empty($user['twofa_secret']) ? Totp::matchSlice($user['twofa_secret'], $code) : null;
+        if ($slice !== null) {
+            // Kode benar tapi sudah pernah dipakai → tolak (cegah replay kode yang terlihat orang lain)
+            $verified = $this->userModel->claimTwoFactorSlice($user['id'], $slice);
         } else {
             // Coba kode recovery (sekali pakai)
             $result = RecoveryCodes::verify($code, $user['twofa_recovery'] ?? null);
@@ -266,12 +268,14 @@ class AuthController
             redirect(APP_URL . '/admin/2fa/setup');
         }
 
-        if (!Totp::verify($secret, $code)) {
+        $slice = Totp::matchSlice($secret, $code);
+        if ($slice === null) {
             Session::flash('error', 'Kode tidak cocok. Pastikan jam perangkat sudah benar, lalu coba lagi.');
             redirect(APP_URL . '/admin/2fa/setup');
         }
 
         $this->userModel->setTwoFactor($userId, $secret, RecoveryCodes::hash($recoveryCodes));
+        $this->userModel->claimTwoFactorSlice($userId, $slice);
 
         // Bersihkan data setup
         Session::remove('2fa_setup_secret');

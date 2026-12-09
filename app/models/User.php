@@ -240,6 +240,20 @@ class User
     }
 
     /**
+     * Tandai time-slice TOTP sebagai terpakai. False bila slice ini (atau yang lebih baru)
+     * sudah pernah dipakai — kode yang sama tidak bisa dipakai ulang, juga saat dua request bersamaan.
+     */
+    public function claimTwoFactorSlice(int $id, int $slice): bool
+    {
+        $stmt = $this->db->prepare('
+            UPDATE users SET twofa_last_slice = ?
+            WHERE id = ? AND (twofa_last_slice IS NULL OR twofa_last_slice < ?)
+        ');
+        $stmt->execute([$slice, $id, $slice]);
+        return $stmt->rowCount() === 1;
+    }
+
+    /**
      * Perbarui daftar kode recovery (setelah satu kode dipakai).
      */
     public function updateRecoveryCodes(int $id, string $recoveryJson): bool
