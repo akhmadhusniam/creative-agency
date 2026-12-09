@@ -329,12 +329,15 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
         <div class="hero-meta-num"><?= $activeCategoryCount ?></div>
         <div class="hero-meta-label">Kategori dengan paket</div>
       </div>
+      <?php $realProjects = (int) $publicStats['projects'] - (int) ($publicStats['sample_projects'] ?? 0); ?>
+      <?php if ($realProjects > 0): ?>
       <div class="hero-meta-item">
-        <div class="hero-meta-num"><?= (int) $publicStats['projects'] ?></div>
-        <div class="hero-meta-label"><?= e(site_project_label()) ?></div>
+        <div class="hero-meta-num"><?= $realProjects ?></div>
+        <div class="hero-meta-label">Proyek klien terpublikasi</div>
       </div>
+      <?php endif; ?>
       <div class="hero-meta-item">
-        <div class="hero-meta-num">Rp0</div>
+        <div class="hero-meta-num">Gratis</div>
         <div class="hero-meta-label">Konsultasi awal</div>
       </div>
     </div>
