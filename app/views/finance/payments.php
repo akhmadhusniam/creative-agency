@@ -1,109 +1,118 @@
 <?php
-$payments = $payments ?? [];
-$allStatuses = $allStatuses ?? [];
-$statusFilter = $_GET['status'] ?? '';
+// app/views/finance/payments.php — antrean konfirmasi + daftar semua tagihan
+$activeAdmin  = 'payments';
+$pageTitle    = $title;
+$pageSubtitle = 'Cocokkan transfer yang masuk, lalu konfirmasi atau tandai gagal.';
+require VIEW_PATH . '/finance/_shell.php';
+
+$queue = array_filter($payments, static fn($p) => $p['status'] === 'pending');
+$today = date('Y-m-d');
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title) ?></title>
-    <link rel="stylesheet" href="<?= APP_URL ?>/css/style.css">
-    <style>
-        .fin-page { max-width: 1400px; margin: 2rem auto; padding: 2rem; }
-        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
-        .quick-nav a { padding: 0.7rem 1.5rem; background: #122A1C; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9rem; margin-left: 0.5rem; }
-        .filter-bar { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
-        .filter-bar a { padding: 0.4rem 1rem; border: 1px solid #D3DBD5; border-radius: 20px; text-decoration: none; color: #666; font-size: 0.85rem; }
-        .filter-bar a.active { background: #122A1C; color: white; border-color: #122A1C; }
-        .section { background: white; padding: 2rem; border-radius: 8px; }
-        .table-responsive { overflow-x: auto; }
-        .pay-table { width: 100%; border-collapse: collapse; }
-        .pay-table thead { background: #122A1C; color: white; }
-        .pay-table th { padding: 1rem; text-align: left; font-weight: 600; font-size: 0.9rem; }
-        .pay-table td { padding: 0.8rem; border-bottom: 1px solid #D3DBD5; font-size: 0.9rem; vertical-align: middle; }
-        .pay-table tbody tr:hover { background: #F7FBF3; }
-        .badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 4px; font-size: 0.8rem; }
-        .badge-pending { background: #fff3e7; color: #cc6600; }
-        .badge-paid { background: #e7f5e7; color: #006600; }
-        .badge-expired { background: #f0f0f0; color: #666; }
-        .badge-failed { background: #ffe7e7; color: #cc0000; }
-        .badge-refunded { background: #e7f0ff; color: #0044cc; }
-        .action-btn { padding: 0.4rem 0.8rem; background: #122A1C; color: white; border: none; cursor: pointer; border-radius: 3px; text-decoration: none; font-size: 0.8rem; }
-        .action-btn:hover { background: #0A1911; }
-        .action-btn-outline { padding: 0.4rem 0.8rem; background: white; color: #122A1C; border: 1px solid #122A1C; cursor: pointer; border-radius: 3px; text-decoration: none; font-size: 0.8rem; }
-        .empty-state { text-align: center; padding: 2rem; color: #999; }
-        .alert { padding: 0.8rem 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.9rem; }
-        .alert-success { background: #e7f5e7; color: #006600; }
-        .actions-cell { display: flex; gap: 0.4rem; }
-    </style>
-</head>
-<body>
-    <div class="fin-page">
-        <div class="dashboard-header">
-            <h1><?= e($title) ?></h1>
-            <div class="quick-nav">
-                <a href="<?= APP_URL ?>/finance/dashboard">Dashboard</a>
-                <a href="<?= APP_URL ?>/finance/reports">Laporan</a>
-            </div>
+<style>
+.filters{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.25rem}
+.filters a{padding:.4rem .95rem;border:1px solid var(--line);border-radius:999px;font-size:.82rem;color:var(--muted)}
+.filters a.active{background:var(--ink);border-color:var(--ink);color:#fff}
+.bill{border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1.25rem;display:grid;grid-template-columns:minmax(200px,1fr) 2fr;gap:1rem 1.5rem;scroll-margin-top:1rem}
+.bill + .bill{margin-top:.8rem}
+.bill:target{border-color:var(--ink);box-shadow:0 0 0 3px var(--accent)}
+.bill h3{font-family:var(--ff-head);font-size:.98rem;font-weight:700}
+.bill .meta{font-size:.82rem;color:var(--muted);line-height:1.6}
+.bill .amount{font-family:var(--ff-head);font-size:1.25rem;font-weight:800;margin-top:.35rem}
+.bill form{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+.bill .field{margin:0}
+.bill .field.full{grid-column:1/-1}
+.bill .acts{grid-column:1/-1;display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+.bill .warn{grid-column:1/-1;font-size:.85rem;color:var(--danger)}
+@media(max-width:760px){.bill,.bill form{grid-template-columns:1fr}}
+</style>
+
+<div class="filters">
+  <a href="<?= APP_URL ?>/finance/payments" class="<?= $statusFilter === '' ? 'active' : '' ?>">Semua</a>
+  <?php foreach (PAYMENT_STATUS_LABELS as $key => $label): ?>
+    <a href="<?= APP_URL ?>/finance/payments?status=<?= $key ?>" class="<?= $statusFilter === $key ? 'active' : '' ?>"><?= e($label) ?></a>
+  <?php endforeach; ?>
+</div>
+
+<?php if ($queue): ?>
+  <div class="card">
+    <div class="card-head"><h2>Menunggu konfirmasi (<?= count($queue) ?>)</h2></div>
+    <?php foreach ($queue as $p): $cancelled = $p['order_status'] === 'cancelled'; $pid = (int) $p['id']; ?>
+      <div class="bill" id="pay-<?= $pid ?>">
+        <div>
+          <h3><?= e($p['order_code']) ?></h3>
+          <div class="meta"><?= e($p['client_name']) ?> · <?= e($p['service_name']) ?><br>Tagihan dibuat <?= date('d M Y', strtotime($p['created_at'])) ?></div>
+          <div class="amount"><?= formatRupiah((float) $p['amount']) ?></div>
+          <a href="<?= APP_URL ?>/finance/invoice/<?= $pid ?>" target="_blank" class="meta">Lihat tagihan ↗</a>
         </div>
 
-        <?php if ($success = Session::getFlash('success')): ?>
-            <div class="alert alert-success"><?= e($success) ?></div>
+        <?php if ($cancelled): ?>
+          <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/fail">
+            <?= csrfField() ?>
+            <p class="warn">Pesanan ini sudah dibatalkan — tagihannya tidak bisa disetujui. Tandai gagal agar tidak terhitung lagi.</p>
+            <div class="field full"><label for="fn-<?= $pid ?>">Catatan</label><input id="fn-<?= $pid ?>" name="notes" maxlength="1000" value="Pesanan dibatalkan"></div>
+            <div class="acts"><button type="submit" class="btn btn-danger">Tandai gagal</button></div>
+          </form>
+        <?php else: ?>
+          <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/approve">
+            <?= csrfField() ?>
+            <div class="field">
+              <label for="m-<?= $pid ?>">Metode <span class="req">*</span></label>
+              <select id="m-<?= $pid ?>" name="payment_method" required>
+                <?php foreach (PAYMENT_METHODS as $m): ?><option><?= e($m) ?></option><?php endforeach; ?>
+              </select>
+            </div>
+            <div class="field">
+              <label for="d-<?= $pid ?>">Tanggal uang diterima <span class="req">*</span></label>
+              <input type="date" id="d-<?= $pid ?>" name="paid_date" value="<?= $today ?>" max="<?= $today ?>" required>
+            </div>
+            <div class="field full">
+              <label for="n-<?= $pid ?>">Catatan</label>
+              <input id="n-<?= $pid ?>" name="notes" maxlength="1000" placeholder="Mis. bank pengirim, nama rekening, nomor referensi">
+            </div>
+            <div class="acts">
+              <button type="submit" formaction="<?= APP_URL ?>/finance/payments/<?= $pid ?>/fail" formnovalidate class="btn btn-ghost" onclick="return confirm('Tandai tagihan <?= e($p['order_code']) ?> gagal?')">Tandai gagal</button>
+              <button type="submit" class="btn btn-accent">Konfirmasi lunas</button>
+            </div>
+          </form>
         <?php endif; ?>
+      </div>
+    <?php endforeach; ?>
+  </div>
+<?php endif; ?>
 
-        <div class="filter-bar">
-            <a href="<?= APP_URL ?>/finance/payments" class="<?= $statusFilter === '' ? 'active' : '' ?>">Semua</a>
-            <?php foreach ($allStatuses as $s): ?>
-                <a href="<?= APP_URL ?>/finance/payments?status=<?= $s ?>" class="<?= $statusFilter === $s ? 'active' : '' ?>"><?= ucfirst($s) ?></a>
-            <?php endforeach; ?>
-        </div>
-
-        <div class="section">
-            <div class="table-responsive">
-                <table class="pay-table">
-                    <thead>
-                        <tr>
-                            <th>Order</th>
-                            <th>Klien</th>
-                            <th>Layanan</th>
-                            <th>Jumlah</th>
-                            <th>Metode</th>
-                            <th>Status</th>
-                            <th>Tanggal</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <?php foreach ($payments as $p): ?>
-                            <tr>
-                                <td><strong><?= e($p['order_code']) ?></strong></td>
-                                <td><?= e($p['client_name']) ?></td>
-                                <td><?= e($p['service_name']) ?></td>
-                                <td><?= formatRupiah((float) $p['amount']) ?></td>
-                                <td><?= e($p['payment_method'] ?? '—') ?></td>
-                                <td><span class="badge badge-<?= e($p['status']) ?>"><?= ucfirst($p['status']) ?></span></td>
-                                <td><?= date('d M Y', strtotime($p['created_at'])) ?></td>
-                                <td class="actions-cell">
-                                    <?php if ($p['status'] !== 'paid'): ?>
-                                        <form action="<?= APP_URL ?>/finance/payments/<?= (int) $p['id'] ?>/approve" method="POST" onsubmit="return confirm('Setujui pembayaran ini?');">
-                                            <?= csrfField() ?>
-                                            <button type="submit" class="action-btn">Approve</button>
-                                        </form>
-                                    <?php else: ?>
-                                        <a href="<?= APP_URL ?>/finance/invoice/<?= (int) $p['id'] ?>" class="action-btn-outline" target="_blank">Invoice</a>
-                                    <?php endif; ?>
-                                </td>
-                            </tr>
-                        <?php endforeach; ?>
-                    </tbody>
-                </table>
-                <?php if (empty($payments)): ?>
-                    <div class="empty-state">Tidak ada pembayaran untuk filter ini</div>
+<div class="card">
+  <div class="card-head"><h2><?= $statusFilter !== '' ? e(PAYMENT_STATUS_LABELS[$statusFilter] ?? 'Tagihan') : 'Semua tagihan' ?></h2></div>
+  <?php if (!$payments): ?>
+    <div class="empty"><h3>Tidak ada tagihan untuk filter ini</h3></div>
+  <?php else: ?>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Pesanan</th><th>Klien</th><th>Jumlah</th><th>Metode</th><th>Status</th><th>Status pesanan</th><th>Tanggal</th><th></th></tr></thead>
+        <tbody>
+          <?php foreach ($payments as $p): ?>
+            <tr>
+              <td><b><?= e($p['order_code']) ?></b></td>
+              <td><?= e($p['client_name']) ?></td>
+              <td><?= formatRupiah((float) $p['amount']) ?></td>
+              <td><?= e($p['payment_method'] ?: '—') ?></td>
+              <td><span class="badge badge-<?= e($p['status']) ?>"><?= e(PAYMENT_STATUS_LABELS[$p['status']] ?? $p['status']) ?></span></td>
+              <td><span class="badge badge-<?= e($p['order_status']) ?>"><?= e(ORDER_STATUS_LABELS[$p['order_status']] ?? $p['order_status']) ?></span></td>
+              <td><?= date('d M Y', strtotime($p['paid_date'] ?? $p['created_at'])) ?></td>
+              <td>
+                <?php if ($p['status'] === 'pending'): ?>
+                  <a href="#pay-<?= (int) $p['id'] ?>" class="btn btn-sm btn-primary">Proses</a>
+                <?php elseif ($p['status'] === 'paid'): ?>
+                  <a href="<?= APP_URL ?>/finance/invoice/<?= (int) $p['id'] ?>" class="btn btn-sm" target="_blank">Invoice</a>
                 <?php endif; ?>
-            </div>
-        </div>
+              </td>
+            </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
     </div>
+  <?php endif; ?>
+</div>
+
+</main>
 </body>
 </html>

@@ -96,7 +96,8 @@ img{max-width:100%;display:block}
 .badge-in_progress{background:#F1ECFF;border-color:#CDBEF5;color:#4B2A9A}
 .badge-revision{background:#FFEFF3;border-color:#F3BCCB;color:#8A1C3B}
 .badge-completed,.badge-paid{background:#EFFBE3;border-color:#C8E6A0;color:#254A1E}
-.badge-cancelled{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
+.badge-cancelled,.badge-expired,.badge-refunded{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
+.badge-failed{background:#FDF0EF;border-color:#F3C0BC;color:#7A1C14}
 .badge-high,.badge-urgent{background:#FDF0EF;border-color:#F3C0BC;color:#7A1C14}
 .badge-low{background:var(--cream-2);border-color:var(--line);color:var(--muted)}
 /* Kartu statistik */

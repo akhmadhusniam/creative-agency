@@ -1,5 +1,6 @@
 <?php
-$payment = $payment ?? [];
+$isPaid = $payment['status'] === 'paid';
+$studio = site_setting('site_name', 'Creative Studio');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -53,21 +54,30 @@ $payment = $payment ?? [];
 
     <div class="invoice-box">
         <div class="invoice-head">
-            <div class="brand">creative<span style="color:#C8412B;">.</span></div>
+            <div class="brand"><?= e($studio) ?><span style="color:#C8412B;">.</span></div>
             <div class="meta">
-                <strong><?= e($payment['invoice_number']) ?></strong>
+                <strong><?= $isPaid ? 'INVOICE ' . e($payment['invoice_number']) : 'TAGIHAN' ?></strong>
                 Order: <?= e($payment['order_code']) ?><br>
-                Tanggal: <?= date('d M Y', strtotime($payment['created_at'])) ?>
+                Tanggal tagihan: <?= date('d M Y', strtotime($payment['created_at'])) ?>
+                <?php if ($isPaid && $payment['paid_date']): ?><br>Tanggal lunas: <?= date('d M Y', strtotime($payment['paid_date'])) ?><?php endif; ?>
                 <div>
                     <?php $st = $payment['status']; ?>
-                    <span class="status-tag <?= $st === 'paid' ? 'status-paid' : ($st === 'pending' ? 'status-pending' : 'status-other') ?>">
-                        <?= strtoupper($st) ?>
+                    <span class="status-tag <?= $isPaid ? 'status-paid' : ($st === 'pending' ? 'status-pending' : 'status-other') ?>">
+                        <?= e(strtoupper(PAYMENT_STATUS_LABELS[$st] ?? $st)) ?>
                     </span>
                 </div>
             </div>
         </div>
 
         <div class="parties">
+            <div>
+                <h3>Dari</h3>
+                <p>
+                    <strong><?= e($studio) ?></strong><br>
+                    <?= e(site_setting('site_address')) ?><br>
+                    <?= e(site_setting('site_email')) ?> · <?= e(site_setting('site_phone')) ?>
+                </p>
+            </div>
             <div>
                 <h3>Ditagihkan Kepada</h3>
                 <p>
@@ -81,7 +91,7 @@ $payment = $payment ?? [];
                 <p>
                     Kode: <?= e($payment['order_code']) ?><br>
                     Layanan: <?= e($payment['service_name']) ?><br>
-                    Metode: <?= e($payment['payment_method'] ?? '—') ?>
+                    <?php if ($isPaid): ?>Metode: <?= e($payment['payment_method'] ?: '—') ?><?php endif; ?>
                 </p>
             </div>
         </div>
@@ -106,13 +116,18 @@ $payment = $payment ?? [];
 
         <div class="total-row">
             <div class="total-box">
-                <div class="total-label">Total Dibayar</div>
+                <div class="total-label"><?= $isPaid ? 'Total Dibayar' : 'Total Tagihan' ?></div>
                 <div class="total-amount"><?= formatRupiah((float) $payment['amount']) ?></div>
             </div>
         </div>
 
         <div class="footnote">
-            Invoice ini dibuat otomatis oleh sistem. Untuk pertanyaan terkait pembayaran, hubungi tim finance kami.
+            <?php if ($isPaid): ?>
+                Terima kasih. Invoice ini dibuat otomatis oleh sistem dan sah tanpa tanda tangan.
+            <?php else: ?>
+                Setelah melakukan pembayaran, kirim bukti transfer ke <?= e(site_setting('site_email')) ?> atau WhatsApp <?= e(site_setting('site_phone')) ?>.
+            <?php endif; ?>
+            Pertanyaan terkait pembayaran: <?= e(site_setting('site_email')) ?>.
         </div>
     </div>
 

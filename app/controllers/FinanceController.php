@@ -37,13 +37,12 @@ class FinanceController
             WHERE status = "paid" AND MONTH(paid_date) = MONTH(NOW()) AND YEAR(paid_date) = YEAR(NOW())
         ')->fetchColumn();
 
-        $pendingCount = $this->db->query('
-            SELECT COUNT(*) FROM payments WHERE status = "pending"
-        ')->fetchColumn();
-
-        $pendingAmount = $this->db->query('
-            SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = "pending"
-        ')->fetchColumn();
+        // Tagihan dari pesanan yang sudah dibatalkan tidak perlu ditindaklanjuti.
+        [$pendingCount, $pendingAmount] = $this->db->query('
+            SELECT COUNT(*), COALESCE(SUM(p.amount), 0)
+            FROM payments p JOIN orders o ON o.id = p.order_id
+            WHERE p.status = "pending" AND o.status <> "cancelled"
+        ')->fetch(PDO::FETCH_NUM);
 
         $paidCount = $this->db->query('SELECT COUNT(*) FROM payments WHERE status = "paid"')->fetchColumn();
 
@@ -63,10 +62,7 @@ class FinanceController
             LIMIT 10
         ')->fetchAll();
 
-        $unreadCount = NotificationHelper::unreadCount(Session::userId());
-        $recentNotifications = NotificationHelper::recent(Session::userId());
-
-        $title = 'Finance Dashboard';
+        $title = 'Dashboard Finance';
         require VIEW_PATH . '/finance/dashboard.php';
     }
 
@@ -79,7 +75,7 @@ class FinanceController
         $statusFilter = $_GET['status'] ?? '';
 
         $query = '
-            SELECT p.*, o.order_code, u.name AS client_name, s.name AS service_name
+            SELECT p.*, o.order_code, o.status AS order_status, u.name AS client_name, s.name AS service_name
             FROM payments p
             JOIN orders o ON p.order_id = o.id
             JOIN users u ON o.user_id = u.id
@@ -88,7 +84,7 @@ class FinanceController
         ';
         $params = [];
 
-        if ($statusFilter) {
+        if (in_array($statusFilter, PAYMENT_STATUSES, true)) {
             $query .= ' AND p.status = ?';
             $params[] = $statusFilter;
         }
@@ -99,73 +95,119 @@ class FinanceController
         $stmt->execute($params);
         $payments = $stmt->fetchAll();
 
-        $allStatuses = ['pending', 'paid', 'expired', 'failed', 'refunded'];
-
         $title = 'Kelola Pembayaran';
         require VIEW_PATH . '/finance/payments.php';
     }
 
     /**
-     * Approve/rekonsiliasi pembayaran secara manual
-     * (untuk transfer manual, atau menandai ulang pembayaran gateway yang statusnya belum sinkron)
+     * Konfirmasi pembayaran manual: catat metode, tanggal uang diterima, catatan.
+     * Hanya tagihan "pending" dari pesanan yang tidak dibatalkan.
      */
     public function approvePayment(int $id): void
     {
         Session::requirePermission('approve_payments');
         verifyCsrf();
+        $back = APP_URL . '/finance/payments?status=pending';
 
-        $stmt = $this->db->prepare('SELECT * FROM payments WHERE id = ?');
-        $stmt->execute([$id]);
-        $payment = $stmt->fetch();
-
-        if (!$payment) {
-            Session::flash('error', 'Pembayaran tidak ditemukan.');
-            redirect(APP_URL . '/finance/payments');
+        $payment = $this->findPayment($id);
+        if ($error = paymentApprovalError($_POST, date('Y-m-d'))) {
+            Session::flash('error', $error);
+            redirect($back);
         }
 
         $invoiceNumber = $payment['invoice_number'] ?: $this->generateInvoiceNumber((int) $payment['order_id']);
 
+        // Status dicek di dalam UPDATE supaya klik ganda / tagihan gagal / pesanan batal tidak ikut lunas.
         $update = $this->db->prepare('
-            UPDATE payments SET
-                status = "paid",
-                paid_date = COALESCE(paid_date, NOW()),
-                approver_id = :approver_id,
-                invoice_number = :invoice_number,
-                notes = :notes
-            WHERE id = :id
+            UPDATE payments p JOIN orders o ON o.id = p.order_id SET
+                p.status = "paid",
+                p.payment_method = :method,
+                p.paid_date = :paid_date,
+                p.approver_id = :approver_id,
+                p.invoice_number = :invoice_number,
+                p.notes = :notes
+            WHERE p.id = :id AND p.status = "pending" AND o.status <> "cancelled"
         ');
         $update->execute([
+            'method'         => $_POST['payment_method'],
+            'paid_date'      => $_POST['paid_date'] . ' ' . date('H:i:s'),
             'approver_id'    => Session::userId(),
             'invoice_number' => $invoiceNumber,
-            'notes'          => trim($_POST['notes'] ?? $payment['notes'] ?? ''),
+            'notes'          => trim($_POST['notes'] ?? '') ?: $payment['notes'],
             'id'             => $id,
         ]);
+        if ($update->rowCount() !== 1) {
+            Session::flash('error', $payment['order_status'] === 'cancelled'
+                ? 'Pesanan ' . $payment['order_code'] . ' sudah dibatalkan — tagihannya tidak bisa disetujui.'
+                : 'Hanya tagihan berstatus "Menunggu" yang bisa disetujui.');
+            redirect($back);
+        }
 
-        // Sinkronkan status order juga
         $this->db->prepare('UPDATE orders SET status = "confirmed" WHERE id = ? AND status = "pending"')
                   ->execute([$payment['order_id']]);
 
-        $orderRow = $this->db->prepare('SELECT user_id, order_code FROM orders WHERE id = ?');
-        $orderRow->execute([$payment['order_id']]);
-        $orderRow = $orderRow->fetch();
+        NotificationHelper::notify(
+            (int) $payment['user_id'],
+            'Pembayaran dikonfirmasi',
+            "Pembayaran untuk order {$payment['order_code']} sudah kami konfirmasi. Invoice {$invoiceNumber} tersedia.",
+            'payment',
+            'payment',
+            $id
+        );
 
-        if ($orderRow) {
-            NotificationHelper::notify(
-                (int) $orderRow['user_id'],
-                'Pembayaran dikonfirmasi',
-                "Pembayaran untuk order {$orderRow['order_code']} sudah kami konfirmasi. Invoice {$invoiceNumber} tersedia.",
-                'payment',
-                'payment',
-                $id
-            );
+        logAudit('payment', $id, 'approve', [
+            'invoice_number' => $invoiceNumber,
+            'payment_method' => $_POST['payment_method'],
+            'paid_date'      => $_POST['paid_date'],
+        ]);
+
+        Session::flash('success', 'Pembayaran ' . $payment['order_code'] . ' disetujui, invoice ' . $invoiceNumber . ' dibuat.');
+        redirect($back);
+    }
+
+    /**
+     * Tandai tagihan gagal (klien tidak jadi membayar / transfer tidak ditemukan).
+     */
+    public function failPayment(int $id): void
+    {
+        Session::requirePermission('approve_payments');
+        verifyCsrf();
+        $back = APP_URL . '/finance/payments?status=pending';
+
+        $payment = $this->findPayment($id);
+        $notes = trim($_POST['notes'] ?? '');
+        if (mb_strlen($notes) > 1000) {
+            Session::flash('error', 'Catatan maksimal 1000 karakter.');
+            redirect($back);
         }
 
-        if (function_exists('logAudit')) {
-            logAudit('payment', $id, 'approve', ['invoice_number' => $invoiceNumber]);
+        $stmt = $this->db->prepare('UPDATE payments SET status = "failed", approver_id = ?, notes = ? WHERE id = ? AND status = "pending"');
+        $stmt->execute([Session::userId(), $notes ?: $payment['notes'], $id]);
+        if ($stmt->rowCount() !== 1) {
+            Session::flash('error', 'Hanya tagihan berstatus "Menunggu" yang bisa ditandai gagal.');
+            redirect($back);
         }
 
-        Session::flash('success', 'Pembayaran disetujui dan invoice dibuat.');
-        redirect(APP_URL . '/finance/payments');
+        logAudit('payment', $id, 'fail', ['notes' => $notes]);
+
+        Session::flash('success', 'Tagihan ' . $payment['order_code'] . ' ditandai gagal.');
+        redirect($back);
+    }
+
+    private function findPayment(int $id): array
+    {
+        $stmt = $this->db->prepare('
+            SELECT p.*, o.status AS order_status, o.user_id, o.order_code
+            FROM payments p JOIN orders o ON o.id = p.order_id
+            WHERE p.id = ?
+        ');
+        $stmt->execute([$id]);
+        $payment = $stmt->fetch();
+        if (!$payment) {
+            Session::flash('error', 'Pembayaran tidak ditemukan.');
+            redirect(APP_URL . '/finance/payments');
+        }
+        return $payment;
     }
 
     /**
@@ -194,14 +236,9 @@ class FinanceController
             exit;
         }
 
-        // Generate nomor invoice on-the-fly kalau belum ada (misal untuk pratinjau sebelum approve)
-        if (!$payment['invoice_number']) {
-            $payment['invoice_number'] = $this->generateInvoiceNumber((int) $payment['order_id']);
-            $this->db->prepare('UPDATE payments SET invoice_number = ? WHERE id = ?')
-                      ->execute([$payment['invoice_number'], $id]);
-        }
-
-        $title = 'Invoice ' . $payment['invoice_number'];
+        // Belum lunas = tagihan; nomor invoice baru dibuat saat pembayaran disetujui (GET tidak menulis data).
+        $isPaid = $payment['status'] === 'paid';
+        $title  = $isPaid ? 'Invoice ' . $payment['invoice_number'] : 'Tagihan ' . $payment['order_code'];
         require VIEW_PATH . '/finance/invoice.php';
     }
 

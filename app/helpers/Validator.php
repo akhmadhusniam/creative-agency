@@ -94,6 +94,39 @@ const ORDER_STATUS_LABELS = [
 ];
 const ORDER_PRIORITY_LABELS = ['low' => 'Rendah', 'medium' => 'Sedang', 'high' => 'Tinggi', 'urgent' => 'Mendesak'];
 
+const PAYMENT_STATUSES = ['pending', 'paid', 'expired', 'failed', 'refunded'];
+const PAYMENT_STATUS_LABELS = [
+    'pending'  => 'Menunggu',
+    'paid'     => 'Lunas',
+    'expired'  => 'Kedaluwarsa',
+    'failed'   => 'Gagal',
+    'refunded' => 'Dikembalikan',
+];
+const PAYMENT_METHODS = ['Transfer bank', 'QRIS', 'E-wallet', 'Tunai'];
+
+/**
+ * Validasi form konfirmasi pembayaran manual (metode, tanggal uang diterima, catatan).
+ * $today disuntikkan supaya bisa diuji. Mengembalikan pesan error pertama, atau null.
+ */
+function paymentApprovalError(array $in, string $today): ?string
+{
+    if (!in_array($in['payment_method'] ?? '', PAYMENT_METHODS, true)) {
+        return 'Pilih metode pembayaran.';
+    }
+    $date   = (string) ($in['paid_date'] ?? '');
+    $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+    if (!$parsed || $parsed->format('Y-m-d') !== $date) {
+        return 'Tanggal diterima tidak valid.';
+    }
+    if ($date > $today) {
+        return 'Tanggal diterima tidak boleh di masa depan.';
+    }
+    if (mb_strlen((string) ($in['notes'] ?? '')) > 1000) {
+        return 'Catatan maksimal 1000 karakter.';
+    }
+    return null;
+}
+
 /**
  * Status yang boleh dipilih manager lewat form edit, dari status sekarang.
  * "Siap dikerjakan" hanya lewat konfirmasi finance, "Selesai" hanya lewat tombol Setujui.

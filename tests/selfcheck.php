@@ -60,4 +60,12 @@ foreach (ORDER_STATUSES as $st) {
 check(managerStatusOptions('cancelled') === ['cancelled'], 'pesanan batal tidak bisa dibuka lagi');
 check(in_array('revision', managerStatusOptions('in_progress'), true), 'manager bisa minta revisi');
 
+// --- Konfirmasi pembayaran manual ---
+$ok = ['payment_method' => 'Transfer bank', 'paid_date' => '2026-12-09', 'notes' => ''];
+check(paymentApprovalError($ok, '2026-12-09') === null, 'konfirmasi pembayaran valid diterima');
+check(paymentApprovalError(['payment_method' => 'Bitcoin'] + $ok, '2026-12-09') !== null, 'metode di luar daftar ditolak');
+check(paymentApprovalError(['paid_date' => '2026-12-10'] + $ok, '2026-12-09') !== null, 'tanggal masa depan ditolak');
+check(paymentApprovalError(['paid_date' => '2026-02-30'] + $ok, '2026-12-09') !== null, 'tanggal tidak ada ditolak');
+check(paymentApprovalError(['paid_date' => ''] + $ok, '2026-12-09') !== null, 'tanggal kosong ditolak');
+
 echo "OK: $checks cek lolos\n";

@@ -116,6 +116,7 @@ $routes = [
         '/admin/portfolio/{id}/delete' => ['AdminController','deletePortfolio'],
         '/admin/portfolio/{id}/toggle' => ['AdminController','togglePortfolio'],
         '/finance/payments/{id}/approve' => ['FinanceController', 'approvePayment'],
+        '/finance/payments/{id}/fail'    => ['FinanceController', 'failPayment'],
         '/notifications/{id}/read' => ['NotificationController', 'markRead'],
         '/notifications/read-all'  => ['NotificationController', 'markAllRead'],
 
