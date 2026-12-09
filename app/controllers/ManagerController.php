@@ -171,7 +171,7 @@ class ManagerController
         verifyCsrf();
 
         $v = new Validator($_POST);
-        $v->required('assigned_to');
+        $v->required(['assigned_to']);
 
         if (!$v->passes()) {
             Session::flash('errors', $v->errors());
