@@ -19,6 +19,9 @@ class AuthController
     /** Role yang WAJIB mengaktifkan 2FA */
     private const MANDATORY_2FA_ROLES = ['admin', 'owner'];
 
+    private const LOCKED_MESSAGE = 'Terlalu banyak percobaan gagal. Akun dikunci sementara, coba lagi dalam '
+        . User::LOCK_MINUTES . ' menit atau reset password.';
+
     private User $userModel;
 
     public function __construct()
@@ -112,7 +115,16 @@ class AuthController
 
         $user = $this->userModel->findByEmail($email);
 
+        if ($user && $this->userModel->isLocked($user['id'])) {
+            Session::flash('error', self::LOCKED_MESSAGE);
+            Session::flash('old', ['email' => $email]);
+            redirect(APP_URL . '/login');
+        }
+
         if (!$user || !password_verify($password, $user['password'])) {
+            if ($user) {
+                $this->userModel->recordFailedLogin($user['id']);
+            }
             Session::flash('error', 'Email atau password salah.');
             Session::flash('old', ['email' => $email]);
             redirect(APP_URL . '/login');
@@ -168,6 +180,13 @@ class AuthController
             redirect(APP_URL . '/login');
         }
 
+        if ($this->userModel->isLocked($user['id'])) {
+            Session::remove('2fa_pending_user_id');
+            Session::remove('2fa_pending_expires');
+            Session::flash('error', self::LOCKED_MESSAGE);
+            redirect(APP_URL . '/login');
+        }
+
         $verified = false;
 
         // Coba kode TOTP
@@ -183,6 +202,7 @@ class AuthController
         }
 
         if (!$verified) {
+            $this->userModel->recordFailedLogin($user['id']);
             Session::flash('error', 'Kode 2FA tidak valid.');
             redirect(APP_URL . '/admin/2fa');
         }
@@ -355,6 +375,7 @@ class AuthController
     private function completeLogin(array $user): never
     {
         session_regenerate_id(true);
+        $this->userModel->clearFailedLogins($user['id']);
 
         Session::set('user_id',         $user['id']);
         Session::set('user_name',       $user['name']);

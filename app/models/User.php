@@ -123,7 +123,39 @@ class User
             'password'      => $hashedPassword,
             'reset_token'   => null,
             'reset_expires' => null,
+            'failed_logins' => 0,
+            'locked_until'  => null,
         ]);
+    }
+
+    // ========== BATAS PERCOBAAN LOGIN ==========
+
+    public const MAX_FAILED_LOGINS = 5;
+    public const LOCK_MINUTES      = 15;
+
+    /** Akun sedang dikunci karena terlalu banyak percobaan gagal? (dibandingkan di DB agar zona waktu konsisten) */
+    public function isLocked(int $id): bool
+    {
+        $stmt = $this->db->prepare('SELECT locked_until > NOW() FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    /** Catat satu kegagalan (password atau kode 2FA); kunci akun saat mencapai batas. */
+    public function recordFailedLogin(int $id): void
+    {
+        // locked_until dihitung dari nilai failed_logins sebelum ditambah.
+        $this->db->prepare('
+            UPDATE users SET
+                locked_until  = IF(failed_logins + 1 >= ?, NOW() + INTERVAL ? MINUTE, locked_until),
+                failed_logins = LEAST(failed_logins + 1, 255)
+            WHERE id = ?
+        ')->execute([self::MAX_FAILED_LOGINS, self::LOCK_MINUTES, $id]);
+    }
+
+    public function clearFailedLogins(int $id): void
+    {
+        $this->update($id, ['failed_logins' => 0, 'locked_until' => null]);
     }
 
     // ========== ROLE & STAFF MANAGEMENT ==========

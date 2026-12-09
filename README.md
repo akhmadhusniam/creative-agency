@@ -30,6 +30,7 @@ creative-agency/
 │   └── database.php        # PDO singleton
 ├── database/
 │   ├── migrations.sql      # ALTER + tabel audit_logs/notifications + kolom portfolio
+│   ├── seed_dev_staff.sql  # Akun staff contoh, KHUSUS development
 │   └── seed_sample_content.sql  # 3 portfolio + 3 testimoni contoh (is_sample = 1)
 ├── public/                 # Document root (satu-satunya folder publik)
 │   ├── index.php           # Front controller & router
@@ -114,16 +115,27 @@ chmod -R 755 public/uploads/
 
 ---
 
-## Akun Default
+## Akun Admin Pertama
 
-| Role    | Email                    | Password    |
-|---------|--------------------------|-------------|
-| Owner   | admin@creativeagency.id  | Admin@1234  |
-| Designer| rizki@creativeagency.id  | Admin@1234  |
-| Manager | sinta@creativeagency.id  | Admin@1234  |
-| Finance | budi@creativeagency.id   | Admin@1234  |
+`install.sql` membuat akun owner `admin@creativeagency.id` **tanpa password yang bisa dipakai**.
+Setelah import, buat hash password sendiri lalu simpan (ganti juga emailnya ke email asli):
 
-> **Ganti password admin setelah pertama login!**
+```bash
+php -r "echo password_hash('PasswordKuatAnda', PASSWORD_BCRYPT, ['cost' => 12]), PHP_EOL;"
+mysql -u root -p creative_agency -e "UPDATE users SET password='<hash di atas>', email='email@anda.com' WHERE email='admin@creativeagency.id'"
+```
+
+Saat login pertama, owner wajib memasang 2FA. Login atau kode 2FA yang salah 5 kali
+berturut-turut mengunci akun selama 15 menit.
+
+### Akun contoh (khusus development lokal)
+
+```bash
+mysql -u root -p creative_agency < database/seed_dev_staff.sql
+```
+
+Membuat designer `rizki@`, manager `sinta@`, finance `budi@` (domain `creativeagency.id`) dan
+memberi admin password `Admin@1234`. **Jangan dijalankan di production** — password ini publik.
 
 ---
 

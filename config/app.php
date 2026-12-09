@@ -24,7 +24,8 @@ if (is_file($envFile)) {
 }
 unset($envFile, $line, $k, $v);
 define('APP_VERSION', '1.0.0');
-define('APP_ENV',     getenv('APP_ENV') ?: 'development'); // production | development
+// Default production: lupa set APP_ENV tidak boleh membuka error detail & cookie non-secure.
+define('APP_ENV',     getenv('APP_ENV') ?: 'production'); // production | development
 define('APP_DEBUG',   APP_ENV === 'development');
 define('APP_URL',     getenv('APP_URL') ?: 'http://localhost/creative-agency/public');
 define('APP_TIMEZONE','Asia/Jakarta');

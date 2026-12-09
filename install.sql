@@ -195,10 +195,11 @@ CREATE TABLE settings (
 -- SEED DATA
 -- ============================================================
 
--- Admin user (password: Admin@1234 — ganti setelah deploy!)
+-- Admin user. Password sengaja '!' (tidak bisa dipakai login) — set password sendiri
+-- setelah import, lihat README bagian "Akun Admin Pertama".
 INSERT INTO users (name, email, password, role, is_verified) VALUES
 ('Admin Agency', 'admin@creativeagency.id',
- '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
+ '!',
  'admin', 1);
 
 -- Kategori layanan
@@ -363,51 +364,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
--- -------------------------------------------------------
--- 6. Seed data untuk staff (Phase 1 & 2)
--- -------------------------------------------------------
-
--- Tambahkan staff designer
-INSERT INTO users (name, email, password, phone, role, department, is_active, is_verified, hire_date) 
-VALUES (
-    'Rizki Designer',
-    'rizki@creativeagency.id',
-    '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
-    '081234567890',
-    'designer',
-    'Design',
-    1,
-    1,
-    '2024-01-15'
-) ON DUPLICATE KEY UPDATE role='designer', department='Design', is_active=1;
-
--- Tambahkan staff project manager
-INSERT INTO users (name, email, password, phone, role, department, is_active, is_verified, hire_date) 
-VALUES (
-    'Sinta Manager',
-    'sinta@creativeagency.id',
-    '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
-    '081234567891',
-    'manager',
-    'Operations',
-    1,
-    1,
-    '2024-01-10'
-) ON DUPLICATE KEY UPDATE role='manager', department='Operations', is_active=1;
-
--- Tambahkan staff finance
-INSERT INTO users (name, email, password, phone, role, department, is_active, is_verified, hire_date) 
-VALUES (
-    'Budi Finance',
-    'budi@creativeagency.id',
-    '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
-    '081234567892',
-    'finance',
-    'Finance',
-    1,
-    1,
-    '2024-01-12'
-) ON DUPLICATE KEY UPDATE role='finance', department='Finance', is_active=1;
+-- Akun staff contoh dipindah ke database/seed_dev_staff.sql (khusus development).
 
 -- Update admin user role menjadi 'owner'
 UPDATE users SET role = 'owner' WHERE email = 'admin@creativeagency.id' LIMIT 1;
@@ -426,6 +383,10 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS twofa_secret   VARCHAR(64)  DEFAULT N
 ALTER TABLE users ADD COLUMN IF NOT EXISTS twofa_enabled  TINYINT(1)   NOT NULL DEFAULT 0 AFTER twofa_secret;
 -- JSON array kode recovery yang sudah di-hash (password_hash), dipakai sekali
 ALTER TABLE users ADD COLUMN IF NOT EXISTS twofa_recovery TEXT         DEFAULT NULL AFTER twofa_enabled;
+
+-- Batas percobaan login: kegagalan password/2FA berturut-turut & waktu kunci akun
+ALTER TABLE users ADD COLUMN IF NOT EXISTS failed_logins  TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER twofa_recovery;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS locked_until   DATETIME     DEFAULT NULL AFTER failed_logins;
 
 -- ============================================================
 --  Status: Ready untuk Phase 1 & 2

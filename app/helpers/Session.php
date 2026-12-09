@@ -17,7 +17,35 @@ class Session
                 'samesite' => 'Lax',
             ]);
             session_start();
+            self::syncUser();
         }
+    }
+
+    /**
+     * Baca ulang role & status aktif dari DB sekali per request, supaya
+     * nonaktif/ganti role oleh admin langsung berlaku untuk sesi yang sedang login.
+     */
+    private static function syncUser(): void
+    {
+        if (!self::isLoggedIn()) {
+            return;
+        }
+
+        $stmt = db()->prepare('SELECT role, is_active FROM users WHERE id = ?');
+        $stmt->execute([self::userId()]);
+        $row = $stmt->fetch();
+
+        if (!$row || !$row['is_active']) {
+            foreach (['user_id', 'user_name', 'user_role', 'user_email', 'user_department', 'user_is_active'] as $key) {
+                unset($_SESSION[$key]);
+            }
+            session_regenerate_id(true);
+            self::flash('error', 'Akun Anda telah dinonaktifkan.');
+            return;
+        }
+
+        $_SESSION['user_role']      = $row['role'];
+        $_SESSION['user_is_active'] = $row['is_active'];
     }
 
     public static function set(string $key, mixed $value): void

@@ -192,10 +192,11 @@ CREATE TABLE settings (
 -- SEED DATA
 -- ============================================================
 
--- Admin user (password: Admin@1234 — ganti setelah deploy!)
+-- Admin user. Password sengaja '!' (tidak bisa dipakai login) — set password sendiri
+-- setelah import, lihat README bagian "Akun Admin Pertama".
 INSERT INTO users (name, email, password, role, is_verified) VALUES
 ('Admin Agency', 'admin@creativeagency.id',
- '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uHxQfmA6w',
+ '!',
  'admin', 1);
 
 -- Kategori layanan

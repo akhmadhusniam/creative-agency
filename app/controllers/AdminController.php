@@ -652,6 +652,13 @@ class AdminController
             redirect(APP_URL . '/admin/users/' . $id . '/edit');
         }
 
+        $target = $this->userModel->findById($id);
+        if (!$target) {
+            Session::flash('error', 'User tidak ditemukan.');
+            redirect(APP_URL . '/admin/users');
+        }
+        $this->guardOwnerAccount($target, $role === 'owner');
+
         $this->userModel->updateRole($id, $role, $department);
 
         // Log perubahan
@@ -676,6 +683,11 @@ class AdminController
             Session::flash('error', 'User tidak ditemukan.');
             redirect(APP_URL . '/admin/users');
         }
+        $this->guardOwnerAccount($user, false);
+        if ((int) $user['id'] === Session::userId()) {
+            Session::flash('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
+            redirect(APP_URL . '/admin/users');
+        }
 
         if ($user['is_active']) {
             $this->userModel->deactivate($id);
@@ -689,6 +701,20 @@ class AdminController
 
         Session::flash('success', $msg);
         redirect(APP_URL . '/admin/users');
+    }
+
+    /**
+     * Hanya owner yang boleh mengubah akun owner atau memberi role owner.
+     */
+    private function guardOwnerAccount(array $target, bool $grantsOwner): void
+    {
+        if (Session::userRole() === 'owner') {
+            return;
+        }
+        if ($target['role'] === 'owner' || $grantsOwner) {
+            Session::flash('error', 'Hanya owner yang dapat mengubah akun owner atau memberi role owner.');
+            redirect(APP_URL . '/admin/users');
+        }
     }
 
     /**
