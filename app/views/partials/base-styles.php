@@ -9,7 +9,7 @@ if (!('IntersectionObserver' in window)) {
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink:    #122A1C; --ink-2: #0D2015; --ink-soft:#1C3A28; --paper: #FFFFFF; --cream: #E4E9E5;
@@ -18,6 +18,7 @@ if (!('IntersectionObserver' in window)) {
   --muted:  #5C6862; --white:  #FFFFFF;
   --gap:    clamp(1rem,4vw,2.5rem);
   --fh:     'Plus Jakarta Sans', 'Inter', sans-serif;
+  --fs:     'Instrument Serif', Georgia, serif; /* aksen editorial: 1–2 kata per judul */
   --fb:     'Inter', sans-serif;
   --fm:     'Inter', sans-serif; /* label kecil — sengaja satu keluarga dengan body */
   --nav-h:  68px;
@@ -120,6 +121,13 @@ h2.stitle{font-family:var(--fh);font-weight:800;font-size:clamp(1.9rem,3.6vw,2.8
 .field-error{color:#B91C1C;font-size:.73rem;margin-top:.3rem}
 
 /* REVEAL */
+/* Aksen editorial & tekstur */
+.serif{font-family:var(--fs);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.grain{position:relative;isolation:isolate}
+.grain::before{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.grain > *{position:relative;z-index:1}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
 .reveal{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
 html.js .reveal{opacity:0;transform:translateY(22px)}
 html.js .reveal.visible{opacity:1;transform:translateY(0)}

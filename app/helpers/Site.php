@@ -428,3 +428,18 @@ function site_service_features(array $service): array
 
     return array_map(static fn(string $feature): string => $normalize[$feature] ?? $feature, $features);
 }
+
+/**
+ * Pertanyaan umum (pertanyaan, jawaban) — satu sumber untuk beranda dan halaman kontak.
+ */
+function site_faqs(): array
+{
+    return [
+        ['Apakah konsultasi pertama gratis?','Ya, 100% gratis dan tanpa komitmen. Kami ingin memahami kebutuhan Anda terlebih dahulu sebelum memberikan penawaran.'],
+        ['Berapa lama proses pengerjaan?','Bergantung pada paket dan kompleksitas proyek — mulai dari 3 hari (Social Media Pack) hingga 14 hari (Full Brand System). Semua tertera di halaman layanan.'],
+        ['Bagaimana sistem pembayarannya?','Setelah lingkup dan harga disepakati, Anda menerima penawaran berisi instruksi pembayaran. Pembayaran penuh di awal sesuai penawaran, lalu dikonfirmasi tim kami sebelum pengerjaan dimulai.'],
+        ['Apakah bisa revisi?','Ya. Jumlah revisi mengikuti paket dan rincian final dikonfirmasi sebelum pengerjaan. Revisi berlaku untuk penyesuaian konsep yang disetujui; perubahan arah atau penambahan lingkup di luar paket dikenakan biaya tambahan.'],
+        ['Apakah ada garansi?','Kami memberikan garansi kesesuaian brief. Jika hasil belum sesuai brief yang disetujui, kami revisi sesuai ketentuan paket. Perubahan di luar brief dihitung sebagai lingkup tambahan.'],
+        ['Apakah bisa custom paket?','Tentu. Hubungi kami dan ceritakan kebutuhan spesifik Anda — kami akan siapkan penawaran yang disesuaikan.'],
+    ];
+}
