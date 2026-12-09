@@ -68,4 +68,23 @@ check(paymentApprovalError(['paid_date' => '2026-12-10'] + $ok, '2026-12-09') !=
 check(paymentApprovalError(['paid_date' => '2026-02-30'] + $ok, '2026-12-09') !== null, 'tanggal tidak ada ditolak');
 check(paymentApprovalError(['paid_date' => ''] + $ok, '2026-12-09') !== null, 'tanggal kosong ditolak');
 
+// --- Kelola staf ---
+$des = ['id' => 2, 'role' => 'designer', 'name' => 'Rizki'];
+$adm = ['id' => 5, 'role' => 'admin', 'name' => 'Admin B'];
+$own = ['id' => 1, 'role' => 'owner', 'name' => 'Owner'];
+check(staffChangeError('admin', 9, $des, 'manager', 0) === null, 'admin bisa memindah role designer');
+check(staffChangeError('admin', 9, $des, 'admin', 0) !== null, 'admin tidak bisa mengangkat admin');
+check(staffChangeError('admin', 9, $adm, null, 0) !== null, 'admin tidak bisa menonaktifkan admin lain');
+check(staffChangeError('admin', 9, $own, 'owner', 0) !== null, 'admin tidak bisa mengubah owner');
+check(staffChangeError('owner', 1, $des, 'admin', 0) === null, 'owner bisa mengangkat admin');
+check(staffChangeError('owner', 1, $own, 'admin', 0) !== null, 'owner tidak bisa menurunkan role sendiri');
+check(staffChangeError('owner', 1, $own, null, 0) !== null, 'tidak bisa menonaktifkan akun sendiri');
+check(staffChangeError('owner', 1, $des, null, 3) !== null, 'designer dengan pesanan aktif tidak bisa dinonaktifkan');
+check(staffChangeError('owner', 1, $des, 'finance', 1) !== null, 'designer dengan pesanan aktif tidak bisa pindah role');
+check(staffChangeError('owner', 1, $des, 'designer', 3) === null, 'ubah divisi tetap boleh walau ada pesanan aktif');
+check(staffChangeError('owner', 1, $des, 'client', 0) !== null, 'role client tidak bisa dipilih');
+check(staffChangeError('owner', 1, ['id' => 7, 'role' => 'client', 'name' => 'K'], 'designer', 0) !== null, 'akun klien bukan akun staf');
+check(staffFieldsError(['department' => 'Design', 'hire_date' => '2026-01-31']) === null, 'isian staf valid');
+check(staffFieldsError(['hire_date' => '2026-02-31']) !== null, 'tanggal mulai kerja tidak ada ditolak');
+
 echo "OK: $checks cek lolos\n";

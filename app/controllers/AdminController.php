@@ -693,127 +693,198 @@ class AdminController
     }
 
     /**
-     * Manage Users/Staff
+     * Daftar staf + jumlah pesanan aktif yang dipegang masing-masing.
      */
     public function users(): void
     {
         Session::requirePermission('manage_users');
-        $users = $this->db->query('
-            SELECT id, name, email, phone, role, department, is_active, hire_date
-            FROM users
-            WHERE role IN ("designer", "manager", "finance", "admin", "owner")
-            ORDER BY role DESC, name
-        ')->fetchAll();
+        $roles = "'" . implode("','", STAFF_ROLES) . "'";
+        $users = $this->db->query("
+            SELECT u.id, u.name, u.email, u.role, u.department, u.is_active, u.hire_date,
+                   (u.twofa_enabled = 1 AND u.twofa_secret IS NOT NULL) AS has_2fa,
+                   (SELECT COUNT(*) FROM orders o
+                     WHERE (o.assigned_to = u.id OR o.manager_id = u.id)
+                       AND o.status NOT IN ('completed', 'cancelled')) AS active_orders
+            FROM users u
+            WHERE u.role IN ($roles)
+            ORDER BY u.is_active DESC, FIELD(u.role, 'owner', 'admin', 'manager', 'finance', 'designer'), u.name
+        ")->fetchAll();
 
-        $title = 'Kelola Staff';
+        $title = 'Staf';
         require VIEW_PATH . '/admin/users.php';
     }
 
-    /**
-     * Edit user / change role
-     */
-    public function editUser(int $id): void
+    public function createUser(): void
     {
         Session::requirePermission('manage_users');
-        $user = $this->userModel->findById($id);
-        if (!$user) {
-            Session::flash('error', 'User tidak ditemukan.');
-            redirect(APP_URL . '/admin/users');
-        }
-
-        $roles = RolePermission::getAllRoles();
-        $title = 'Edit User: ' . e($user['name']);
-        require VIEW_PATH . '/admin/user-edit.php';
+        $user  = null;
+        $roles = $this->assignableRoles();
+        $title = 'Tambah Staf';
+        require VIEW_PATH . '/admin/user-form.php';
     }
 
     /**
-     * Update user role
+     * Buat akun staf tanpa password; staf mengatur password sendiri lewat link undangan.
+     */
+    public function storeUser(): void
+    {
+        Session::requirePermission('manage_users');
+        verifyCsrf();
+
+        $in = [
+            'name'       => trim($_POST['name'] ?? ''),
+            'email'      => strtolower(trim($_POST['email'] ?? '')),
+            'role'       => $_POST['role'] ?? '',
+            'department' => trim($_POST['department'] ?? ''),
+            'hire_date'  => trim($_POST['hire_date'] ?? ''),
+        ];
+        $error = match (true) {
+            $in['name'] === '' || mb_strlen($in['name']) > 100 => 'Nama wajib diisi (maks. 100 karakter).',
+            !filter_var($in['email'], FILTER_VALIDATE_EMAIL) || strlen($in['email']) > 150 => 'Email tidak valid.',
+            default => staffChangeError(Session::userRole(), (int) Session::userId(), ['role' => $in['role'], 'name' => $in['name']], $in['role'], 0)
+                ?? staffFieldsError($in)
+                ?? ($this->userModel->findByEmail($in['email']) ? 'Email sudah terdaftar. Gunakan email lain.' : null),
+        };
+        if ($error) {
+            Session::flash('error', $error);
+            Session::flash('old', $in);
+            redirect(APP_URL . '/admin/users/create');
+        }
+
+        $id = $this->userModel->create([
+            'name'       => $in['name'],
+            'email'      => $in['email'],
+            'password'   => '!', // bukan hash bcrypt -> tidak bisa login sampai password diatur
+            'role'       => $in['role'],
+            'department' => $in['department'] ?: null,
+        ]);
+        if ($in['hire_date'] !== '') {
+            $this->userModel->update($id, ['hire_date' => $in['hire_date']]);
+        }
+
+        logAudit('user', $id, 'create', ['role' => $in['role'], 'email' => $in['email']]);
+        $this->flashInvite($id, $in['name']);
+        redirect(APP_URL . '/admin/users');
+    }
+
+    public function editUser(int $id): void
+    {
+        Session::requirePermission('manage_users');
+        $user = $this->staffOrBack($id, false);
+
+        $user['active_orders'] = $this->activeOrderCount($id);
+        $roles = $this->assignableRoles();
+        $title = 'Edit Staf';
+        require VIEW_PATH . '/admin/user-form.php';
+    }
+
+    /**
+     * Ubah role, divisi, dan tanggal mulai kerja.
      */
     public function updateUser(int $id): void
     {
         Session::requirePermission('manage_users');
         verifyCsrf();
+        $target = $this->staffOrBack($id, false);
+        $back   = APP_URL . '/admin/users/' . $id . '/edit';
 
-        $v = new Validator($_POST);
-        $v->required(['role', 'department']);
-
-        if (!$v->passes()) {
-            Session::flash('errors', $v->errors());
-            redirect(APP_URL . '/admin/users/' . $id . '/edit');
+        $role = $_POST['role'] ?? '';
+        $in   = ['department' => trim($_POST['department'] ?? ''), 'hire_date' => trim($_POST['hire_date'] ?? '')];
+        $error = staffChangeError(Session::userRole(), (int) Session::userId(), $target, $role, $this->activeOrderCount($id))
+            ?? staffFieldsError($in);
+        if ($error) {
+            Session::flash('error', $error);
+            redirect($back);
         }
 
-        $role = $_POST['role'];
-        $department = trim($_POST['department']);
-        $allowed_roles = array_keys(RolePermission::getAllRoles());
+        $new = ['role' => $role, 'department' => $in['department'] ?: null, 'hire_date' => $in['hire_date'] ?: null];
+        $this->userModel->update($id, $new);
+        logAudit('user', $id, 'update_role', $new, array_intersect_key($target, $new));
 
-        if (!in_array($role, $allowed_roles)) {
-            Session::flash('error', 'Role tidak valid.');
-            redirect(APP_URL . '/admin/users/' . $id . '/edit');
-        }
-
-        $target = $this->userModel->findById($id);
-        if (!$target) {
-            Session::flash('error', 'User tidak ditemukan.');
-            redirect(APP_URL . '/admin/users');
-        }
-        $this->guardOwnerAccount($target, $role === 'owner');
-
-        $this->userModel->updateRole($id, $role, $department);
-
-        // Log perubahan
-        if (function_exists('logAudit')) {
-            logAudit('user', $id, 'update_role', ['role' => $role, 'department' => $department]);
-        }
-
-        Session::flash('success', 'User berhasil diperbarui.');
+        Session::flash('success', 'Data ' . $target['name'] . ' diperbarui.');
         redirect(APP_URL . '/admin/users');
     }
 
     /**
-     * Toggle aktivasi user
+     * Nonaktifkan / aktifkan staf.
      */
     public function toggleUserStatus(int $id): void
     {
         Session::requirePermission('manage_users');
         verifyCsrf();
-
-        $user = $this->userModel->findById($id);
-        if (!$user) {
-            Session::flash('error', 'User tidak ditemukan.');
-            redirect(APP_URL . '/admin/users');
-        }
-        $this->guardOwnerAccount($user, false);
-        if ((int) $user['id'] === Session::userId()) {
-            Session::flash('error', 'Anda tidak dapat menonaktifkan akun sendiri.');
-            redirect(APP_URL . '/admin/users');
-        }
+        $user = $this->staffOrBack($id, true);
 
         if ($user['is_active']) {
             $this->userModel->deactivate($id);
-            $msg = 'User berhasil dinonaktifkan.';
             logAudit('user', $id, 'deactivate', ['is_active' => 0], ['is_active' => 1]);
+            Session::flash('success', $user['name'] . ' dinonaktifkan.');
         } else {
             $this->userModel->activate($id);
-            $msg = 'User berhasil diaktifkan.';
             logAudit('user', $id, 'activate', ['is_active' => 1], ['is_active' => 0]);
+            Session::flash('success', $user['name'] . ' diaktifkan kembali.');
         }
-
-        Session::flash('success', $msg);
         redirect(APP_URL . '/admin/users');
     }
 
     /**
-     * Hanya owner yang boleh mengubah akun owner atau memberi role owner.
+     * Buat ulang link atur password (link lama kedaluwarsa / staf lupa password).
      */
-    private function guardOwnerAccount(array $target, bool $grantsOwner): void
+    public function inviteUser(int $id): void
     {
-        if (Session::userRole() === 'owner') {
-            return;
-        }
-        if ($target['role'] === 'owner' || $grantsOwner) {
-            Session::flash('error', 'Hanya owner yang dapat mengubah akun owner atau memberi role owner.');
+        Session::requirePermission('manage_users');
+        verifyCsrf();
+        $user = $this->staffOrBack($id, false);
+
+        logAudit('user', $id, 'invite', []);
+        $this->flashInvite($id, $user['name']);
+        redirect(APP_URL . '/admin/users');
+    }
+
+    /**
+     * Ambil akun staf dan cek boleh dikelola oleh user ini; kalau tidak, kembali ke daftar.
+     * $toggle = cek untuk nonaktif/aktifkan (termasuk pesanan aktif saat menonaktifkan).
+     */
+    private function staffOrBack(int $id, bool $toggle): array
+    {
+        $user = $this->userModel->findById($id);
+        if (!$user) {
+            Session::flash('error', 'Staf tidak ditemukan.');
             redirect(APP_URL . '/admin/users');
         }
+        $newRole = $toggle && $user['is_active'] ? null : $user['role'];
+        $orders  = $newRole === null ? $this->activeOrderCount($id) : 0;
+        if ($error = staffChangeError(Session::userRole(), (int) Session::userId(), $user, $newRole, $orders)) {
+            Session::flash('error', $error);
+            redirect(APP_URL . '/admin/users');
+        }
+        return $user;
+    }
+
+    private function activeOrderCount(int $userId): int
+    {
+        $stmt = $this->db->prepare('
+            SELECT COUNT(*) FROM orders
+            WHERE (assigned_to = ? OR manager_id = ?) AND status NOT IN ("completed", "cancelled")
+        ');
+        $stmt->execute([$userId, $userId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** Role yang boleh dipilih: admin/owner hanya untuk owner. */
+    private function assignableRoles(): array
+    {
+        $roles = array_intersect_key(RolePermission::getAllRoles(), array_flip(STAFF_ROLES));
+        return Session::userRole() === 'owner' ? $roles : array_diff_key($roles, ['admin' => 1, 'owner' => 1]);
+    }
+
+    /**
+     * Buat token atur password (berlaku 3 hari) dan tampilkan link-nya sekali ke admin.
+     */
+    private function flashInvite(int $userId, string $name): void
+    {
+        $token = bin2hex(random_bytes(32));
+        $this->userModel->setResetToken($userId, $token, date('Y-m-d H:i:s', strtotime('+3 days')));
+        Session::flash('invite', ['name' => $name, 'link' => APP_URL . '/reset-password?token=' . $token]);
     }
 
     /**

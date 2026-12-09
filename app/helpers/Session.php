@@ -35,16 +35,19 @@ class Session
         $stmt->execute([self::userId()]);
         $row = $stmt->fetch();
 
-        if (!$row || !$row['is_active']) {
+        // Role berubah -> wajib login ulang, supaya 2FA (admin/owner) & menu role baru benar-benar diterapkan.
+        $roleChanged = $row && $row['role'] !== ($_SESSION['user_role'] ?? null);
+        if (!$row || !$row['is_active'] || $roleChanged) {
             foreach (['user_id', 'user_name', 'user_role', 'user_email', 'user_department', 'user_is_active'] as $key) {
                 unset($_SESSION[$key]);
             }
             session_regenerate_id(true);
-            self::flash('error', 'Akun Anda telah dinonaktifkan.');
+            self::flash('error', $roleChanged && $row['is_active']
+                ? 'Role akun Anda berubah. Silakan masuk kembali.'
+                : 'Akun Anda telah dinonaktifkan.');
             return;
         }
 
-        $_SESSION['user_role']      = $row['role'];
         $_SESSION['user_is_active'] = $row['is_active'];
     }
 

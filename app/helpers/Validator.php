@@ -127,6 +127,49 @@ function paymentApprovalError(array $in, string $today): ?string
     return null;
 }
 
+const STAFF_ROLES = ['designer', 'manager', 'finance', 'admin', 'owner'];
+
+/**
+ * Aturan kelola akun staf (ganti role / nonaktifkan / buat / link atur password).
+ * $newRole null = nonaktifkan; sama dengan role sekarang = tidak ganti role.
+ * $activeOrders = pesanan belum selesai yang dipegang target (designer atau manager).
+ */
+function staffChangeError(string $actorRole, int $actorId, array $target, ?string $newRole, int $activeOrders): ?string
+{
+    if (!in_array($target['role'], STAFF_ROLES, true)) {
+        return 'Akun ini bukan akun staf.';
+    }
+    if ($newRole !== null && !in_array($newRole, STAFF_ROLES, true)) {
+        return 'Role tidak valid.';
+    }
+    $privileged = ['admin', 'owner'];
+    if ($actorRole !== 'owner' && (in_array($target['role'], $privileged, true) || in_array($newRole, $privileged, true))) {
+        return 'Hanya owner yang dapat mengelola akun admin atau owner.';
+    }
+    $leaves = $newRole !== $target['role']; // dinonaktifkan atau pindah role
+    if ($leaves && (int) ($target['id'] ?? 0) === $actorId) {
+        return 'Anda tidak dapat menonaktifkan atau mengubah role akun sendiri.';
+    }
+    if ($leaves && $activeOrders > 0) {
+        return "{$target['name']} masih memegang {$activeOrders} pesanan aktif — alihkan dulu ke staf lain.";
+    }
+    return null;
+}
+
+/** Validasi isian divisi & tanggal mulai kerja staf. */
+function staffFieldsError(array $in): ?string
+{
+    if (mb_strlen((string) ($in['department'] ?? '')) > 100) {
+        return 'Divisi maksimal 100 karakter.';
+    }
+    $date = (string) ($in['hire_date'] ?? '');
+    $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+    if ($date !== '' && (!$parsed || $parsed->format('Y-m-d') !== $date)) {
+        return 'Tanggal mulai kerja tidak valid.';
+    }
+    return null;
+}
+
 /**
  * Status yang boleh dipilih manager lewat form edit, dari status sekarang.
  * "Siap dikerjakan" hanya lewat konfirmasi finance, "Selesai" hanya lewat tombol Setujui.
