@@ -70,6 +70,6 @@ $me      = (int) Session::userId();
   <?php endif; ?>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

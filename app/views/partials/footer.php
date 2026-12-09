@@ -4,60 +4,69 @@
  * Variabel opsional: $hideFooterCta (bool) untuk menyembunyikan ajakan di halaman konversi.
  */
 $hideFooterCta = $hideFooterCta ?? false;
+$ftServices = ['Branding & Identity', 'UI/UX Design', 'Web Development', 'Social Media Design', 'Motion & Video', 'Print & Packaging'];
+$ftEmail = site_setting('site_email');
 ?>
 <footer class="footer">
-  <?php if (!$hideFooterCta): ?>
-  <div class="footer-cta">
-    <div>
-      <div class="fc-title">Siap mulai proyek Anda?</div>
-      <p>Ceritakan kebutuhan Anda — kami bantu petakan lingkup, waktu, dan kisaran biayanya.</p>
+  <div class="ft-wrap">
+    <?php if (!$hideFooterCta): ?>
+    <div class="ft-cta reveal">
+      <div class="ft-kicker">// Punya proyek?</div>
+      <a href="<?= e(site_start_project_url()) ?>" class="ft-big" data-cta="footer-start-project">
+        Mari bangun <b><span>sesuatu bersama.</span><i aria-hidden="true">→</i></b>
+      </a>
+      <p>Ceritakan kebutuhan Anda — kami bantu petakan lingkup, waktu, dan kisaran biayanya. Konsultasi awal gratis.</p>
     </div>
-    <a href="<?= e(site_start_project_url()) ?>"
-       class="fc-link" data-cta="footer-start-project">Mulai Proyek →</a>
-  </div>
-  <?php endif; ?>
-  <div class="footer-top">
-    <div>
-      <div class="f-logo">creative<span>.</span></div>
-      <div class="f-tagline">Mitra desain profesional untuk bisnis yang ingin tampil lebih kuat dan berkesan.</div>
+    <?php endif; ?>
+
+    <div class="ft-grid">
+      <div class="ft-col">
+        <h3>Kontak</h3>
+        <?php if ($ftEmail): ?><a class="ft-mail ft-link" href="mailto:<?= e($ftEmail) ?>"><?= e($ftEmail) ?></a><?php endif; ?>
+        <a class="ft-link" href="<?= e(site_wa_url()) ?>" target="_blank" rel="noopener">WhatsApp <?= e(site_setting('site_phone')) ?> ↗</a>
+        <?php if (site_setting('site_address')): ?><address><?= e(site_setting('site_address')) ?></address><?php endif; ?>
+      </div>
+      <div class="ft-col">
+        <h3>Layanan</h3>
+        <ol class="ft-list">
+          <?php foreach ($ftServices as $i => $name): ?>
+            <li><a class="ft-link" href="<?= APP_URL ?>/services"><span><?= sprintf('%02d', $i + 1) ?></span><?= e($name) ?></a></li>
+          <?php endforeach; ?>
+        </ol>
+      </div>
+      <div class="ft-col">
+        <h3>Studio</h3>
+        <ul class="ft-list">
+          <li><a class="ft-link" href="<?= APP_URL ?>/about">Tentang Kami</a></li>
+          <li><a class="ft-link" href="<?= APP_URL ?>/portfolio">Portfolio</a></li>
+          <li><a class="ft-link" href="<?= APP_URL ?>/services">Paket &amp; Harga</a></li>
+          <li><a class="ft-link" href="<?= APP_URL ?>/contact">Kontak</a></li>
+          <?php if (Session::isLoggedIn()): ?>
+            <li><a class="ft-link" href="<?= APP_URL ?>/dashboard">Dashboard</a></li>
+            <li><a class="ft-link" href="<?= APP_URL ?>/logout">Keluar</a></li>
+          <?php else: ?>
+            <li><a class="ft-link" href="<?= APP_URL ?>/login">Portal Klien ↗</a></li>
+          <?php endif; ?>
+        </ul>
+      </div>
+      <div class="ft-col">
+        <h3>Jam kerja</h3>
+        <p><?= e(site_setting('site_hours_office')) ?><br><span>WhatsApp: <?= e(site_setting('site_hours_wa')) ?></span></p>
+        <div class="ft-clock"><span>Jakarta</span><b id="ft-clock"><?= date('H:i') ?></b><span>WIB</span></div>
+        <div class="ft-live"><i></i>Konsultasi gratis · respons ≤24 jam</div>
+      </div>
     </div>
-    <div class="f-col">
-      <h3>Layanan</h3>
-      <ul>
-        <li><a href="<?= APP_URL ?>/services">Branding &amp; Identity</a></li>
-        <li><a href="<?= APP_URL ?>/services">UI/UX Design</a></li>
-        <li><a href="<?= APP_URL ?>/services">Social Media Design</a></li>
-        <li><a href="<?= APP_URL ?>/services">Motion &amp; Video</a></li>
-        <li><a href="<?= APP_URL ?>/services">Print &amp; Packaging</a></li>
-      </ul>
-    </div>
-    <div class="f-col">
-      <h3>Perusahaan</h3>
-      <ul>
-        <li><a href="<?= APP_URL ?>/about">Tentang Kami</a></li>
-        <li><a href="<?= APP_URL ?>/portfolio">Portfolio</a></li>
-        <li><a href="<?= APP_URL ?>/contact">Kontak</a></li>
-      </ul>
-    </div>
-    <div class="f-col">
-      <h3>Akun</h3>
-      <ul>
-        <?php if (Session::isLoggedIn()): ?>
-          <li><a href="<?= APP_URL ?>/dashboard">Dashboard</a></li>
-          <li><a href="<?= APP_URL ?>/dashboard/orders">Lacak Pesanan</a></li>
-          <li><a href="<?= APP_URL ?>/logout">Keluar</a></li>
-        <?php else: ?>
-          <li><a href="<?= APP_URL ?>/login">Portal Klien</a></li>
-        <?php endif; ?>
-      </ul>
-    </div>
-  </div>
-  <div class="footer-bottom">
-    <div class="f-copy">© <?= date('Y') ?> Creative Studio. Semua hak dilindungi.</div>
-    <div class="f-social">
-      <?php if (site_setting('site_instagram')): ?><a href="<?= e(site_setting('site_instagram')) ?>" aria-label="ig — Instagram Creative Studio" target="_blank" rel="noopener">ig</a><?php endif; ?>
-      <a href="<?= e(site_wa_url()) ?>" aria-label="wa — WhatsApp Creative Studio" target="_blank" rel="noopener">wa</a>
-      <?php if (site_setting('site_linkedin')): ?><a href="<?= e(site_setting('site_linkedin')) ?>" aria-label="in — LinkedIn Creative Studio" target="_blank" rel="noopener">in</a><?php endif; ?>
+
+    <div class="ft-mark reveal" aria-hidden="true">btmd<span>.</span></div>
+
+    <div class="ft-bottom">
+      <span>© <?= date('Y') ?> BTMD — Design &amp; Development Studio</span>
+      <span class="ft-social">
+        <?php if (site_setting('site_instagram')): ?><a class="ft-link" href="<?= e(site_setting('site_instagram')) ?>" target="_blank" rel="noopener">Instagram ↗</a><?php endif; ?>
+        <?php if (site_setting('site_linkedin')): ?><a class="ft-link" href="<?= e(site_setting('site_linkedin')) ?>" target="_blank" rel="noopener">LinkedIn ↗</a><?php endif; ?>
+        <a class="ft-link" href="<?= e(site_wa_url()) ?>" target="_blank" rel="noopener">WhatsApp ↗</a>
+      </span>
+      <a class="ft-top" href="#">Kembali ke atas ↑</a>
     </div>
   </div>
 </footer>
@@ -75,4 +84,12 @@ if (typeof IntersectionObserver !== 'undefined') {
   }, { threshold: 0.07 });
   document.querySelectorAll('.reveal').forEach(el => _obs.observe(el));
 }
+/* ── Jam Jakarta di footer ─────────────────────────────── */
+(function () {
+  var el = document.getElementById('ft-clock');
+  if (!el || !window.Intl) return;
+  var fmt = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Jakarta' });
+  var tick = function () { el.textContent = fmt.format(new Date()).replace('.', ':'); };
+  tick(); setInterval(tick, 15000);
+})();
 </script>

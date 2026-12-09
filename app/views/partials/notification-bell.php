@@ -8,29 +8,29 @@ $unreadCount = $unreadCount ?? 0;
 $recentNotifications = $recentNotifications ?? [];
 ?>
 <style>
-.notif-bell { position: relative; display: inline-block; }
-.notif-bell summary { list-style: none; cursor: pointer; font-size: 1.3rem; padding: 0.4rem 0.6rem; border-radius: 6px; position: relative; }
-.notif-bell summary::-webkit-details-marker { display: none; }
-.notif-bell summary:hover { background: rgba(0,0,0,0.06); }
-.notif-badge { position: absolute; top: 0; right: 0; background: #C8412B; color: white; font-size: 0.65rem; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px; display: flex; align-items: center; justify-content: center; padding: 0 3px; }
-.notif-panel { position: absolute; right: 0; top: 110%; width: 320px; max-height: 400px; overflow-y: auto; background: white; border: 1px solid #e5e5e5; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,0.12); z-index: 200; }
-.notif-panel-head { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border-bottom: 1px solid #eee; }
-.notif-panel-head strong { font-size: 0.9rem; }
-.notif-panel-head form button { background: none; border: none; color: #C8412B; font-size: 0.78rem; cursor: pointer; }
-.notif-item { display: block; padding: 0.8rem 1rem; border-bottom: 1px solid #f2f2f2; text-decoration: none; color: inherit; }
-.notif-item:hover { background: #faf9f7; }
-.notif-item.unread { background: #fff9f5; }
-.notif-item .notif-title { font-size: 0.85rem; font-weight: 600; margin-bottom: 0.2rem; }
-.notif-item .notif-msg { font-size: 0.78rem; color: #777; line-height: 1.4; }
-.notif-item .notif-time { font-size: 0.7rem; color: #aaa; margin-top: 0.3rem; }
-.notif-empty { padding: 2rem 1rem; text-align: center; color: #999; font-size: 0.85rem; }
-.notif-footer { padding: 0.6rem 1rem; text-align: center; border-top: 1px solid #eee; }
-.notif-footer a { font-size: 0.8rem; color: #666; text-decoration: none; }
+.notif-bell{position:relative;display:inline-block}
+.notif-bell summary{list-style:none;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1px solid var(--line,#E2E8E4);border-radius:9px;background:#fff;color:var(--ink,#0C3B2B)}
+.notif-bell summary::-webkit-details-marker{display:none}
+.notif-bell summary:hover,.notif-bell[open] summary{border-color:var(--ink,#0C3B2B)}
+.notif-badge{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:var(--accent,#9DF5B4);color:var(--ink,#0C3B2B);font-family:var(--fm,monospace);font-size:.6rem;font-weight:600;display:flex;align-items:center;justify-content:center}
+.notif-panel{position:absolute;right:0;top:calc(100% + 8px);width:340px;max-height:420px;overflow-y:auto;background:#fff;border:1px solid var(--line,#E2E8E4);border-radius:14px;box-shadow:0 24px 48px rgba(12,59,43,.14);z-index:200}
+.notif-panel-head{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;border-bottom:1px solid var(--line,#E2E8E4)}
+.notif-panel-head strong{font-family:var(--fm,monospace);font-size:.66rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#5C6862)}
+.notif-panel-head form button{background:none;border:none;color:var(--green,#1A7F57);font-size:.76rem;font-weight:600;cursor:pointer}
+.notif-item{display:block;padding:.85rem 1rem;border-bottom:1px solid var(--line,#E2E8E4);color:inherit}
+.notif-item:hover{background:#FAFCFB}
+.notif-item.unread{background:#F6FDF9;box-shadow:inset 3px 0 0 var(--accent,#9DF5B4)}
+.notif-item .notif-title{font-size:.85rem;font-weight:600;margin-bottom:.2rem}
+.notif-item .notif-msg{font-size:.78rem;color:var(--muted,#5C6862);line-height:1.45}
+.notif-item .notif-time{font-family:var(--fm,monospace);font-size:.64rem;color:#8FA396;margin-top:.35rem}
+.notif-empty{padding:2rem 1rem;text-align:center;color:var(--muted,#5C6862);font-size:.85rem}
+.notif-footer{padding:.65rem 1rem;text-align:center}
+.notif-footer a{font-size:.78rem;font-weight:600;color:var(--ink,#0C3B2B)}
 </style>
 
 <details class="notif-bell">
-  <summary>
-    🔔
+  <summary aria-label="Notifikasi">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
     <?php if ($unreadCount > 0): ?>
       <span class="notif-badge"><?= $unreadCount > 9 ? '9+' : $unreadCount ?></span>
     <?php endif; ?>

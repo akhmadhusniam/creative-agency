@@ -237,8 +237,8 @@ INSERT INTO service_features (service_id, feature) VALUES
 
 -- Settings default
 INSERT INTO settings (`key`, `value`) VALUES
-('site_name',         'Creative Studio'),
-('site_tagline',      'Wujudkan Identitas Visual Bisnis Anda'),
+('site_name',         'BTMD'),
+('site_tagline',      'Desain & Web Development untuk Bisnis yang Ingin Tumbuh'),
 ('site_email',        'hello@creativeagency.id'),
 ('site_phone',        '+62 812-3456-7890'),
 ('site_whatsapp',     '6281234567890'),

@@ -34,7 +34,7 @@ $statusColors = [
     <div class="bar-row">
       <div class="bar-label"><?= e(ORDER_STATUS_LABELS[$row['status']] ?? $row['status']) ?></div>
       <div class="bar-track">
-        <div class="bar-fill" style="width:<?= $pct ?>%;background:<?= $statusColors[$row['status']] ?? '#122A1C' ?>;opacity:.25"></div>
+        <div class="bar-fill" style="width:<?= $pct ?>%;background:<?= $statusColors[$row['status']] ?? '#0C3B2B' ?>;opacity:.25"></div>
         <div class="bar-amount"><?= (int) $row['total'] ?> pesanan</div>
       </div>
     </div>
@@ -82,6 +82,6 @@ $statusColors = [
   <?php endif; ?>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

@@ -13,6 +13,8 @@
     document.body.style.overflow = open ? 'hidden' : '';
   }
 
+  window.addEventListener('scroll', function () { nav.classList.toggle('scrolled', window.scrollY > 24); }, { passive: true });
+
   hamburger.addEventListener('click', function () {
     setOpen(!nav.classList.contains('mobile-open'));
   });
@@ -76,3 +78,4 @@ document.addEventListener('click', function (e) {
   }
 })();
 </script>
+<?php require __DIR__ . '/count-up.php'; ?>

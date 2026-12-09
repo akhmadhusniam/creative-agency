@@ -55,6 +55,6 @@ $maxMonthly = $monthlyRevenue ? max(array_column($monthlyRevenue, 'total')) : 0;
   </div>
 <?php endforeach; ?>
 
-</main>
+</div></main>
 </body>
 </html>

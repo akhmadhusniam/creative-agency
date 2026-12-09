@@ -7,7 +7,7 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Layanan — Creative Studio</title>
+<title>Layanan — BTMD</title>
 <meta name="description" content="Paket desain branding, UI/UX, social media, motion, dan print dengan lingkup jelas. Lihat kecocokan paket dan kualifikasi klien sebelum mulai.">
 <link rel="preload" as="image" href="<?= APP_URL ?>/assets/backgrounds/page-grid-dark.webp" media="(min-width:901px)" fetchpriority="high">
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
@@ -19,7 +19,7 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
 /* ── Hero seksi kecil ────────────────────────────────────── */
 .page-hero {
   background:
-    radial-gradient(ellipse at 70% 50%, rgba(200,255,77,.10) 0%, transparent 65%),
+    radial-gradient(ellipse at 70% 50%, rgba(157,245,180,.10) 0%, transparent 65%),
     linear-gradient(160deg, var(--ink) 0%, var(--ink-2) 100%);
   padding: 5rem 0 4rem;
   position: relative;
@@ -30,7 +30,7 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
 @media(min-width:901px){
   .page-hero {
     background:
-      linear-gradient(90deg, rgba(18,42,28,.95) 0%, rgba(18,42,28,.84) 58%, rgba(18,42,28,.70) 100%),
+      linear-gradient(90deg, rgba(12,59,43,.95) 0%, rgba(12,59,43,.84) 58%, rgba(12,59,43,.70) 100%),
       image-set(url('<?= APP_URL ?>/assets/backgrounds/page-grid-dark.webp') type('image/webp'), url('<?= APP_URL ?>/assets/backgrounds/page-grid-dark.jpg') type('image/jpeg'));
     background-size:cover;
     background-position:center;
@@ -46,7 +46,7 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
 .page-hero h1 {
   font-family: var(--ff-head); font-weight: 800;
   font-size: clamp(2rem, 5vw, 3.5rem);
-  line-height: 1.1; letter-spacing: -.03em;
+  line-height: 1.1; letter-spacing: -.01em;
   color: var(--white);
   margin-bottom: 1rem;
 }
@@ -100,110 +100,72 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
   scroll-margin-top: calc(var(--nav-h) + 5rem);
 }
 
-/* ── Service card ────────────────────────────────────────── */
+/* ── Pricing card ─────────────────────────────────────────── */
 .service-card {
   background: var(--white);
-  border: 1px solid var(--cream);
-  border-radius: 14px;
-  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 1.75rem;
   display: flex; flex-direction: column;
-  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s, border-color .22s;
   position: relative;
 }
-.service-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(0,0,0,.1); }
+.service-card:hover { border-color: var(--green); box-shadow: 0 18px 40px rgba(12,59,43,.1); }
 .service-card[data-hidden="true"] { display: none; }
-
-/* Card top accent bar */
-.card-accent-bar { height: 4px; }
-
-/* Card thumbnail area */
-.card-thumb {
-  height: 160px;
-  display: flex; align-items: center; justify-content: center;
-  position: relative; overflow: hidden;
-  background: var(--cream);
-}
-.card-thumb img { width: 100%; height: 100%; object-fit: cover; }
-.card-thumb-ill { background: linear-gradient(135deg, #F7FAF8 0%, #E4E9E5 100%); }
-.card-thumb-ill .card-ill { object-fit: contain; padding: .55rem .75rem; transition: transform .3s; }
-.service-card:hover .card-ill { transform: scale(1.04); }
-
-/* Delivery badge */
-.card-badge {
-  position: absolute; top: .85rem; right: .85rem;
-  background: var(--white); border-radius: 2rem;
-  padding: .2rem .65rem;
-  font-family: var(--ff-head); font-size: .68rem; font-weight: 700;
-  color: var(--ink); letter-spacing: .04em;
-  box-shadow: 0 2px 8px rgba(0,0,0,.1);
-}
-
-/* Card body */
-.card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
+.card-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
 .card-category {
-  font-family: var(--ff-head); font-size: .68rem; font-weight: 700;
-  letter-spacing: .1em; text-transform: uppercase;
-  margin-bottom: .6rem;
+  display: inline-flex; align-items: center; gap: .45rem;
+  font-family: var(--fm); font-size: .7rem; font-weight: 500;
+  letter-spacing: .04em; text-transform: uppercase;
 }
-.card-title {
-  font-family: var(--ff-head); font-weight: 700;
-  font-size: 1.1rem; line-height: 1.25;
-  margin-bottom: .5rem;
+.card-category::before { content: ''; width: 8px; height: 8px; border-radius: 2px; background: currentColor; }
+.popular-badge {
+  background: var(--accent); color: var(--ink);
+  font-family: var(--fm); font-size: .65rem; font-weight: 600;
+  letter-spacing: .04em; text-transform: uppercase;
+  padding: .25rem .6rem; border-radius: 6px;
 }
-.card-desc {
-  font-size: .875rem; color: var(--muted);
-  line-height: 1.65; margin-bottom: 1rem;
-  flex: 1;
+.card-title { font-family: var(--fh); font-weight: 700; font-size: 1.3rem; line-height: 1.2; letter-spacing: -.005em; margin-bottom: .45rem; }
+.card-desc { font-size: .86rem; color: var(--muted); line-height: 1.65; margin-bottom: 1.35rem; }
+.card-price { padding: 1.1rem 0; border-block: 1px dashed var(--line); margin-bottom: 1.25rem; }
+.price-label { font-family: var(--fm); font-size: .7rem; color: var(--muted); margin-bottom: .2rem; }
+.price-value { font-family: var(--fh); font-weight: 700; font-size: clamp(1.6rem, 2.4vw, 2rem); letter-spacing: -.01em; color: var(--ink); line-height: 1.1; }
+.price-days { font-family: var(--fm); font-size: .72rem; color: var(--muted); margin-top: .35rem; }
+.card-features { list-style: none; margin-bottom: 1.25rem; display: flex; flex-direction: column; gap: .55rem; flex: 1; }
+.card-features li { display: flex; align-items: flex-start; gap: .6rem; font-size: .84rem; color: var(--ink); line-height: 1.5; }
+.card-features li::before {
+  content: '✓'; flex-shrink: 0; width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: #DDF7E9; color: var(--green); font-size: .65rem; font-weight: 700; margin-top: .1rem;
 }
-
-/* Konteks kecocokan paket */
 .card-fit {
   display: flex; align-items: baseline; gap: .4rem; flex-wrap: wrap;
   background: var(--cream-2); border: 1px solid var(--line);
-  border-radius: 6px; padding: .45rem .65rem;
-  margin-bottom: 1rem;
+  border-radius: 8px; padding: .5rem .7rem; margin-bottom: 1.25rem;
   font-size: .76rem; line-height: 1.45; color: var(--ink);
 }
-.card-fit span {
-  font-family: var(--fm); font-size: .58rem; font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
-  flex-shrink: 0;
-}
-
-/* Feature list */
-.card-features { list-style: none; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: .35rem; }
-.card-features li {
-  display: flex; align-items: flex-start; gap: .5rem;
-  font-size: .8rem; color: var(--muted);
-}
-.card-features li::before { content: '✓'; color: #2F5D14; font-weight: 700; flex-shrink: 0; margin-top: .05rem; }
-
-/* Card footer */
-.card-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 1.1rem; border-top: 1px solid var(--cream); }
-.card-price { }
-.price-label { font-size: .7rem; color: var(--muted); margin-bottom: .1rem; }
-.price-value { font-family: var(--ff-head); font-weight: 800; font-size: 1.05rem; color: var(--ink); }
+.card-fit span { font-family: var(--fm); font-size: .6rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; }
 .card-cta {
-  display: inline-flex; align-items: center; gap: .4rem;
-  padding: .55rem 1.1rem;
-  border-radius: 0; border: 2px solid var(--ink);
-  background: var(--ink); color: var(--white);
-  font-family: var(--fm); font-weight: 700; font-size: .75rem; text-transform: uppercase;
-  letter-spacing: .02em;
-  transition: background .18s, color .18s;
+  display: flex; align-items: center; justify-content: center; gap: .4rem;
+  min-height: 46px; border-radius: 10px; border: 1.5px solid var(--ink);
+  background: transparent; color: var(--ink);
+  font-family: var(--fb); font-weight: 600; font-size: .9rem;
+  transition: background .18s, color .18s, border-color .18s;
 }
-.card-cta:hover { background: var(--accent); color: var(--ink); }
-.card-cta-arrow { font-size: .9rem; transition: transform .18s; }
+.card-cta:hover { background: var(--ink); color: #fff; }
+.card-cta-arrow { transition: transform .18s; }
 .service-card:hover .card-cta-arrow { transform: translateX(3px); }
-
-/* Popular badge */
-.popular-badge {
-  position: absolute; top: .85rem; left: .85rem;
-  background: var(--accent); color: var(--ink); border: 2px solid var(--ink);
-  font-family: var(--fm); font-size: .65rem; font-weight: 700;
-  letter-spacing: .04em; text-transform: uppercase;
-  padding: .2rem .65rem; border-radius: 0;
-}
+/* Paket populer: kartu gelap */
+.service-card.is-popular { background: var(--ink); border-color: var(--ink); color: #fff; box-shadow: 0 0 0 1px rgba(157,245,180,.35), 0 24px 50px rgba(12,59,43,.25); }
+.service-card.is-popular .card-category { color: var(--accent) !important; }
+.service-card.is-popular .card-desc, .service-card.is-popular .price-label, .service-card.is-popular .price-days { color: #A9B8AE; }
+.service-card.is-popular .price-value, .service-card.is-popular .card-features li { color: #fff; }
+.service-card.is-popular .card-price { border-color: rgba(255,255,255,.14); }
+.service-card.is-popular .card-features li::before { background: rgba(157,245,180,.18); color: var(--accent); }
+.service-card.is-popular .card-fit { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.12); color: #C7D4CB; }
+.service-card.is-popular .card-fit span { color: #8FA396; }
+.service-card.is-popular .card-cta { background: var(--accent); border-color: var(--accent); }
+.service-card.is-popular .card-cta:hover { background: #fff; border-color: #fff; color: var(--ink); }
 
 /* ── Empty state ─────────────────────────────────────────── */
 .empty-state {
@@ -220,7 +182,7 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
 .qual-title {
   font-family: var(--fh); font-weight: 800;
   font-size: clamp(1.6rem, 3vw, 2.25rem);
-  line-height: 1.1; letter-spacing: -.02em;
+  line-height: 1.1; letter-spacing: -.005em;
   margin-bottom: .75rem;
 }
 .qual-sub { color: var(--muted); font-size: .92rem; line-height: 1.8; max-width: 62ch; }
@@ -318,8 +280,8 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
       <span class="breadcrumb-sep">›</span>
       <span>Layanan</span>
     </div>
-    <h1>Layanan <em>Desain</em><br>yang Kami Tawarkan</h1>
-    <p>Dari identitas visual, antarmuka digital, hingga konten kreatif — semua dikerjakan oleh tim berpengalaman dengan standar profesional.</p>
+    <h1>Layanan <em>Desain & Development</em><br>yang Kami Tawarkan</h1>
+    <p>Dari identitas visual dan antarmuka digital hingga website front end dan back end — semua dikerjakan oleh satu tim berpengalaman dengan standar profesional.</p>
     <div class="hero-meta">
       <div class="hero-meta-item">
         <div class="hero-meta-num"><?= count($services) ?></div>
@@ -374,18 +336,9 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
       'socmed'   => ['#15803D', '#DCFCE7', '◉'],
       'motion'   => ['#854D0E', '#FEF9C3', '◎'],
       'print'    => ['#5B21B6', '#F5F3FF', '◆'],
+      'webdev'   => ['#0F766E', '#E6F6F4', '⌘'],
     ];
     $defaultColors = ['#7A7570', '#F3F4F6', '★'];
-
-    // Ilustrasi isometrik per kategori — dipakai saat belum ada thumbnail upload.
-    $catIllustrations = [
-      'branding' => 'service-branding.svg',
-      'uiux'     => 'service-uiux.svg',
-      'socmed'   => 'service-social.svg',
-      'motion'   => 'service-motion.svg',
-      'print'    => 'service-print.svg',
-    ];
-    $defaultIllustration = 'service-branding.svg';
 
     // Layanan "populer" — bisa dari DB flag atau hardcode
     $popularIds = [1, 3]; // ID layanan yang ditandai populer
@@ -393,120 +346,53 @@ $activeCategoryCount = count(array_filter($categories, fn($cat) => (int) ($cat['
 
     <div class="services-grid" id="services-grid">
 
-      <?php if (empty($services)): ?>
-        <!-- Placeholder jika DB kosong -->
-        <?php
-        $placeholders = [
-          ['Brand Identity Starter', 'Branding & Identity', 1, 'Mulai dari logo, color palette, hingga panduan penggunaan merek yang konsisten.', 1500000, 'fixed', 7, ['Logo (3 konsep awal)', 'Revisi 2x', 'Color palette + tipografi', 'File PNG, SVG, PDF'], 'branding', false],
-          ['Full Brand System',      'Branding & Identity', 1, 'Paket branding lengkap: logo, brand guideline, stationery, dan mockup presentasi.', 4500000, 'starting_from', 14, ['Semua fitur Brand Identity Starter', 'Brand Guideline PDF', 'Stationery design', 'Revisi sesuai paket'], 'branding', true],
-          ['Landing Page Design',    'UI/UX Design',        2, 'Desain UI landing page modern 1–5 section dengan deliverable file Figma siap handoff.', 1200000, 'fixed', 5, ['Hingga 5 section', 'File Figma', 'Responsive design (1 breakpoint mobile)', 'Revisi 2x'], 'uiux', true],
-          ['Mobile App UI',          'UI/UX Design',        2, 'Desain antarmuka aplikasi mobile hingga 15 screen, lengkap dengan prototype interaktif.', 3500000, 'starting_from', 14, ['Hingga 15 screen', 'Prototype Figma', 'Design system', 'Handoff notes untuk developer', 'Revisi sesuai paket'], 'uiux', false],
-          ['Social Media Pack',      'Social Media Design', 3, '10 template feed + 5 template story yang editable di Canva atau Figma.', 750000, 'fixed', 3, ['10 template feed', '5 template story', 'File Canva/Figma', 'Panduan posting', 'Revisi sesuai paket'], 'socmed', false],
-          ['Motion Graphic Pendek',  'Motion & Video',      4, 'Video animasi pendek 15–30 detik untuk konten iklan, intro, atau promosi produk.', 2000000, 'starting_from', 7, ['Durasi 15–30 detik', 'Format MP4/GIF', 'Revisi 2x', 'File source AE'], 'motion', false],
-        ];
-        foreach ($placeholders as [$name, $catName, $catId, $desc, $price, $ptype, $days, $features, $catSlug, $popular]):
-          [$accentColor, $bgColor] = $catColors[$catSlug] ?? $defaultColors;
-          $slug = strtolower(str_replace(' ', '-', $name));
-          $illustration = $catIllustrations[$catSlug] ?? $defaultIllustration;
-          $profile = site_service_profile(['slug' => $slug, 'category_slug' => $catSlug]);
-          $cardFeatures = !empty($profile['included']) ? $profile['included'] : $features;
-        ?>
-        <div class="service-card" data-category="<?= $catId ?>">
-          <div class="card-accent-bar" style="background:<?= $accentColor ?>"></div>
-          <div class="card-thumb card-thumb-ill">
-            <img class="card-ill" src="<?= APP_URL ?>/assets/illustrations/<?= e($illustration) ?>" alt="" width="320" height="180" loading="lazy" decoding="async">
-            <?php if ($days): ?>
-              <span class="card-badge">⏱ <?= $days ?> hari</span>
-            <?php endif; ?>
-            <?php if ($popular): ?>
-              <span class="popular-badge">★ Populer</span>
-            <?php endif; ?>
-          </div>
-          <div class="card-body">
-            <div class="card-category" style="color:<?= $accentColor ?>"><?= $catName ?></div>
-            <h2 class="card-title"><?= $name ?></h2>
-            <p class="card-desc"><?= $desc ?></p>
-            <?php if (!empty($profile['audience'])): ?>
-              <div class="card-fit"><span>Cocok untuk</span> <?= e($profile['audience']) ?></div>
-            <?php endif; ?>
-            <ul class="card-features">
-              <?php foreach (array_slice($cardFeatures, 0, 3) as $f): ?>
-                <li><?= e($f) ?></li>
-              <?php endforeach; ?>
-              <?php if (count($cardFeatures) > 3): ?>
-                <li style="color:var(--muted);font-style:italic;font-weight:600">+<?= count($cardFeatures) - 3 ?> fitur lainnya...</li>
-              <?php endif; ?>
-            </ul>
-            <div class="card-footer">
-              <div class="card-price">
-                <div class="price-label"><?= $ptype === 'starting_from' ? 'Mulai dari' : ($ptype === 'custom' ? 'Harga' : 'Harga tetap') ?></div>
-                <div class="price-value"><?= formatRupiah($price) ?></div>
-              </div>
-              <a href="<?= APP_URL ?>/services/<?= $slug ?>" class="card-cta" data-cta="service-card">
-                Detail <span class="card-cta-arrow">→</span>
-              </a>
-            </div>
-          </div>
-        </div>
-        <?php endforeach; ?>
-
-      <?php else: ?>
-        <!-- Data dari database -->
-        <?php foreach ($services as $svc):
-          $catSlug = $svc['category_slug'] ?? 'default';
-          [$accentColor, $bgColor] = $catColors[$catSlug] ?? $defaultColors;
-          $illustration = $catIllustrations[$catSlug] ?? $defaultIllustration;
-          $isPopular = in_array($svc['id'], $popularIds);
-          $profile = site_service_profile($svc);
-          $cardFeatures = site_service_features($svc);
-        ?>
-        <div class="service-card" data-category="<?= $svc['category_id'] ?>">
-          <div class="card-accent-bar" style="background:<?= $accentColor ?>"></div>
-          <div class="card-thumb<?= $svc['thumbnail'] ? '' : ' card-thumb-ill' ?>"<?= $svc['thumbnail'] ? ' style="background:' . e($bgColor) . '"' : '' ?>>
-            <?php if ($svc['thumbnail']): ?>
-              <img src="<?= APP_URL ?>/uploads/<?= e($svc['thumbnail']) ?>" alt="<?= e($svc['name']) ?>" loading="lazy">
-            <?php else: ?>
-              <img class="card-ill" src="<?= APP_URL ?>/assets/illustrations/<?= e($illustration) ?>" alt="" width="320" height="180" loading="lazy" decoding="async">
-            <?php endif; ?>
-            <?php if ($svc['delivery_days']): ?>
-              <span class="card-badge">⏱ <?= $svc['delivery_days'] ?> hari</span>
-            <?php endif; ?>
-            <?php if ($isPopular): ?>
-              <span class="popular-badge">★ Populer</span>
-            <?php endif; ?>
-          </div>
-          <div class="card-body">
+      <?php
+      if (empty($services)) {
+        // Placeholder jika DB kosong — bentuknya sama dengan baris DB
+        $services = [];
+        foreach ([
+          ['Brand Identity Starter', 'Branding & Identity', 1, 'Mulai dari logo, color palette, hingga panduan penggunaan merek yang konsisten.', 1500000, 'fixed', 7, ['Logo (3 konsep awal)', 'Revisi 2x', 'Color palette + tipografi', 'File PNG, SVG, PDF'], 'branding', 1],
+          ['Full Brand System',      'Branding & Identity', 1, 'Paket branding lengkap: logo, brand guideline, stationery, dan mockup presentasi.', 4500000, 'starting_from', 14, ['Semua fitur Brand Identity Starter', 'Brand Guideline PDF', 'Stationery design', 'Revisi sesuai paket'], 'branding', 2],
+          ['Landing Page Design',    'UI/UX Design',        2, 'Desain UI landing page modern 1–5 section dengan deliverable file Figma siap handoff.', 1200000, 'fixed', 5, ['Hingga 5 section', 'File Figma', 'Responsive design (1 breakpoint mobile)', 'Revisi 2x'], 'uiux', 3],
+          ['Mobile App UI',          'UI/UX Design',        2, 'Desain antarmuka aplikasi mobile hingga 15 screen, lengkap dengan prototype interaktif.', 3500000, 'starting_from', 14, ['Hingga 15 screen', 'Prototype Figma', 'Design system', 'Handoff notes untuk developer', 'Revisi sesuai paket'], 'uiux', 4],
+          ['Social Media Pack',      'Social Media Design', 3, '10 template feed + 5 template story yang editable di Canva atau Figma.', 750000, 'fixed', 3, ['10 template feed', '5 template story', 'File Canva/Figma', 'Panduan posting', 'Revisi sesuai paket'], 'socmed', 5],
+          ['Motion Graphic Pendek',  'Motion & Video',      4, 'Video animasi pendek 15–30 detik untuk konten iklan, intro, atau promosi produk.', 2000000, 'starting_from', 7, ['Durasi 15–30 detik', 'Format MP4/GIF', 'Revisi 2x', 'File source AE'], 'motion', 6],
+        ] as [$name, $catName, $catId, $desc, $price, $ptype, $days, $features, $catSlug, $id]) {
+          $services[] = ['id' => $id, 'name' => $name, 'slug' => strtolower(str_replace(' ', '-', $name)), 'category_name' => $catName, 'category_id' => $catId, 'category_slug' => $catSlug, 'short_desc' => $desc, 'price' => $price, 'price_type' => $ptype, 'delivery_days' => $days, 'features' => $features];
+        }
+      }
+      foreach ($services as $svc):
+        [$accentColor] = $catColors[$svc['category_slug'] ?? 'default'] ?? $defaultColors;
+        $isPopular = in_array($svc['id'], $popularIds);
+        $profile = site_service_profile($svc);
+        $cardFeatures = site_service_features($svc);
+        $ptype = $svc['price_type'];
+      ?>
+        <div class="service-card<?= $isPopular ? ' is-popular' : '' ?>" data-category="<?= (int) $svc['category_id'] ?>">
+          <div class="card-top">
             <div class="card-category" style="color:<?= $accentColor ?>"><?= e($svc['category_name']) ?></div>
-            <h2 class="card-title"><?= e($svc['name']) ?></h2>
-            <p class="card-desc"><?= e($svc['short_desc']) ?></p>
-            <?php if (!empty($profile['audience'])): ?>
-              <div class="card-fit"><span>Cocok untuk</span> <?= e($profile['audience']) ?></div>
-            <?php endif; ?>
-            <?php if (!empty($cardFeatures)): ?>
-            <ul class="card-features">
-              <?php foreach (array_slice($cardFeatures, 0, 3) as $f): ?>
-                <li><?= e($f) ?></li>
-              <?php endforeach; ?>
-              <?php if (count($cardFeatures) > 3): ?>
-                <li style="color:var(--muted);font-style:italic;font-weight:600">+<?= count($cardFeatures) - 3 ?> fitur lainnya...</li>
-              <?php endif; ?>
-            </ul>
-            <?php endif; ?>
-            <div class="card-footer">
-              <div class="card-price">
-                <div class="price-label"><?= $svc['price_type'] === 'starting_from' ? 'Mulai dari' : ($svc['price_type'] === 'custom' ? 'Harga' : 'Harga tetap') ?></div>
-                <div class="price-value">
-                  <?= $svc['price_type'] === 'custom' ? 'Hubungi Kami' : formatRupiah((float)$svc['price']) ?>
-                </div>
-              </div>
-              <a href="<?= APP_URL ?>/services/<?= e($svc['slug']) ?>" class="card-cta" data-cta="service-card">
-                Detail <span class="card-cta-arrow">→</span>
-              </a>
-            </div>
+            <?php if ($isPopular): ?><span class="popular-badge">★ Populer</span><?php endif; ?>
           </div>
+          <h2 class="card-title"><?= e($svc['name']) ?></h2>
+          <p class="card-desc"><?= e($svc['short_desc']) ?></p>
+          <div class="card-price">
+            <div class="price-label"><?= e(site_price_label($ptype)) ?></div>
+            <div class="price-value"><?= $ptype === 'custom' ? 'Hubungi Kami' : formatRupiah((float) $svc['price']) ?></div>
+            <?php if (!empty($svc['delivery_days'])): ?><div class="price-days">⏱ ±<?= (int) $svc['delivery_days'] ?> hari pengerjaan</div><?php endif; ?>
+          </div>
+          <?php if (!empty($cardFeatures)): ?>
+            <ul class="card-features">
+              <?php foreach ($cardFeatures as $f): ?><li><?= e($f) ?></li><?php endforeach; ?>
+            </ul>
+          <?php endif; ?>
+          <?php if (!empty($profile['audience'])): ?>
+            <div class="card-fit"><span>Cocok untuk</span> <?= e($profile['audience']) ?></div>
+          <?php endif; ?>
+          <a href="<?= APP_URL ?>/services/<?= e($svc['slug']) ?>" class="card-cta" data-cta="service-card">
+            Lihat Detail Paket <span class="card-cta-arrow">→</span>
+          </a>
         </div>
-        <?php endforeach; ?>
-      <?php endif; ?>
+      <?php endforeach; ?>
 
       <!-- Empty state setelah filter -->
       <div class="empty-state" id="empty-state" style="display:none;">

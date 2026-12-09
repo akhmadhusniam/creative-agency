@@ -78,6 +78,6 @@ $load = static fn(int $n): array => $n > 5 ? ['Penuh', 'high'] : ($n > 3 ? ['Sib
   <?php endif; ?>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

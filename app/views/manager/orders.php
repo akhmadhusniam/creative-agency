@@ -55,6 +55,6 @@ $today = date('Y-m-d');
   <?php endif; ?>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

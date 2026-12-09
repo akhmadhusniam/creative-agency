@@ -104,6 +104,6 @@ $statusOptions = managerStatusOptions($order['status']);
   </div>
 </form>
 
-</main>
+</div></main>
 </body>
 </html>

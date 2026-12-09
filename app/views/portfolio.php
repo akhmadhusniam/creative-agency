@@ -11,8 +11,8 @@ $usedCategories = array_values(array_unique(array_filter(array_column($portfolio
 $seo = [
     'title'       => 'Portfolio',
     'description' => $portfolioHasSample
-        ? 'Portfolio desain Creative Studio dengan contoh studi kasus branding, UI/UX, social media, motion, dan print. Lihat proses, solusi, dan hasil setiap proyek.'
-        : 'Studi kasus branding, UI/UX, social media, motion, dan print dari Creative Studio. Lihat proses, solusi, dan hasil setiap proyek.',
+        ? 'Portfolio desain BTMD dengan contoh studi kasus branding, UI/UX, social media, motion, dan print. Lihat proses, solusi, dan hasil setiap proyek.'
+        : 'Studi kasus branding, UI/UX, social media, motion, dan print dari BTMD. Lihat proses, solusi, dan hasil setiap proyek.',
     'canonical'   => APP_URL . '/portfolio',
     'jsonLd'      => [
         [
@@ -20,8 +20,8 @@ $seo = [
             '@type'       => 'CollectionPage',
             'name'        => 'Portfolio — ' . site_setting('site_name', APP_NAME),
             'description' => $portfolioHasSample
-                ? 'Kumpulan studi kasus dan contoh proyek desain Creative Studio.'
-                : 'Kumpulan studi kasus proyek desain Creative Studio.',
+                ? 'Kumpulan studi kasus dan contoh proyek desain BTMD.'
+                : 'Kumpulan studi kasus proyek desain BTMD.',
             'url'         => APP_URL . '/portfolio',
         ],
         [
@@ -47,7 +47,7 @@ if ($portfolio) {
     $seo['jsonLd'][] = [
         '@context'        => 'https://schema.org',
         '@type'           => 'ItemList',
-        'name'            => 'Studi kasus Creative Studio',
+        'name'            => 'Studi kasus BTMD',
         'itemListElement' => $listItems,
     ];
 }
@@ -58,132 +58,72 @@ if ($portfolio) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <?php require VIEW_PATH . '/partials/seo.php'; ?>
-<link rel="preload" as="image" href="<?= APP_URL ?>/assets/backgrounds/page-concrete.webp" media="(min-width:901px)" fetchpriority="high">
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
-/* Background foto hanya desktop; mobile tetap CSS-only agar LCP ringan.
-   Sumber: Pexels / Tim Mossholder — bebas komersial, atribusi opsional. */
-@media(min-width:901px){
-  .page-hero{
-    background:
-      linear-gradient(90deg, rgba(18,42,28,.92) 0%, rgba(18,42,28,.78) 60%, rgba(18,42,28,.64) 100%),
-      image-set(url('<?= APP_URL ?>/assets/backgrounds/page-concrete.webp') type('image/webp'), url('<?= APP_URL ?>/assets/backgrounds/page-concrete.jpg') type('image/jpeg'));
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
-  }
-}
+/* ── Portfolio: indeks studi kasus editorial, sampul tipografis per kategori ── */
+.pf-hero{padding-bottom:3.5rem}
+.pf-hero h1{font-size:clamp(2.6rem,7vw,6rem);line-height:.98;letter-spacing:-.025em;max-width:13ch;margin:0 0 2rem}
+.pf-hero p{max-width:52ch}
+.pf-note{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;font-family:var(--fm);font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:#A9B8AE}
+.pf-note::before{content:'';width:7px;height:7px;border-radius:50%;border:1.5px dashed var(--accent)}
 
-/* ── Filter ─────────────────────────────────────────────── */
-.filter-bar{position:sticky;top:var(--nav-h);z-index:90;background:var(--paper);border-bottom:1px solid var(--cream);padding:.85rem clamp(1rem,4vw,3rem)}
-.filter-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:.5rem;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+/* Filter: garis tab mono, sticky */
+.filter-bar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(244,242,234,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 clamp(1rem,4vw,3rem)}
+.filter-inner{max-width:var(--container);margin:0 auto;display:flex;gap:2rem;overflow-x:auto;scrollbar-width:none}
 .filter-inner::-webkit-scrollbar{display:none}
-.fbtn{flex-shrink:0;min-height:40px;scroll-snap-align:start;padding:.42rem 1.1rem;border-radius:2rem;border:1.5px solid var(--cream);background:var(--white);font-family:var(--fh);font-weight:700;font-size:.75rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all .18s;white-space:nowrap}
-.fbtn:hover{border-color:var(--ink);color:var(--ink)}
-.fbtn.active{background:var(--ink);border-color:var(--ink);color:#fff}
-.fbtn-count{display:inline-block;margin-left:.3rem;background:var(--cream);color:var(--muted);border-radius:2rem;padding:.05rem .45rem;font-size:.68rem;transition:all .18s}
-.fbtn.active .fbtn-count{background:rgba(255,255,255,.15);color:rgba(255,255,255,.7)}
+.fbtn{position:relative;flex-shrink:0;display:inline-flex;align-items:baseline;gap:.45rem;padding:1.1rem 0;border:0;background:none;cursor:pointer;font-family:var(--fm);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.fbtn::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.fbtn:hover,.fbtn.active{color:var(--ink)}
+.fbtn.active::after{transform:none}
+.fbtn-count{font-size:.62rem;color:var(--green)}
 
-/* ── Portfolio grid ─────────────────────────────────────── */
-.portfolio-section{padding:3rem clamp(1rem,4vw,3rem) 5rem}
-.portfolio-inner{max-width:1200px;margin:0 auto}
-.portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-.p-item{
-  display:block;border-radius:12px;overflow:hidden;
-  background:var(--cream);
-  position:relative;
-  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s;
-}
-.p-item:hover{transform:translateY(-4px);box-shadow:0 14px 36px rgba(0,0,0,.12)}
+/* Daftar kasus: baris zig-zag */
+.pf-list{max-width:var(--container);margin:0 auto;padding:4rem clamp(1rem,4vw,3rem) 6rem;display:flex;flex-direction:column;gap:5rem}
+.p-item{display:grid;grid-template-columns:1.25fr 1fr;gap:3.5rem;align-items:center;color:inherit}
+.p-item:nth-child(even){grid-template-columns:1fr 1.25fr}
+.p-item:nth-child(even) .p-thumb{order:2}
 .p-item[hidden]{display:none}
+.p-thumb{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:var(--c-bg);color:var(--c-fg);isolation:isolate}
+.p-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.p-thumb::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 25%);opacity:.12}
+.p-cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem 1.75rem;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.p-cover-top{display:flex;justify-content:space-between;font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.p-cover-name{font-family:var(--fh);font-weight:700;font-size:clamp(2.4rem,5.5vw,4.6rem);line-height:.92;letter-spacing:-.03em;max-width:9ch}
+.p-tags{position:absolute;left:1.25rem;bottom:1.25rem;display:flex;gap:.4rem;z-index:1}
+.p-cover + .p-tags{left:auto;right:1.25rem}
+.p-cat-tag,.p-sample{font-family:var(--fm);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .6rem;border-radius:6px}
+.p-cat-tag{background:var(--paper);color:var(--ink)}
+.p-sample{border:1px dashed currentColor;color:inherit;background:transparent}
+.p-item:hover .p-thumb img,.p-item:hover .p-cover{transform:scale(1.04)}
 
-/* Span variants */
-.p-item.span2{grid-column:span 2}
-.p-item.tall{grid-row:span 2}
+.p-body{display:flex;flex-direction:column;gap:1rem}
+.p-num{font-family:var(--fm);font-size:.72rem;color:var(--green)}
+.p-body h2{font-family:var(--fh);font-weight:700;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.05;letter-spacing:-.02em;color:var(--ink);background:linear-gradient(var(--green),var(--green)) 0 100%/0 2px no-repeat;padding-bottom:4px;width:fit-content;transition:background-size .5s cubic-bezier(.2,.8,.2,1)}
+.p-item:hover .p-body h2{background-size:100% 2px}
+.p-desc{color:var(--muted);font-size:.95rem;line-height:1.8;max-width:46ch}
+.p-facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.p-facts div{padding:.85rem 1.5rem .85rem 0}
+.p-facts div + div{padding-left:1.5rem;border-left:1px solid var(--line)}
+.p-facts dt{font-family:var(--fm);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.p-facts dd{margin-top:.2rem;font-size:.88rem;color:var(--ink)}
+.p-services{font-size:.82rem;color:var(--muted)}
+.p-services b{font-family:var(--fm);font-size:.6rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;margin-right:.5rem}
+.p-go{display:inline-flex;align-items:center;gap:.7rem;width:fit-content;margin-top:.25rem;font-weight:600;font-size:.92rem;color:var(--ink)}
+.p-go i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--ink);color:var(--accent);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.p-item:hover .p-go i{transform:rotate(-45deg)}
 
-.p-thumb{
-  width:100%;aspect-ratio:4/3;
-  display:flex;align-items:center;justify-content:center;
-  font-size:3rem;position:relative;overflow:hidden;
-}
-.p-item.span2 .p-thumb{aspect-ratio:16/8}
-.p-item.tall .p-thumb{aspect-ratio:4/5}
-.p-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
-.p-item:hover .p-thumb img{transform:scale(1.03)}
-.p-ph{display:flex;flex-direction:column;align-items:center;gap:.5rem}
-.p-ph-icon{font-size:2.75rem;opacity:.2}
-.p-ph-lbl{font-family:var(--fh);font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:inherit}
+.p-empty{text-align:center;padding:4rem 1rem;max-width:520px;margin:0 auto}
+.p-empty h2{font-family:var(--fh);font-weight:700;font-size:1.8rem;margin-bottom:.6rem}
+.p-empty p{color:var(--muted);line-height:1.8;margin-bottom:1.5rem}
 
-.p-tags{position:absolute;top:.85rem;left:.85rem;right:.85rem;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:.5rem;pointer-events:none}
-.p-cat-tag{
-  background:rgba(18,42,28,.9);color:#fff;border:1px solid var(--accent);
-  font-family:var(--fm);font-size:.62rem;font-weight:700;
-  letter-spacing:.03em;text-transform:uppercase;
-  padding:.2rem .65rem;border-radius:0;
-}
-.p-sample{
-  background:var(--accent);color:var(--ink);
-  font-family:var(--fm);font-size:.6rem;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;
-  padding:.2rem .55rem;border-radius:999px;border:1px solid var(--ink);
-}
-.p-overlay{
-  position:absolute;inset:0;z-index:1;
-  background:linear-gradient(to top,rgba(13,13,13,.94) 0%,rgba(13,13,13,.4) 55%,transparent 100%);
-  display:flex;flex-direction:column;justify-content:flex-end;
-  padding:1.5rem;
-  opacity:0;transition:opacity .25s;
-}
-.p-item:hover .p-overlay,.p-item:focus-visible .p-overlay{opacity:1}
-.p-overlay h2{font-family:var(--fh);font-weight:700;color:#fff;font-size:1.05rem;line-height:1.15;margin-bottom:.2rem}
-.p-overlay p{font-size:.78rem;color:#B9C4BD}
-.p-overlay-action{
-  display:inline-flex;align-items:center;gap:.4rem;
-  margin-top:.85rem;
-  font-family:var(--fh);font-size:.72rem;font-weight:700;
-  letter-spacing:.06em;text-transform:uppercase;color:var(--accent);
-}
-
-/* ── Empty state ────────────────────────────────────────── */
-.p-empty{grid-column:1/-1;text-align:center;padding:5rem 2rem;color:var(--muted)}
-.p-empty .icon{font-size:3rem;margin-bottom:1rem;opacity:.3}
-.p-empty h2{font-family:var(--fh);font-size:1.2rem;text-transform:uppercase;color:var(--ink);margin-bottom:.5rem}
-.p-empty p{margin-bottom:1.5rem}
-
-/* ── Stats mini ─────────────────────────────────────────── */
-.port-stats{background:var(--ink);padding:3.5rem clamp(1rem,4vw,3rem)}
-.port-stats-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2rem}
-.ps-item{text-align:center}
-.ps-num{font-family:var(--fh);font-weight:800;font-size:1.75rem;color:#fff;line-height:1}
-.ps-num em{font-style:normal;color:var(--accent)}
-.ps-lbl{font-size:.75rem;color:#8FA396;margin-top:.25rem}
-
-@media(max-width:768px){
-  .portfolio-grid{grid-template-columns:1fr 1fr}
-  .p-item.span2{grid-column:1/-1}
-  .p-item.tall{grid-row:auto}
-  .p-item.tall .p-thumb{aspect-ratio:4/3}
-  .filter-bar::after{
-    content:'→';
-    position:absolute;right:.6rem;top:50%;transform:translateY(-50%);
-    display:flex;align-items:center;justify-content:center;
-    width:2rem;height:2rem;border-radius:50%;
-    background:var(--paper);color:var(--ink);
-    box-shadow:-12px 0 16px var(--paper);
-    font-family:var(--fm);font-size:.85rem;pointer-events:none;
-  }
-  .filter-inner{padding-right:3rem}
-  .fbtn{min-height:44px}
+@media(max-width:900px){
+  .p-item,.p-item:nth-child(even){grid-template-columns:1fr;gap:1.5rem}
+  .p-item:nth-child(even) .p-thumb{order:0}
+  .pf-list{gap:3.5rem;padding-top:2.5rem}
 }
 @media(max-width:480px){
-  .portfolio-grid{grid-template-columns:1fr}
-  .p-item.span2{grid-column:auto}
-}
-@media(hover:none){
-  .p-overlay{opacity:1;background:linear-gradient(to top,rgba(13,13,13,.92) 0%,rgba(13,13,13,.25) 55%,transparent 100%)}
-}
-@media(prefers-reduced-motion:reduce){
-  .p-item,.p-thumb img{transition:none}
+  .p-facts{grid-template-columns:1fr 1fr}
+  .p-facts div:nth-child(3){grid-column:1/-1;padding-left:0;border-left:0;border-top:1px solid var(--line)}
 }
 </style>
 </head>
@@ -191,118 +131,110 @@ if ($portfolio) {
 
 <?php $activeNav = 'portfolio'; require VIEW_PATH . '/partials/nav.php'; ?>
 
-<!-- PAGE HERO -->
-<section class="page-hero" id="main">
+<?php
+$years = array_filter(array_map('intval', array_column($portfolio, 'year')));
+$yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min($years) . '–' . max($years)) : '—';
+?>
+<!-- HERO -->
+<section class="page-hero pf-hero" id="main">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
       <span class="breadcrumb-sep">›</span>
       <span>Portfolio</span>
     </div>
-    <h1>Karya yang Punya<br><em>Cerita di Baliknya</em></h1>
+    <div class="pg-meta">
+      <span><?= e(site_project_label()) ?><b><?= $portfolioCount ?></b></span>
+      <span>Kategori<b><?= count($usedCategories) ?> disiplin</b></span>
+      <span>Periode<b><?= e($yearRange) ?></b></span>
+      <span>Konsultasi awal<b>Gratis</b></span>
+    </div>
+    <h1>Karya dengan <span class="serif">cerita di baliknya.</span></h1>
     <p>Setiap proyek dimulai dari percakapan, dibangun dengan proses yang terstruktur, dan diakhiri dengan hasil yang klien bangga miliki.</p>
     <?php if ($portfolioSampleCount): ?>
-      <p style="margin-top:.8rem;font-size:.78rem;color:#A9B8AE">Studi kasus berlabel “Sampel” adalah konten contoh, bukan proyek klien asli.</p>
+      <div class="pf-note">Label “Sampel” = konten contoh, bukan proyek klien asli</div>
     <?php endif; ?>
   </div>
 </section>
 
-<!-- STATS -->
-<div class="port-stats">
-  <div class="port-stats-inner reveal">
-    <?php
-    $ps = [
-        [ (string) $portfolioCount, site_project_label()],
-        [ (string) count($usedCategories), 'Kategori layanan'],
-        [ 'Rp0', 'Konsultasi awal'],
-    ];
-    foreach ($ps as [$n, $l]): ?>
-      <div class="ps-item">
-        <div class="ps-num"><?= preg_replace('/(\d+)/', '<em>$1</em>', e($n)) ?></div>
-        <div class="ps-lbl"><?= e($l) ?></div>
-      </div>
-    <?php endforeach; ?>
-  </div>
-</div>
-
+<?php if ($portfolio): ?>
 <!-- FILTER -->
 <div class="filter-bar">
   <div class="filter-inner" role="group" aria-label="Filter kategori portfolio">
     <button class="fbtn active" data-filter="all" aria-pressed="true" onclick="filterPortfolio(this,'all')">
-      Semua <span class="fbtn-count"><?= $portfolioCount ?></span>
+      Semua <span class="fbtn-count"><?= sprintf('%02d', $portfolioCount) ?></span>
     </button>
     <?php foreach ($categories as $cat):
       $cnt = count(array_filter($portfolio, fn($p) => $p['category_id'] == $cat['id']));
       if ($cnt === 0) continue;
     ?>
       <button class="fbtn" data-filter="<?= $cat['id'] ?>" aria-pressed="false" onclick="filterPortfolio(this,'<?= $cat['id'] ?>')">
-        <?= e($cat['name']) ?> <span class="fbtn-count"><?= $cnt ?></span>
+        <?= e($cat['name']) ?> <span class="fbtn-count"><?= sprintf('%02d', $cnt) ?></span>
       </button>
     <?php endforeach; ?>
   </div>
 </div>
+<?php endif; ?>
 
-<!-- PORTFOLIO GRID -->
-<section class="portfolio-section">
-  <div class="portfolio-inner">
-    <div class="portfolio-grid" id="portfolio-grid">
-
-      <?php
-      $catColors = ['branding' => '#122A1C', 'uiux' => '#DCEEDF', 'socmed' => '#D4EEDC', 'motion' => '#EAF5D0', 'print' => '#D8EAE2'];
-      $catIcons  = ['branding' => '✦', 'uiux' => '◈', 'socmed' => '◉', 'motion' => '◎', 'print' => '◆'];
-      $catFg     = ['branding' => '#C8FF4D', 'uiux' => '#122A1C', 'socmed' => '#122A1C', 'motion' => '#122A1C', 'print' => '#122A1C'];
-
-      if ($portfolio):
-        foreach ($portfolio as $i => $item):
-          $slug  = $item['category_slug'] ?? 'branding';
-          $bg    = $catColors[$slug] ?? '#E4E9E5';
-          $fg    = $catFg[$slug] ?? '#122A1C';
-          $icon  = $catIcons[$slug] ?? '★';
-          $span  = ($i === 0 || $i === 6) ? 'span2' : (($i === 2) ? 'tall' : '');
-          $href  = APP_URL . '/portfolio/' . rawurlencode($item['slug']);
-        ?>
-          <a class="p-item <?= $span ?>" href="<?= e($href) ?>" data-cat="<?= (int) $item['category_id'] ?>">
-            <div class="p-thumb" style="background:<?= e($bg) ?>;color:<?= e($fg) ?>">
-              <?php if ($item['cover_image']): ?>
-                <img src="<?= APP_URL ?>/uploads/<?= e($item['cover_image']) ?>" alt="<?= e($item['title']) ?>" loading="lazy">
-              <?php else: ?>
-                <div class="p-ph"><div class="p-ph-icon"><?= $icon ?></div><div class="p-ph-lbl"><?= e($item['category_name'] ?? '') ?></div></div>
-              <?php endif; ?>
-              <div class="p-tags">
-                <span class="p-cat-tag"><?= e($item['category_name'] ?? '') ?></span>
-                <?php if (!empty($item['is_sample'])): ?>
-                  <span class="p-sample">Sampel</span>
-                <?php endif; ?>
-              </div>
-            </div>
-            <div class="p-overlay">
-              <h2><?= e($item['title']) ?></h2>
-              <p><?= e($item['client_name'] ?? '') ?><?= !empty($item['year']) ? ' · ' . e((string) $item['year']) : '' ?></p>
-              <span class="p-overlay-action">Baca Studi Kasus →</span>
-            </div>
-          </a>
-        <?php endforeach;
-      endif; ?>
-
-      <?php if (!$portfolio): ?>
-        <div class="p-empty">
-          <div class="icon">◈</div>
-          <h2>Portfolio Segera Hadir</h2>
-          <p>Kami sedang menyiapkan studi kasus terbaru. Sementara itu, ceritakan proyek Anda — kami akan tunjukkan karya yang paling relevan.</p>
-          <a href="<?= e(site_wa_url('Halo Creative Studio, saya ingin melihat karya yang relevan dengan proyek saya.')) ?>"
-             class="btn btn-primary" target="_blank" rel="noopener">💬 Minta Contoh Karya</a>
+<!-- DAFTAR STUDI KASUS -->
+<section class="pf-list" id="portfolio-grid">
+  <?php
+  foreach ($portfolio as $i => $item):
+    [$cBg, $cFg] = site_case_cover($item['category_slug'] ?? null);
+    $href = APP_URL . '/portfolio/' . rawurlencode($item['slug']);
+    $desc = trim((string) ($item['description'] ?? ''));
+  ?>
+    <a class="p-item reveal" href="<?= e($href) ?>" data-cat="<?= (int) $item['category_id'] ?>">
+      <div class="p-thumb" style="--c-bg:<?= $cBg ?>;--c-fg:<?= $cFg ?>">
+        <?php if ($item['cover_image']): ?>
+          <img src="<?= APP_URL ?>/uploads/<?= e($item['cover_image']) ?>" alt="<?= e($item['title']) ?>" loading="lazy">
+        <?php else: ?>
+          <div class="p-cover" aria-hidden="true">
+            <div class="p-cover-top"><span>Studi kasus <?= sprintf('%02d', $i + 1) ?></span><span><?= e((string) ($item['year'] ?? '')) ?></span></div>
+            <div class="p-cover-name"><?= e($item['client_name'] ?: $item['title']) ?></div>
+          </div>
+        <?php endif; ?>
+        <div class="p-tags">
+          <span class="p-cat-tag"><?= e($item['category_name'] ?? '') ?></span>
+          <?php if (!empty($item['is_sample'])): ?>
+            <span class="p-sample">Sampel</span>
+          <?php endif; ?>
         </div>
-      <?php endif; ?>
+      </div>
+      <div class="p-body">
+        <span class="p-num"><?= sprintf('%02d / %02d', $i + 1, $portfolioCount) ?></span>
+        <h2><?= e($item['title']) ?></h2>
+        <?php if ($desc !== ''): ?><p class="p-desc"><?= e(mb_strimwidth($desc, 0, 170, '…')) ?></p><?php endif; ?>
+        <dl class="p-facts">
+          <div><dt>Klien</dt><dd><?= e($item['client_name'] ?: '—') ?></dd></div>
+          <div><dt>Tahun</dt><dd><?= e((string) ($item['year'] ?: '—')) ?></dd></div>
+          <div><dt>Durasi</dt><dd><?= e($item['duration'] ?: '—') ?></dd></div>
+        </dl>
+        <?php if (!empty($item['services_used'])): ?>
+          <p class="p-services"><b>Lingkup</b><?= e($item['services_used']) ?></p>
+        <?php endif; ?>
+        <span class="p-go">Baca studi kasus <i aria-hidden="true">→</i></span>
+      </div>
+    </a>
+  <?php endforeach; ?>
+
+  <?php if (!$portfolio): ?>
+    <div class="p-empty">
+      <div class="eyebrow" style="justify-content:center">Portfolio</div>
+      <h2>Portfolio segera hadir.</h2>
+      <p>Kami sedang menyiapkan studi kasus terbaru. Sementara itu, ceritakan proyek Anda — kami akan tunjukkan karya yang paling relevan.</p>
+      <a href="<?= e(site_wa_url('Halo BTMD, saya ingin melihat karya yang relevan dengan proyek saya.')) ?>"
+         class="btn btn-primary" target="_blank" rel="noopener">Minta contoh karya →</a>
     </div>
-  </div>
+  <?php endif; ?>
 </section>
 
 <!-- CTA -->
 <section class="cta-strip">
   <div class="cta-strip-inner reveal">
     <div>
-      <h2>Proyek Anda Bisa<br>Jadi Karya <em>Selanjutnya</em></h2>
-      <p>Konsultasikan kebutuhan visual bisnis Anda. Gratis, tanpa komitmen, dan kami siap membantu.</p>
+      <h2>Proyek Anda bisa jadi<br>karya <em>selanjutnya</em>.</h2>
+      <p>Konsultasikan kebutuhan visual dan digital bisnis Anda. Gratis, tanpa komitmen, dan kami siap membantu.</p>
     </div>
     <div class="cta-strip-btns">
       <a href="<?= e(site_start_project_url()) ?>" class="btn-cta-p" data-cta="portfolio-cta-start">Mulai Proyek →</a>
@@ -322,26 +254,10 @@ function filterPortfolio(btn, filterId) {
   });
   btn.classList.add('active');
   btn.setAttribute('aria-pressed', 'true');
-
-  const items = document.querySelectorAll('.p-item');
-
-  items.forEach(item => {
-    const match = filterId === 'all' || item.dataset.cat === filterId;
-    item.hidden = !match;
+  document.querySelectorAll('.p-item').forEach(item => {
+    item.hidden = !(filterId === 'all' || item.dataset.cat === filterId);
+    if (!item.hidden) item.classList.add('visible');
   });
-}
-
-// ── Reveal ───────────────────────────────────────────────
-if (typeof IntersectionObserver !== 'undefined') {
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach((e, i) => {
-      if (e.isIntersecting) {
-        setTimeout(() => e.target.classList.add('visible'), i * 70);
-        obs.unobserve(e.target);
-      }
-    });
-  }, { threshold: .07 });
-  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
 }
 </script>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>

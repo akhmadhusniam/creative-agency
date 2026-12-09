@@ -1,6 +1,6 @@
 <?php
 $isPaid = $payment['status'] === 'paid';
-$studio = site_setting('site_name', 'Creative Studio');
+$studio = site_setting('site_name', 'BTMD');
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -12,7 +12,7 @@ $studio = site_setting('site_name', 'Creative Studio');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: Arial, Helvetica, sans-serif; color: #1a1a1a; background: #f5f5f5; padding: 2rem; }
         .invoice-box { max-width: 720px; margin: 0 auto; background: white; padding: 3rem; border-radius: 4px; }
-        .invoice-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #122A1C; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+        .invoice-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid #0C3B2B; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
         .invoice-head .brand { font-size: 1.4rem; font-weight: 800; }
         .invoice-head .meta { text-align: right; font-size: 0.85rem; color: #666; }
         .invoice-head .meta strong { color: #1a1a1a; font-size: 1rem; display: block; margin-bottom: 0.2rem; }
@@ -27,7 +27,7 @@ $studio = site_setting('site_name', 'Creative Studio');
         .parties p { font-size: 0.9rem; line-height: 1.5; }
 
         table.items { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
-        table.items th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: #999; padding: 0.6rem 0; border-bottom: 2px solid #122A1C; }
+        table.items th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: #999; padding: 0.6rem 0; border-bottom: 2px solid #0C3B2B; }
         table.items td { padding: 0.9rem 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
         table.items .amount-col { text-align: right; }
 
@@ -39,7 +39,7 @@ $studio = site_setting('site_name', 'Creative Studio');
         .footnote { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #eee; font-size: 0.78rem; color: #999; line-height: 1.6; }
 
         .print-btn { display: block; max-width: 720px; margin: 0 auto 1rem; text-align: right; }
-        .print-btn button { padding: 0.6rem 1.4rem; background: #122A1C; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
+        .print-btn button { padding: 0.6rem 1.4rem; background: #0C3B2B; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
 
         @media print {
             body { background: white; padding: 0; }

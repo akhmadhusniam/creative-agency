@@ -209,6 +209,6 @@ require VIEW_PATH . '/partials/admin-nav.php';
     </div>
   </div>
 </form>
-</main>
+</div></main>
 </body>
 </html>

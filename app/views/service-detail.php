@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= e($service['name']) ?> — Creative Studio</title>
+<title><?= e($service['name']) ?> — BTMD</title>
 <meta name="description" content="<?= e($service['short_desc'] . '. Cocok untuk ' . $profile['audience'] . '.') ?>">
 <link rel="preload" as="image" href="<?= APP_URL ?>/assets/backgrounds/page-grid-dark.webp" media="(min-width:901px)" fetchpriority="high">
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
@@ -51,6 +51,7 @@ $catColors = [
   'socmed'   => ['#15803D', '◉'],
   'motion'   => ['#854D0E', '◎'],
   'print'    => ['#5B21B6', '◆'],
+  'webdev'   => ['#0F766E', '⌘'],
 ];
 $catSlug   = $service['category_slug'] ?? 'default';
 [$accentColor, $heroIcon] = $catColors[$catSlug] ?? ['#7A7570','★'];
@@ -71,7 +72,7 @@ $catSlug   = $service['category_slug'] ?? 'default';
 @media(min-width:901px){
   .service-hero {
     background:
-      linear-gradient(90deg, rgba(18,42,28,.92) 0%, rgba(18,42,28,.80) 60%, rgba(18,42,28,.68) 100%),
+      linear-gradient(90deg, rgba(12,59,43,.92) 0%, rgba(12,59,43,.80) 60%, rgba(12,59,43,.68) 100%),
       image-set(url('<?= APP_URL ?>/assets/backgrounds/page-grid-dark.webp') type('image/webp'), url('<?= APP_URL ?>/assets/backgrounds/page-grid-dark.jpg') type('image/jpeg'));
     background-size:cover;
     background-position:center;
@@ -92,7 +93,7 @@ $catSlug   = $service['category_slug'] ?? 'default';
 .service-hero h1 {
   font-family: var(--ff-head); font-weight: 800;
   font-size: clamp(1.6rem, 3.5vw, 2.5rem);
-  line-height: 1.15; letter-spacing: -.025em;
+  line-height: 1.15; letter-spacing: -.01em;
   color: var(--white);
   margin-bottom: .85rem;
 }
@@ -524,6 +525,11 @@ $catSlug   = $service['category_slug'] ?? 'default';
               ['Apakah file siap cetak?', 'Ya, semua file desain print diserahkan dalam format PDF siap cetak dengan spesifikasi CMYK, bleed 3mm, dan resolusi 300 dpi sesuai standar percetakan.'],
               ['Apakah termasuk biaya cetak?', 'Tidak. Layanan ini hanya mencakup desain digital. Namun kami bisa merekomendasikan vendor cetak terpercaya jika Anda membutuhkan.'],
             ],
+            'webdev' => [
+              ['Teknologi apa yang digunakan?', 'Front end memakai HTML, CSS, dan JavaScript modern (atau framework seperti React/Vue bila dibutuhkan). Back end menyesuaikan kebutuhan, umumnya PHP/Laravel atau Node.js dengan database MySQL/PostgreSQL. Pilihan final kami diskusikan di awal proyek.'],
+              ['Apakah termasuk hosting dan domain?', 'Belum. Biaya hosting dan domain ditanggung klien, tetapi kami bantu rekomendasi dan proses deploy hingga website online.'],
+              ['Apakah saya menerima source code?', 'Ya. Seluruh source code diserahkan setelah pelunasan, beserta panduan instalasi agar tim Anda bisa melanjutkan pengembangan.'],
+            ],
           ];
 
           $faqs = array_merge($faqGeneral, $faqByCategory[$catSlug] ?? []);
@@ -551,7 +557,7 @@ $catSlug   = $service['category_slug'] ?? 'default';
       $waIntent = $service['price_type'] === 'fixed'
           ? 'memesan'
           : ($service['price_type'] === 'starting_from' ? 'minta penawaran untuk' : 'berdiskusi tentang');
-      $waMessage = 'Halo Creative Studio, saya ingin ' . $waIntent . ' paket "' . $service['name'] . '". Bisa dibantu info langkah selanjutnya?';
+      $waMessage = 'Halo BTMD, saya ingin ' . $waIntent . ' paket "' . $service['name'] . '". Bisa dibantu info langkah selanjutnya?';
       $projectUrl = site_start_project_url($service['slug']);
       $projectCtaLabel = $service['price_type'] === 'fixed'
           ? 'Pesan Paket'
@@ -560,7 +566,7 @@ $catSlug   = $service['category_slug'] ?? 'default';
       <div class="order-card">
         <div class="order-card-header">
           <div class="order-price-label">
-            <?= $service['price_type'] === 'starting_from' ? 'Mulai dari' : ($service['price_type'] === 'custom' ? 'Harga' : 'Harga tetap') ?>
+            <?= e(site_price_label($service['price_type'])) ?>
           </div>
           <div class="order-price-value">
             <?= $service['price_type'] === 'custom' ? 'Diskusi' : formatRupiah((float)$service['price']) ?>

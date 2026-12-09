@@ -11,8 +11,8 @@ function site_settings(): array
     }
 
     $defaults = [
-        'site_name'         => defined('APP_NAME') ? APP_NAME : 'Creative Studio',
-        'site_tagline'      => 'Wujudkan Identitas Visual Bisnis Anda',
+        'site_name'         => defined('APP_NAME') ? APP_NAME : 'BTMD',
+        'site_tagline'      => 'Desain & Web Development untuk Bisnis yang Ingin Tumbuh',
         'site_email'        => 'hello@creativeagency.id',
         'site_phone'        => '+62 812-3456-7890',
         'site_whatsapp'     => '6281234567890',
@@ -23,6 +23,7 @@ function site_settings(): array
         'site_meeting_url'  => '',
         'site_instagram'    => '',
         'site_linkedin'     => '',
+        'pricing_intro'     => '0', // '1' = tampilkan label "Harga perkenalan" (diatur lewat database/pricing_stage*.sql)
     ];
 
     try {
@@ -46,6 +47,13 @@ function site_settings(): array
 
     $cache = $defaults;
     return $cache;
+}
+
+/** Label di atas harga paket, mis. "Harga perkenalan · Mulai dari". */
+function site_price_label(string $priceType): string
+{
+    $label = $priceType === 'starting_from' ? 'Mulai dari' : ($priceType === 'custom' ? 'Harga' : 'Harga tetap');
+    return $priceType !== 'custom' && site_setting('pricing_intro') === '1' ? 'Harga perkenalan · ' . $label : $label;
 }
 
 function site_setting(string $key, string $fallback = ''): string
@@ -139,6 +147,19 @@ function site_stats(): array
 /**
  * Label statistik portfolio yang tidak membaca konten sampel sebagai karya asli.
  */
+/** Warna sampul tipografis studi kasus per kategori: [latar, teks] (dipakai daftar & detail portfolio). */
+function site_case_cover(?string $catSlug): array
+{
+    return [
+        'branding' => ['var(--ink)', 'var(--accent)'],
+        'uiux'     => ['var(--accent)', 'var(--ink)'],
+        'socmed'   => ['#E3DFD0', 'var(--ink)'],
+        'motion'   => ['#114634', 'var(--accent)'],
+        'print'    => ['#DEDBCE', 'var(--ink)'],
+        'webdev'   => ['var(--ink-2)', 'var(--accent)'],
+    ][$catSlug ?? ''] ?? ['var(--cream)', 'var(--ink)'];
+}
+
 function site_project_label(): string
 {
     $stats = site_stats();
@@ -355,6 +376,48 @@ function site_service_profile(array $service): array
                     'Mockup fisik.',
                 ],
                 'fit_note' => 'Layanan ini hanya desain digital; produksi cetak dikelola vendor terpisah.',
+            ],
+            'front-end-development' => [
+                'audience' => 'bisnis yang sudah punya desain',
+                'included' => [],
+                'ideal_for' => [
+                    'Bisnis yang sudah punya desain Figma dan butuh website yang benar-benar jalan.',
+                    'Startup yang ingin landing page atau company profile cepat dan responsif.',
+                    'Tim yang ingin kode rapi agar mudah dikembangkan developer lain.',
+                ],
+                'requirements' => [
+                    'File desain (Figma) atau pilih paket UI/UX kami lebih dulu.',
+                    'Konten final: teks, gambar, dan logo.',
+                    'Akses hosting & domain, atau minta rekomendasi kami.',
+                    'Satu PIC untuk review dan approval.',
+                ],
+                'excludes' => [
+                    'Desain UI dari nol (tersedia di paket UI/UX Design).',
+                    'Logika server, database, dan panel admin (tersedia di Back End Development).',
+                    'Biaya hosting, domain, dan layanan pihak ketiga.',
+                ],
+                'fit_note' => 'Butuh desain sekaligus kode? Gabungkan dengan paket UI/UX Design.',
+            ],
+            'back-end-development' => [
+                'audience' => 'aplikasi & sistem custom',
+                'included' => [],
+                'ideal_for' => [
+                    'Bisnis yang butuh sistem pemesanan, member area, atau panel admin sendiri.',
+                    'Startup yang butuh API untuk aplikasi web atau mobile.',
+                    'Tim yang ingin memindahkan proses manual (spreadsheet) ke sistem.',
+                ],
+                'requirements' => [
+                    'Alur bisnis atau fitur yang dibutuhkan (boleh berupa daftar sederhana).',
+                    'Desain/tampilan front end, atau gabungkan dengan paket Front End.',
+                    'Akses server/hosting, atau minta rekomendasi kami.',
+                    'Satu PIC untuk review dan approval.',
+                ],
+                'excludes' => [
+                    'Desain UI dan tampilan front end (paket terpisah).',
+                    'Biaya server, domain, dan layanan pihak ketiga (payment gateway, email, dll).',
+                    'Maintenance bulanan setelah serah terima (bisa disepakati terpisah).',
+                ],
+                'fit_note' => 'Lingkup fitur dan estimasi final dikonfirmasi setelah analisis kebutuhan.',
             ],
         ];
     }

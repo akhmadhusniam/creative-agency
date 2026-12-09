@@ -3,17 +3,7 @@
 //  app/views/portfolio-detail.php — studi kasus portfolio
 // ============================================================
 
-$catSlug   = $portfolio['category_slug'] ?? 'branding';
-$catColors = [
-    'branding' => ['bg' => '#122A1C', 'fg' => '#C8FF4D'],
-    'uiux'     => ['bg' => '#DCEEDF', 'fg' => '#122A1C'],
-    'socmed'   => ['bg' => '#D4EEDC', 'fg' => '#122A1C'],
-    'motion'   => ['bg' => '#EAF5D0', 'fg' => '#122A1C'],
-    'print'    => ['bg' => '#D8EAE2', 'fg' => '#122A1C'],
-];
-$catIcons  = ['branding' => '✦', 'uiux' => '◈', 'socmed' => '◉', 'motion' => '◎', 'print' => '◆'];
-$cover     = $catColors[$catSlug] ?? ['bg' => '#E4E9E5', 'fg' => '#122A1C'];
-$icon      = $catIcons[$catSlug] ?? '★';
+[$coverBg, $coverFg] = site_case_cover($portfolio['category_slug'] ?? null);
 
 $paragraphs = static function (?string $text): array {
     $text = trim((string) $text);
@@ -23,18 +13,23 @@ $paragraphs = static function (?string $text): array {
     return array_values(array_filter(array_map('trim', preg_split('/\R{2,}/', $text))));
 };
 
-$sections = [
-    ['num' => '01', 'label' => 'Tantangan', 'text' => $portfolio['challenge'] ?? ''],
-    ['num' => '02', 'label' => 'Solusi',    'text' => $portfolio['solution'] ?? ''],
-];
-$resultText = trim((string) ($portfolio['result'] ?? ''));
+// Bab studi kasus: hanya yang berisi yang ditampilkan & masuk navigasi bab
+$chapters = [];
+foreach ([['tantangan', 'Tantangan', $portfolio['challenge'] ?? ''], ['solusi', 'Solusi', $portfolio['solution'] ?? ''], ['hasil', 'Hasil', $portfolio['result'] ?? '']] as [$id, $label, $text]) {
+    if ($paras = $paragraphs($text)) {
+        $chapters[] = ['id' => $id, 'label' => $label, 'paras' => $paras];
+    }
+}
+$hasGallery = $portfolio['gallery'] || !empty($portfolio['is_sample']);
 
 $metaItems = array_filter([
     'Klien'    => $portfolio['client_name'] ?? '',
     'Tahun'    => $portfolio['year'] ?? '',
-    'Kategori' => $portfolio['category_name'] ?? '',
     'Durasi'   => $portfolio['duration'] ?? '',
+    'Kategori' => $portfolio['category_name'] ?? '',
 ]);
+$next = $related[0] ?? null;
+$others = array_slice($related, 1);
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -44,115 +39,120 @@ $metaItems = array_filter([
 <?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
-/* ── Header studi kasus ─────────────────────────────────── */
-.case-hero{padding:calc(var(--nav-h) + 3.5rem) clamp(1rem,4vw,3rem) 0;background:var(--paper)}
-.case-wrap{max-width:var(--container);margin:0 auto}
-.case-crumb{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-family:var(--fm);font-size:.72rem;color:var(--muted);margin-bottom:2rem}
-.case-crumb a:hover{color:var(--ink)}
-.case-crumb span{opacity:1;font-weight:500;color:#3E5747}
+/* ── Detail studi kasus: hero gelap, sampul menjembatani, bab bernomor dengan navigasi menempel ── */
+.cs-hero{padding-bottom:12rem}
+.cs-hero h1{font-size:clamp(2.4rem,6.5vw,5.6rem);line-height:.98;letter-spacing:-.025em;max-width:16ch;margin:0 0 1.75rem}
+.cs-hero p{max-width:56ch;font-size:1.02rem}
+.cs-flags{display:flex;gap:.5rem;margin-bottom:1.25rem}
+.cs-flag{font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .6rem;border-radius:6px;background:var(--accent);color:var(--ink)}
+.cs-flag.is-sample{background:transparent;color:var(--accent);border:1px dashed var(--accent)}
 
-.case-eyebrow{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1.1rem}
-.case-cat{font-family:var(--fm);font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:.32rem .7rem;border:1.5px solid var(--ink);border-radius:999px;background:var(--accent);color:var(--ink)}
-.sample-flag{display:inline-flex;align-items:center;gap:.35rem;font-family:var(--fm);font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;border:1.5px dashed var(--muted);border-radius:999px;color:var(--muted);background:var(--cream-2)}
-.sample-flag::before{content:'●';color:#B7791F;font-size:.55rem}
+.cs-cover-wrap{max-width:var(--container);margin:-9rem auto 0;padding:0 clamp(1rem,4vw,3rem);position:relative;z-index:2;box-sizing:content-box}
+.cs-cover{position:relative;aspect-ratio:16/8;border-radius:22px;overflow:hidden;background:var(--c-bg);color:var(--c-fg);box-shadow:0 0 0 1px rgba(157,245,180,.2),0 40px 80px -40px rgba(12,59,43,.45);isolation:isolate}
+.cs-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cs-cover::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 25%);opacity:.12}
+.cs-cover-in{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(1.25rem,3vw,2.5rem)}
+.cs-cover-top{display:flex;justify-content:space-between;font-family:var(--fm);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.cs-cover-name{font-family:var(--fh);font-weight:700;font-size:clamp(3rem,11vw,10rem);line-height:.85;letter-spacing:-.035em}
 
-.case-title{font-family:var(--fh);font-size:clamp(2.1rem,5vw,4rem);line-height:1.02;letter-spacing:-.02em;text-transform:uppercase;margin-bottom:1.25rem;max-width:18ch}
-.case-lead{font-size:clamp(1rem,1.5vw,1.15rem);line-height:1.8;color:var(--muted);max-width:62ch}
+/* Ringkasan: strip fakta + lingkup */
+.cs-sum{max-width:var(--container);margin:0 auto;padding:3.5rem clamp(1rem,4vw,3rem) 0;box-sizing:content-box;display:grid;grid-template-columns:2fr 1fr;gap:3rem;align-items:start}
+.cs-facts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1.5px solid var(--ink)}
+.cs-facts > div{padding:1.1rem 1.25rem 0 0}
+.cs-facts > div + div{padding-left:1.25rem;border-left:1px solid var(--line)}
+.cs-facts dt,.cs-scope h2{font-family:var(--fm);font-size:.64rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cs-facts dd{margin-top:.35rem;font-family:var(--fh);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;color:var(--ink)}
+.cs-scope{border-top:1.5px solid var(--ink);padding-top:1.1rem}
+.cs-scope ol{list-style:none;margin-top:.6rem;counter-reset:sc}
+.cs-scope li{counter-increment:sc;display:flex;gap:.75rem;padding:.45rem 0;border-bottom:1px solid var(--line);font-size:.9rem;color:var(--ink)}
+.cs-scope li::before{content:counter(sc,decimal-leading-zero);font-family:var(--fm);font-size:.66rem;color:var(--green);padding-top:.2rem}
 
-.case-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1.25rem 1.5rem;margin:2.5rem 0 0;padding:1.5rem 0;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line)}
-.case-meta dt{font-family:var(--fm);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
-.case-meta dd{font-family:var(--fh);font-size:.95rem;font-weight:700;letter-spacing:-.01em}
+/* Bab */
+.cs-body{max-width:var(--container);margin:0 auto;padding:5rem clamp(1rem,4vw,3rem) 4rem;box-sizing:content-box;display:grid;grid-template-columns:220px 1fr;gap:4rem;align-items:start}
+.cs-toc{position:sticky;top:calc(var(--nav-h) + 2rem)}
+.cs-toc p{font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:.9rem}
+.cs-toc ol{list-style:none;border-left:1px solid var(--line)}
+.cs-toc a{position:relative;display:flex;gap:.7rem;padding:.55rem 0 .55rem 1rem;font-size:.92rem;color:var(--muted);transition:color .2s}
+.cs-toc a i{font-style:normal;font-family:var(--fm);font-size:.66rem;padding-top:.15rem}
+.cs-toc a::before{content:'';position:absolute;left:-1px;top:.4rem;bottom:.4rem;width:2px;background:var(--green);transform:scaleY(0);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.cs-toc a:hover{color:var(--ink)}
+.cs-toc a.is-active{color:var(--ink);font-weight:600}
+.cs-toc a.is-active i{color:var(--green)}
+.cs-toc a.is-active::before{transform:none}
+.cs-toc .cs-back{display:inline-block;margin-top:1.5rem;font-family:var(--fm);font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cs-toc .cs-back:hover{color:var(--ink)}
 
-/* ── Cover ──────────────────────────────────────────────── */
-.case-cover{position:relative;margin:2.5rem 0 0;border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:16/7;background:var(--ink);border:1.5px solid var(--ink)}
-.case-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.case-cover-ph{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;padding:clamp(1.5rem,4vw,3rem);color:var(--fg,#fff);background:var(--bg,var(--ink))}
-.case-cover-ph::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(18,42,28,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(18,42,28,.09) 1px,transparent 1px);background-size:48px 48px;opacity:.55;pointer-events:none}
-.case-cover-cat{position:relative;font-family:var(--fm);font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
-.case-cover-name{position:relative;font-family:var(--fh);font-size:clamp(1.5rem,3vw,2.6rem);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-transform:uppercase;max-width:22ch}
-.case-cover-icon{position:relative;font-size:clamp(4rem,10vw,7rem);line-height:1;opacity:.85;flex-shrink:0}
+.cs-chap{padding-bottom:4rem;margin-bottom:4rem;border-bottom:1px solid var(--line);scroll-margin-top:calc(var(--nav-h) + 2rem)}
+.cs-chap-head{display:flex;align-items:baseline;gap:1.25rem;margin-bottom:1.75rem}
+.cs-chap-num{font-family:var(--fh);font-weight:700;font-size:clamp(3rem,6vw,5rem);line-height:.8;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.5px var(--ink)}
+.cs-chap h2{font-family:var(--fh);font-weight:700;font-size:clamp(1.6rem,3vw,2.4rem);letter-spacing:-.02em;color:var(--ink)}
+.cs-chap p{max-width:62ch;color:var(--muted);font-size:1rem;line-height:1.9}
+.cs-chap p:first-of-type{font-family:var(--fh);font-weight:500;font-size:clamp(1.2rem,1.9vw,1.5rem);line-height:1.5;letter-spacing:-.005em;color:var(--ink)}
+.cs-chap p + p{margin-top:1.1rem}
+/* Bab hasil: panel gelap */
+.cs-chap.is-result{border:0;border-radius:22px;background:var(--ink);padding:clamp(1.75rem,4vw,3.5rem);color:#fff}
+.cs-chap.is-result .cs-chap-num{-webkit-text-stroke-color:var(--accent)}
+.cs-chap.is-result h2{color:#fff}
+.cs-chap.is-result p{color:#C7D4CB}
+.cs-chap.is-result p:first-of-type{color:#fff}
+.cs-note{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.5rem;font-family:var(--fm);font-size:.66rem;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.cs-note::before{content:'';width:7px;height:7px;border-radius:50%;border:1.5px dashed currentColor}
+.cs-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin:-1.5rem 0 4rem}
+.cs-tags span{font-family:var(--fm);font-size:.68rem;letter-spacing:.04em;padding:.4rem .75rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--white)}
 
-/* ── Body ───────────────────────────────────────────────── */
-.case-main{padding:4rem clamp(1rem,4vw,3rem) 5rem}
-.case-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:clamp(2rem,4vw,4rem);align-items:start}
-.case-flow{min-width:0}
-.case-sec{margin-bottom:3rem}
-.case-sec-head{display:flex;align-items:baseline;gap:.75rem;margin-bottom:1rem}
-.case-sec-num{font-family:var(--fm);font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.08em}
-.case-sec h2{font-family:var(--fh);font-size:clamp(1.3rem,2.2vw,1.75rem);letter-spacing:-.01em;text-transform:uppercase}
-.case-sec p{color:var(--muted);line-height:1.9;font-size:.97rem}
-.case-sec p + p{margin-top:1rem}
+/* Galeri */
+.cs-gallery{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.cs-shot{margin:0;border-radius:16px;overflow:hidden;background:var(--white);border:1px solid var(--line);aspect-ratio:4/3}
+.cs-shot:first-child{grid-column:1/-1;aspect-ratio:16/8}
+.cs-shot img{width:100%;height:100%;object-fit:cover;display:block}
+.cs-shot-ph{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:1.25rem 1.4rem;background:var(--c-bg);color:var(--c-fg);position:relative;isolation:isolate}
+.cs-shot-ph::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,currentColor 0 1px,transparent 1px 32px),repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 32px);opacity:.08}
+.cs-shot-ph span{font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.cs-shot-ph b{font-family:var(--fh);font-weight:700;font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:-.02em}
 
-.case-result{background:var(--ink);color:#fff;border-radius:var(--radius-lg);padding:clamp(1.5rem,3vw,2.25rem);position:relative;overflow:hidden;margin-bottom:3rem}
-.case-result::after{content:'↗';position:absolute;right:1.25rem;top:.75rem;font-family:var(--fh);font-size:4rem;line-height:1;color:var(--accent);opacity:.35}
-.case-result .case-sec-num{color:var(--accent)}
-.case-result h2{color:#fff}
-.case-result p{color:#C7D4CB}
-.case-sample-note{margin-top:1.25rem;padding-top:1rem;border-top:1px solid rgba(255,255,255,.15);font-family:var(--fm);font-size:.68rem;letter-spacing:.04em;color:#8FA396;text-transform:uppercase}
+/* Ajakan */
+.cs-cta{max-width:var(--container);margin:0 auto 5rem;padding:0 clamp(1rem,4vw,3rem);box-sizing:content-box}
+.cs-cta-in{display:grid;grid-template-columns:1.4fr 1fr;gap:2.5rem;align-items:end;padding:clamp(1.75rem,4vw,3.5rem);border-radius:22px;background:var(--accent);color:var(--ink)}
+.cs-cta h2{font-family:var(--fh);font-weight:700;font-size:clamp(1.9rem,4vw,3.4rem);line-height:1;letter-spacing:-.025em}
+.cs-cta p{margin-top:1rem;max-width:48ch;line-height:1.75;color:#1B3A26}
+.cs-cta-btns{display:flex;flex-direction:column;gap:.6rem}
+.cs-cta-btns .btn{justify-content:space-between;min-height:54px}
+.cs-cta .btn-outline{border-color:var(--ink)}
 
-.case-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
-.case-tag{font-family:var(--fm);font-size:.68rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:.35rem .7rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);background:var(--cream-2)}
-
-/* ── Gallery ────────────────────────────────────────────── */
-.case-gallery{margin:3.5rem 0 0}
-.case-gallery-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--line)}
-.case-gallery-head h2{font-family:var(--fh);font-size:1.1rem;letter-spacing:-.01em;text-transform:uppercase}
-.case-gallery-head span{font-family:var(--fm);font-size:.66rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.case-gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.85rem}
-.case-shot{position:relative;aspect-ratio:4/3;border-radius:var(--radius);overflow:hidden;background:var(--cream);border:1px solid var(--line)}
-.case-shot img{width:100%;height:100%;object-fit:cover}
-.case-shot-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:1rem;background:linear-gradient(145deg,var(--cream-2),var(--cream));color:var(--muted)}
-.case-shot-ph b{font-family:var(--fm);font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.case-shot-ph span{font-family:var(--fh);font-size:1.5rem;font-weight:800;color:var(--ink);opacity:.18;line-height:1}
-
-/* ── Sidebar ────────────────────────────────────────────── */
-.case-side{position:sticky;top:calc(var(--nav-h) + 1.5rem)}
-.case-side-card{border:1.5px solid var(--ink);border-radius:var(--radius-lg);padding:1.5rem;background:var(--paper)}
-.case-side-card h2{font-family:var(--fh);font-size:1.1rem;line-height:1.15;text-transform:uppercase;letter-spacing:-.01em;margin-bottom:.6rem}
-.case-side-card p{font-size:.86rem;line-height:1.7;color:var(--muted);margin-bottom:1.1rem}
-.case-side-list{list-style:none;margin:1.25rem 0;padding:1.1rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.case-side-list li{display:flex;justify-content:space-between;gap:1rem;font-size:.8rem;padding:.35rem 0}
-.case-side-list span{color:var(--muted)}
-.case-side-list b{font-weight:600;text-align:right}
-.case-side-card .btn{width:100%}
-.case-back{display:inline-flex;align-items:center;gap:.4rem;margin-top:1rem;font-family:var(--fm);font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.case-back:hover{color:var(--ink)}
-
-/* ── Related ────────────────────────────────────────────── */
-.case-related{padding:4.5rem clamp(1rem,4vw,3rem);background:var(--cream)}
-.case-related .case-wrap{max-width:var(--container)}
-.related-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1.75rem}
-.related-head h2{font-family:var(--fh);font-size:clamp(1.6rem,3vw,2.3rem);letter-spacing:-.01em;text-transform:uppercase;line-height:1.05}
-.related-head a{font-family:var(--fm);font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.related-head a:hover{color:var(--ink)}
-.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
-.rel-card{background:var(--paper);border:1.5px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;display:block}
-.rel-card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--ink)}
-.rel-thumb{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:2rem;position:relative;overflow:hidden}
-.rel-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.rel-body{padding:1rem}
-.rel-cat{font-family:var(--fm);font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.rel-title{font-family:var(--fh);font-size:.98rem;font-weight:700;line-height:1.2;letter-spacing:-.01em;margin-top:.3rem}
-.rel-client{font-size:.78rem;color:var(--muted);margin-top:.2rem}
+/* Proyek berikutnya */
+.cs-next{display:block;background:var(--ink);color:#fff;padding:4.5rem clamp(1rem,4vw,3rem);position:relative;overflow:hidden}
+.cs-next-in{max-width:var(--container);margin:0 auto;display:flex;align-items:end;justify-content:space-between;gap:2rem}
+.cs-next small{display:block;font-family:var(--fm);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+.cs-next b{display:block;font-family:var(--fh);font-weight:700;font-size:clamp(2.2rem,6vw,5rem);line-height:.95;letter-spacing:-.03em;max-width:16ch;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cs-next span.cs-next-meta{display:block;margin-top:1rem;color:#A9B8AE;font-size:.92rem}
+.cs-next i{font-style:normal;flex-shrink:0;display:grid;place-items:center;width:clamp(64px,8vw,104px);aspect-ratio:1;border-radius:50%;background:var(--accent);color:var(--ink);font-size:clamp(1.4rem,2.5vw,2.2rem);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.cs-next:hover b{transform:translateX(.75rem)}
+.cs-next:hover i{transform:rotate(-45deg)}
+.cs-others{background:var(--ink);border-top:1px solid rgba(255,255,255,.1);padding:0 clamp(1rem,4vw,3rem)}
+.cs-others ul{list-style:none;max-width:var(--container);margin:0 auto}
+.cs-others a{display:grid;grid-template-columns:1fr auto auto;gap:2rem;align-items:baseline;padding:1.2rem 0;border-bottom:1px solid rgba(255,255,255,.08);color:#C7D4CB;transition:color .2s}
+.cs-others a:hover{color:#fff}
+.cs-others a b{font-family:var(--fh);font-weight:600;font-size:1.15rem;color:#fff}
+.cs-others a span{font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:#8FA396}
 
 @media(max-width:960px){
-  .case-grid{grid-template-columns:1fr}
-  .case-side{position:static}
+  .cs-sum,.cs-cta-in{grid-template-columns:1fr}
+  .cs-body{grid-template-columns:1fr;gap:2rem;padding-top:3rem}
+  .cs-toc{position:static}
+  .cs-toc ol{display:flex;flex-wrap:wrap;gap:0 1.25rem;border-left:0;border-bottom:1px solid var(--line)}
+  .cs-toc a{padding-left:0}
+  .cs-toc a::before{display:none}
 }
-@media(max-width:768px){
-  .case-cover{aspect-ratio:4/3}
-  .case-cover-ph{flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:1rem}
-  .case-cover-icon{position:absolute;right:1rem;top:1rem;font-size:3.5rem}
-  .related-grid{grid-template-columns:1fr 1fr}
-  .case-gallery-grid{grid-template-columns:1fr 1fr}
-}
-@media(max-width:520px){
-  .case-hero{padding-top:calc(var(--nav-h) + 2rem)}
-  .related-grid,.case-gallery-grid{grid-template-columns:1fr}
-  .case-main{padding-top:3rem}
-}
-@media(prefers-reduced-motion:reduce){
-  .rel-card{transition:none}
+@media(max-width:600px){
+  .cs-hero{padding-bottom:8rem}
+  .cs-cover-wrap{margin-top:-6rem}
+  .cs-cover{aspect-ratio:4/3}
+  .cs-facts{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+  .cs-facts > div:nth-child(odd){padding-left:0;border-left:0}
+  .cs-facts > div:nth-child(n+3){margin-top:1rem;border-top:1px solid var(--line)}
+  .cs-gallery{grid-template-columns:1fr}
+  .cs-next-in{flex-direction:column;align-items:flex-start}
+  .cs-others a{grid-template-columns:1fr;gap:.2rem}
 }
 </style>
 </head>
@@ -161,224 +161,186 @@ $metaItems = array_filter([
 <?php $activeNav = 'portfolio'; require VIEW_PATH . '/partials/nav.php'; ?>
 
 <main id="main">
-  <!-- ── HERO ─────────────────────────────────────────────── -->
-  <header class="case-hero">
-    <div class="case-wrap">
-      <nav class="case-crumb" aria-label="Breadcrumb">
+  <!-- HERO -->
+  <header class="page-hero cs-hero">
+    <div class="s-inner">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="<?= APP_URL ?>/">Beranda</a>
-        <span>/</span>
+        <span class="breadcrumb-sep">›</span>
         <a href="<?= APP_URL ?>/portfolio">Portfolio</a>
-        <span>/</span>
+        <span class="breadcrumb-sep">›</span>
         <span aria-current="page"><?= e($portfolio['title']) ?></span>
       </nav>
-
-      <div class="case-eyebrow">
-        <?php if (!empty($portfolio['category_name'])): ?>
-          <span class="case-cat"><?= e($portfolio['category_name']) ?></span>
-        <?php endif; ?>
-        <?php if (!empty($portfolio['is_sample'])): ?>
-          <span class="sample-flag" title="Konten contoh, bukan proyek klien asli">Sampel</span>
-        <?php endif; ?>
+      <div class="cs-flags">
+        <?php if (!empty($portfolio['category_name'])): ?><span class="cs-flag"><?= e($portfolio['category_name']) ?></span><?php endif; ?>
+        <?php if (!empty($portfolio['is_sample'])): ?><span class="cs-flag is-sample" title="Konten contoh, bukan proyek klien asli">Sampel · bukan proyek klien asli</span><?php endif; ?>
       </div>
-
-      <h1 class="case-title"><?= e($portfolio['title']) ?></h1>
-
+      <h1><?= e($portfolio['title']) ?></h1>
       <?php if (!empty($portfolio['description'])): ?>
-        <p class="case-lead"><?= e($portfolio['description']) ?></p>
+        <p><?= e($portfolio['description']) ?></p>
       <?php endif; ?>
-
-      <?php if ($metaItems): ?>
-        <dl class="case-meta">
-          <?php foreach ($metaItems as $label => $value): ?>
-            <div>
-              <dt><?= e($label) ?></dt>
-              <dd><?= e((string) $value) ?></dd>
-            </div>
-          <?php endforeach; ?>
-          <?php if ($portfolio['services_list']): ?>
-            <div>
-              <dt>Layanan</dt>
-              <dd><?= e(implode(' · ', $portfolio['services_list'])) ?></dd>
-            </div>
-          <?php endif; ?>
-        </dl>
-      <?php endif; ?>
-
-      <div class="case-cover">
-        <?php if ($coverUrl !== ''): ?>
-          <img src="<?= e($coverUrl) ?>" alt="<?= e($portfolio['title']) ?>" loading="eager">
-        <?php else: ?>
-          <div class="case-cover-ph" style="--bg:<?= e($cover['bg']) ?>;--fg:<?= e($cover['fg']) ?>">
-            <div>
-              <div class="case-cover-cat"><?= e($portfolio['category_name'] ?? 'Portfolio') ?> · <?= e((string) ($portfolio['year'] ?? '')) ?></div>
-              <div class="case-cover-name"><?= e($portfolio['title']) ?></div>
-            </div>
-            <div class="case-cover-icon" aria-hidden="true"><?= $icon ?></div>
-          </div>
-        <?php endif; ?>
-      </div>
     </div>
   </header>
 
-  <!-- ── BODY ─────────────────────────────────────────────── -->
-  <section class="case-main">
-    <div class="case-wrap case-grid">
-      <div class="case-flow">
-        <?php foreach ($sections as $section):
-          $paras = $paragraphs($section['text']);
-          if (!$paras) continue;
-        ?>
-          <section class="case-sec">
-            <div class="case-sec-head">
-              <span class="case-sec-num"><?= $section['num'] ?></span>
-              <h2><?= e($section['label']) ?></h2>
-            </div>
-            <?php foreach ($paras as $para): ?>
-              <p><?= nl2br(e($para)) ?></p>
-            <?php endforeach; ?>
-          </section>
-        <?php endforeach; ?>
-
-        <?php if ($resultText !== ''): ?>
-          <section class="case-result">
-            <div class="case-sec-head">
-              <span class="case-sec-num">03</span>
-              <h2>Hasil</h2>
-            </div>
-            <?php foreach ($paragraphs($resultText) as $para): ?>
-              <p><?= nl2br(e($para)) ?></p>
-            <?php endforeach; ?>
-            <?php if (!empty($portfolio['is_sample'])): ?>
-              <div class="case-sample-note">Contoh konten — angka dan hasil bersifat ilustratif.</div>
-            <?php endif; ?>
-          </section>
-        <?php endif; ?>
-
-        <?php if ($portfolio['tags']): ?>
-          <div class="case-tags" aria-label="Tag proyek">
-            <?php foreach (array_filter(array_map('trim', explode(',', $portfolio['tags']))) as $tag): ?>
-              <span class="case-tag"><?= e($tag) ?></span>
-            <?php endforeach; ?>
-          </div>
-        <?php endif; ?>
-
-        <!-- Galeri -->
-        <?php if ($portfolio['gallery'] || !empty($portfolio['is_sample'])): ?>
-          <div class="case-gallery">
-            <div class="case-gallery-head">
-              <h2>Galeri Visual</h2>
-              <span><?= $portfolio['gallery'] ? count($portfolio['gallery']) . ' aset' : 'Contoh tata letak' ?></span>
-            </div>
-            <div class="case-gallery-grid">
-              <?php if ($portfolio['gallery']): ?>
-                <?php foreach ($portfolio['gallery'] as $img): ?>
-                  <figure class="case-shot">
-                    <img src="<?= APP_URL ?>/uploads/<?= e(ltrim($img, '/')) ?>" alt="<?= e($portfolio['title']) ?> — visual" loading="lazy">
-                  </figure>
-                <?php endforeach; ?>
-              <?php else: ?>
-                <?php
-                $shots = ['Identitas', 'Aplikasi', 'Kemasan'];
-                foreach ($shots as $i => $shot): ?>
-                  <div class="case-shot" aria-hidden="true">
-                    <div class="case-shot-ph">
-                      <b>Visual <?= str_pad((string) ($i + 1), 2, '0', STR_PAD_LEFT) ?></b>
-                      <span><?= e($shot) ?></span>
-                    </div>
-                  </div>
-                <?php endforeach; ?>
-              <?php endif; ?>
-            </div>
-          </div>
-        <?php endif; ?>
-      </div>
-
-      <!-- Sidebar -->
-      <aside class="case-side" aria-label="Ringkasan proyek">
-        <div class="case-side-card">
-          <h2>Punya Proyek Serupa?</h2>
-          <p>Ceritakan kebutuhan Anda. Kami bantu petakan langkah, estimasi waktu, dan kisaran biaya — tanpa komitmen.</p>
-
-          <ul class="case-side-list">
-            <?php if (!empty($portfolio['client_name'])): ?>
-              <li><span>Klien</span><b><?= e($portfolio['client_name']) ?></b></li>
-            <?php endif; ?>
-            <?php if (!empty($portfolio['year'])): ?>
-              <li><span>Tahun</span><b><?= e((string) $portfolio['year']) ?></b></li>
-            <?php endif; ?>
-            <?php if (!empty($portfolio['duration'])): ?>
-              <li><span>Durasi</span><b><?= e($portfolio['duration']) ?></b></li>
-            <?php endif; ?>
-            <?php if (!empty($portfolio['category_name'])): ?>
-              <li><span>Kategori</span><b><?= e($portfolio['category_name']) ?></b></li>
-            <?php endif; ?>
-          </ul>
-
-          <a href="<?= e(site_start_project_url()) ?>"
-             class="btn btn-primary" data-cta="case-start-project">
-            Diskusikan Proyek Serupa →
-          </a>
-          <div style="height:.6rem"></div>
-          <a href="<?= e(site_wa_url('Halo Creative Studio, saya ingin konsultasi proyek seperti "' . $portfolio['title'] . '".')) ?>"
-             class="btn btn-outline btn-block" target="_blank" rel="noopener" data-cta="case-wa">
-            atau chat WhatsApp
-          </a>
-
-          <a href="<?= APP_URL ?>/portfolio" class="case-back">← Kembali ke Portfolio</a>
+  <!-- SAMPUL -->
+  <div class="cs-cover-wrap">
+    <div class="cs-cover" style="--c-bg:<?= $coverBg ?>;--c-fg:<?= $coverFg ?>">
+      <?php if ($coverUrl !== ''): ?>
+        <img src="<?= e($coverUrl) ?>" alt="<?= e($portfolio['title']) ?>" loading="eager">
+      <?php else: ?>
+        <div class="cs-cover-in" aria-hidden="true">
+          <div class="cs-cover-top"><span><?= e($portfolio['category_name'] ?? 'Studi kasus') ?></span><span><?= e((string) ($portfolio['year'] ?? '')) ?></span></div>
+          <div class="cs-cover-name"><?= e($portfolio['client_name'] ?: $portfolio['title']) ?></div>
         </div>
-      </aside>
+      <?php endif; ?>
+    </div>
+  </div>
+
+  <!-- RINGKASAN -->
+  <div class="cs-sum">
+    <?php if ($metaItems): ?>
+      <dl class="cs-facts">
+        <?php foreach ($metaItems as $label => $value): ?>
+          <div><dt><?= e($label) ?></dt><dd><?= e((string) $value) ?></dd></div>
+        <?php endforeach; ?>
+      </dl>
+    <?php endif; ?>
+    <?php if ($portfolio['services_list']): ?>
+      <div class="cs-scope">
+        <h2>Lingkup pekerjaan</h2>
+        <ol>
+          <?php foreach ($portfolio['services_list'] as $svc): ?><li><?= e($svc) ?></li><?php endforeach; ?>
+        </ol>
+      </div>
+    <?php endif; ?>
+  </div>
+
+  <!-- BAB -->
+  <div class="cs-body">
+    <aside class="cs-toc" aria-label="Isi studi kasus">
+      <p>Isi studi kasus</p>
+      <ol>
+        <?php foreach ($chapters as $n => $ch): ?>
+          <li><a href="#<?= $ch['id'] ?>"><i><?= sprintf('%02d', $n + 1) ?></i><?= e($ch['label']) ?></a></li>
+        <?php endforeach; ?>
+        <?php if ($hasGallery): ?>
+          <li><a href="#galeri"><i><?= sprintf('%02d', count($chapters) + 1) ?></i>Galeri</a></li>
+        <?php endif; ?>
+      </ol>
+      <a href="<?= APP_URL ?>/portfolio" class="cs-back">← Semua portfolio</a>
+    </aside>
+
+    <article>
+      <?php foreach ($chapters as $n => $ch): $isResult = $ch['id'] === 'hasil'; ?>
+        <section class="cs-chap reveal<?= $isResult ? ' is-result' : '' ?>" id="<?= $ch['id'] ?>">
+          <div class="cs-chap-head">
+            <span class="cs-chap-num" aria-hidden="true"><?= sprintf('%02d', $n + 1) ?></span>
+            <h2><?= e($ch['label']) ?></h2>
+          </div>
+          <?php foreach ($ch['paras'] as $para): ?>
+            <p><?= nl2br(e($para)) ?></p>
+          <?php endforeach; ?>
+          <?php if ($isResult && !empty($portfolio['is_sample'])): ?>
+            <div class="cs-note">Contoh konten — angka dan hasil bersifat ilustratif</div>
+          <?php endif; ?>
+        </section>
+      <?php endforeach; ?>
+
+      <?php if ($portfolio['tags']): ?>
+        <div class="cs-tags" aria-label="Tag proyek">
+          <?php foreach (array_filter(array_map('trim', explode(',', $portfolio['tags']))) as $tag): ?>
+            <span>#<?= e($tag) ?></span>
+          <?php endforeach; ?>
+        </div>
+      <?php endif; ?>
+
+      <?php if ($hasGallery): ?>
+        <section class="cs-chap reveal" id="galeri" style="border:0;margin-bottom:0;padding-bottom:0">
+          <div class="cs-chap-head">
+            <span class="cs-chap-num" aria-hidden="true"><?= sprintf('%02d', count($chapters) + 1) ?></span>
+            <h2>Galeri</h2>
+          </div>
+          <div class="cs-gallery">
+            <?php if ($portfolio['gallery']): ?>
+              <?php foreach ($portfolio['gallery'] as $img): ?>
+                <figure class="cs-shot">
+                  <img src="<?= APP_URL ?>/uploads/<?= e(ltrim($img, '/')) ?>" alt="<?= e($portfolio['title']) ?> — visual" loading="lazy">
+                </figure>
+              <?php endforeach; ?>
+            <?php else: ?>
+              <?php foreach (['Identitas', 'Aplikasi', 'Detail'] as $i => $shot): ?>
+                <div class="cs-shot" aria-hidden="true">
+                  <div class="cs-shot-ph" style="--c-bg:<?= $coverBg ?>;--c-fg:<?= $coverFg ?>">
+                    <span>Visual <?= sprintf('%02d', $i + 1) ?> · contoh tata letak</span>
+                    <b><?= e($shot) ?></b>
+                  </div>
+                </div>
+              <?php endforeach; ?>
+            <?php endif; ?>
+          </div>
+        </section>
+      <?php endif; ?>
+    </article>
+  </div>
+
+  <!-- AJAKAN -->
+  <section class="cs-cta reveal">
+    <div class="cs-cta-in">
+      <div>
+        <h2>Punya proyek serupa?</h2>
+        <p>Ceritakan kebutuhan Anda. Kami bantu petakan langkah, estimasi waktu, dan kisaran biaya — tanpa komitmen.</p>
+      </div>
+      <div class="cs-cta-btns">
+        <a href="<?= e(site_start_project_url()) ?>" class="btn btn-primary" data-cta="case-start-project">Diskusikan proyek serupa <span aria-hidden="true">→</span></a>
+        <a href="<?= e(site_wa_url('Halo BTMD, saya ingin konsultasi proyek seperti "' . $portfolio['title'] . '".')) ?>"
+           class="btn btn-outline" target="_blank" rel="noopener" data-cta="case-wa">Chat WhatsApp <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </section>
 
-  <!-- ── RELATED ──────────────────────────────────────────── -->
-  <?php if ($related): ?>
-    <section class="case-related">
-      <div class="case-wrap">
-        <div class="related-head">
-          <h2>Karya Lainnya</h2>
-          <a href="<?= APP_URL ?>/portfolio">Semua Portfolio →</a>
+  <!-- BERIKUTNYA -->
+  <?php if ($next): ?>
+    <a class="cs-next" href="<?= APP_URL ?>/portfolio/<?= e(rawurlencode($next['slug'])) ?>">
+      <div class="cs-next-in">
+        <div>
+          <small>Studi kasus berikutnya</small>
+          <b><?= e($next['title']) ?></b>
+          <span class="cs-next-meta"><?= e(trim(($next['client_name'] ?? '') . ' · ' . ($next['category_name'] ?? ''), ' ·')) ?></span>
         </div>
-        <div class="related-grid">
-          <?php foreach ($related as $rel):
-            $relSlug  = $rel['category_slug'] ?? '';
-            $relColor = $catColors[$relSlug] ?? ['bg' => '#E4E9E5', 'fg' => '#122A1C'];
-            $relIcon  = $catIcons[$relSlug] ?? '★';
-          ?>
-            <a class="rel-card" href="<?= APP_URL ?>/portfolio/<?= e(rawurlencode($rel['slug'])) ?>">
-              <div class="rel-thumb" style="background:<?= e($relColor['bg']) ?>;color:<?= e($relColor['fg']) ?>">
-                <?php if ($rel['cover_image']): ?>
-                  <img src="<?= APP_URL ?>/uploads/<?= e($rel['cover_image']) ?>" alt="<?= e($rel['title']) ?>" loading="lazy">
-                <?php else: ?>
-                  <span aria-hidden="true"><?= $relIcon ?></span>
-                <?php endif; ?>
-              </div>
-              <div class="rel-body">
-                <div class="rel-cat"><?= e($rel['category_name'] ?? 'Portfolio') ?></div>
-                <div class="rel-title"><?= e($rel['title']) ?></div>
-                <div class="rel-client"><?= e($rel['client_name'] ?? '') ?></div>
-              </div>
-            </a>
-          <?php endforeach; ?>
-        </div>
+        <i aria-hidden="true">→</i>
       </div>
-    </section>
+    </a>
+    <?php if ($others): ?>
+      <nav class="cs-others" aria-label="Karya lainnya">
+        <ul>
+          <?php foreach ($others as $rel): ?>
+            <li><a href="<?= APP_URL ?>/portfolio/<?= e(rawurlencode($rel['slug'])) ?>"><b><?= e($rel['title']) ?></b><span><?= e($rel['category_name'] ?? '') ?></span><span>→</span></a></li>
+          <?php endforeach; ?>
+        </ul>
+      </nav>
+    <?php endif; ?>
   <?php endif; ?>
 </main>
 
 <?php require VIEW_PATH . '/partials/footer.php'; ?>
 
 <script>
-if (typeof IntersectionObserver !== 'undefined') {
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach((e, i) => {
-      if (e.isIntersecting) {
-        setTimeout(() => e.target.classList.add('visible'), i * 70);
-        obs.unobserve(e.target);
-      }
+// Sorot bab yang sedang dibaca di navigasi samping
+(function () {
+  var links = document.querySelectorAll('.cs-toc a[href^="#"]');
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (!en.isIntersecting) return;
+      links.forEach(function (a) { a.classList.remove('is-active'); });
+      var a = map[en.target.id];
+      if (a) a.classList.add('is-active');
     });
-  }, { threshold: .07 });
-  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
-}
+  }, { rootMargin: '-35% 0px -55% 0px' });
+  Object.keys(map).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
 </script>
 <?php
 $mobileCtaLabel = 'Diskusikan Proyek';

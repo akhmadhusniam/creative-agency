@@ -9,20 +9,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?> — <?= e(APP_NAME) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#122A1C;--paper:#FFFFFF;--accent:#C8FF4D;--muted:#8A968F;--ff-body:'Inter',sans-serif;}
+:root{--ink:#0C3B2B;--paper:#FFFFFF;--accent:#9DF5B4;--muted:#8A968F;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--ff-body);background:var(--ink);color:var(--paper);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;}
 .bg-grid{position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;}
 .wrap{width:100%;max-width:480px;position:relative;z-index:1;}
-.auth-logo{font-weight:800;font-size:1.35rem;letter-spacing:-.03em;margin-bottom:1.5rem;text-align:center;color:var(--paper);text-decoration:none;display:block;}
+.auth-logo{font-weight:800;font-size:1.35rem;letter-spacing:-.01em;margin-bottom:1.5rem;text-align:center;color:var(--paper);text-decoration:none;display:block;}
 .auth-logo span{color:var(--accent);}
-.card{background:#0D2015;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:2.2rem;box-shadow:0 24px 60px rgba(0,0,0,.35);}
+.card{background:#072A1E;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:2.2rem;box-shadow:0 24px 60px rgba(0,0,0,.35);}
 .card h1{font-size:1.3rem;font-weight:700;margin-bottom:.4rem;}
 .card .sub{color:var(--muted);font-size:.85rem;margin-bottom:1.6rem;line-height:1.5;}
 .status{display:flex;align-items:center;gap:.6rem;padding:.9rem 1rem;border-radius:10px;font-size:.88rem;margin-bottom:1.4rem;}
-.status-on{background:rgba(200,255,77,.1);border:1px solid rgba(200,255,77,.3);}
+.status-on{background:rgba(157,245,180,.1);border:1px solid rgba(157,245,180,.3);}
 .status-off{background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);}
 .dot{width:9px;height:9px;border-radius:50%;}
 .dot-on{background:var(--accent);} .dot-off{background:#F87171;}
@@ -32,13 +32,13 @@ input{width:100%;padding:.75rem 1rem;border:1.5px solid rgba(255,255,255,.14);bo
 input:focus{outline:none;border-color:var(--accent);}
 .btn{display:block;width:100%;padding:.85rem;border:none;border-radius:8px;font-family:var(--ff-body);font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none;text-align:center;}
 .btn-primary{background:var(--accent);color:var(--ink);}
-.btn-primary:hover{background:#D6FF6E;}
+.btn-primary:hover{background:#6CF0AE;}
 .btn-danger{background:transparent;color:#FCA5A5;border:1px solid rgba(248,113,113,.4);}
 .btn-danger:hover{background:rgba(248,113,113,.12);}
 .note{font-size:.75rem;color:var(--muted);margin-top:.9rem;line-height:1.5;}
 .alert{padding:.75rem 1rem;border-radius:8px;font-size:.82rem;margin-bottom:1.2rem;}
 .alert-error{background:rgba(248,113,113,.12);color:#FCA5A5;border:1px solid rgba(248,113,113,.3);}
-.alert-success{background:rgba(200,255,77,.1);color:var(--accent);border:1px solid rgba(200,255,77,.3);}
+.alert-success{background:rgba(157,245,180,.1);color:var(--accent);border:1px solid rgba(157,245,180,.3);}
 .footer{text-align:center;margin-top:1.2rem;font-size:.78rem;}
 .footer a{color:#9FB0A6;text-decoration:none;}
 .footer a:hover{color:var(--accent);}
@@ -47,7 +47,7 @@ input:focus{outline:none;border-color:var(--accent);}
 <body>
 <div class="bg-grid"></div>
 <div class="wrap">
-  <a href="<?= APP_URL ?>/" class="auth-logo">creative<span>.</span></a>
+  <a href="<?= APP_URL ?>/" class="auth-logo">btmd<span>.</span></a>
   <div class="card">
     <h1>Keamanan Akun</h1>
     <p class="sub">Verifikasi dua faktor (2FA) menambah lapisan keamanan saat masuk panel.</p>

@@ -50,6 +50,6 @@ require VIEW_PATH . '/designer/_shell.php';
   <?php endif; ?>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

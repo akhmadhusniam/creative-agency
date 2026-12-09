@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <style>
-:root {--ink:#122A1C;--paper:#FFFFFF;--cream:#E4E9E5;--accent:#C8FF4D;--muted:#5C6862;--white:#FFFFFF;--ff-head:'Plus Jakarta Sans','Inter',sans-serif;--ff-body:'Inter',sans-serif;}
+:root {--ink:#0C3B2B;--paper:#FFFFFF;--cream:#E4E9E5;--accent:#9DF5B4;--muted:#5C6862;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after {box-sizing:border-box;margin:0;padding:0;}
 html {scroll-behavior:smooth;}
 body {font-family:var(--ff-body);background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
@@ -35,7 +35,7 @@ input[type="password"]:focus {outline:none;border-color:var(--accent);box-shadow
 <body>
 
 <div class="container">
-  <div class="logo">creative<span>.</span></div>
+  <div class="logo">btmd<span>.</span></div>
 
   <div class="card">
     <h1 class="card-title">Buat Password Baru</h1>

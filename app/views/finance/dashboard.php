@@ -67,6 +67,6 @@ require VIEW_PATH . '/finance/_shell.php';
   <?php endif; ?>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

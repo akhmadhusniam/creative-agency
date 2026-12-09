@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Daftar Akun — Creative Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<title>Daftar Akun — BTMD</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#122A1C;--paper:#FFFFFF;--cream:#E4E9E5;--accent:#C8FF4D;--muted:#5C6862;--white:#FFFFFF;--ff-head:'Plus Jakarta Sans','Inter',sans-serif;--ff-body:'Inter',sans-serif;}
+:root{--ink:#0C3B2B;--paper:#FFFFFF;--cream:#E4E9E5;--accent:#9DF5B4;--muted:#5C6862;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--ff-body);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;}
 .auth-wrap{width:100%;max-width:460px;}
-.auth-logo{font-family:var(--ff-head);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;margin-bottom:2rem;text-align:center;}
+.auth-logo{font-family:var(--ff-head);font-weight:800;font-size:1.5rem;letter-spacing:-.005em;margin-bottom:2rem;text-align:center;}
 .auth-logo span{color:var(--accent);}
 .auth-card{background:var(--white);border:1px solid var(--cream);border-radius:12px;padding:2.5rem;}
 .auth-card h1{font-family:var(--ff-head);font-size:1.6rem;font-weight:800;margin-bottom:.3rem;}
@@ -35,7 +35,7 @@ input.error{border-color:#f87171;}
 </head>
 <body>
 <div class="auth-wrap">
-  <a href="<?= APP_URL ?>/" class="auth-logo">creative<span>.</span></a>
+  <a href="<?= APP_URL ?>/" class="auth-logo">btmd<span>.</span></a>
 
   <div class="auth-card">
     <h1>Buat Akun Baru</h1>

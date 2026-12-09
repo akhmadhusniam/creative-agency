@@ -3,7 +3,7 @@
 //  config/app.php — konstanta global aplikasi
 // ============================================================
 
-define('APP_NAME',    'Creative Studio');
+define('APP_NAME',    'BTMD');
 
 // Muat variabel lingkungan dari .env (tanpa override variabel yang sudah di-set)
 $envFile = dirname(__DIR__) . '/.env';

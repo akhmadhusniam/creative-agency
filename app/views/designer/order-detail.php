@@ -62,6 +62,6 @@ $info = [
   </div>
 </div>
 
-</main>
+</div></main>
 </body>
 </html>

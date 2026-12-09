@@ -108,6 +108,6 @@ require VIEW_PATH . '/partials/admin-nav.php';
 })();
 </script>
 
-</main>
+</div></main>
 </body>
 </html>

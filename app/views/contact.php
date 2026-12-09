@@ -6,298 +6,230 @@ $isSentProject = $isSentProject ?? false;
 $isProjectContext = $isProjectIntent || $requestedService;
 $hideFooterCta = true;
 $hideMobileCta = true;
-?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= $isSent ? ($isSentProject ? 'Brief Terkirim' : 'Pesan Terkirim') : ($isProjectContext ? 'Mulai Proyek' : 'Kontak') ?> — Creative Studio</title>
-<meta name="description" content="Hubungi Creative Studio — konsultasi gratis untuk kebutuhan desain branding, UI/UX, social media, dan motion graphic Anda.">
-<link rel="canonical" href="<?= APP_URL ?>/contact">
-<link rel="preload" as="image" href="<?= APP_URL ?>/assets/backgrounds/page-paper-black.webp" media="(min-width:901px)" fetchpriority="high">
-<?php if ($isSent): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<?php require VIEW_PATH . '/partials/base-styles.php'; ?>
-<style>
-/* ── Contact layout ─────────────────────────────────────── */
-
-/* Background foto hanya desktop; mobile tetap CSS-only agar LCP ringan.
-   Sumber: Pexels / Tamanna Rumee — bebas komersial, atribusi opsional. */
-@media(min-width:901px){
-  .page-hero{
-    background:
-      linear-gradient(90deg, rgba(18,42,28,.93) 0%, rgba(18,42,28,.81) 58%, rgba(18,42,28,.68) 100%),
-      image-set(url('<?= APP_URL ?>/assets/backgrounds/page-paper-black.webp') type('image/webp'), url('<?= APP_URL ?>/assets/backgrounds/page-paper-black.jpg') type('image/jpeg'));
-    background-size:cover;
-    background-position:center;
-    background-repeat:no-repeat;
-  }
-}
-
-.contact-layout{
-  display:grid;grid-template-columns:1fr 1.4fr;
-  gap:5rem;padding:5rem clamp(1rem,4vw,3rem);
-  max-width:1200px;margin:0 auto;
-}
-
-/* ── Info panel (left) ──────────────────────────────────── */
-.contact-info{display:flex;flex-direction:column;gap:2rem}
-.ci-intro{font-size:.95rem;color:var(--muted);line-height:1.85;max-width:40ch}
-.ci-cards{display:flex;flex-direction:column;gap:1rem}
-.ci-card{
-  background:var(--white);border:1px solid var(--cream);
-  border-radius:10px;padding:1.25rem 1.5rem;
-  display:flex;align-items:flex-start;gap:1rem;
-  transition:border-color .2s;
-}
-.ci-card:hover{border-color:var(--ink)}
-.ci-card-icon{
-  width:40px;height:40px;border-radius:8px;
-  background:var(--cream);display:flex;align-items:center;
-  justify-content:center;font-size:1.1rem;flex-shrink:0;
-}
-.ci-card h3{font-family:var(--fh);font-weight:700;font-size:.82rem;margin-bottom:.2rem}
-.ci-card p{font-size:.82rem;color:var(--muted);line-height:1.5}
-.ci-card a{color:var(--ink);font-weight:500;text-decoration:underline;text-underline-offset:2px;transition:color .15s}
-.ci-card a:hover{color:var(--accent2)}
-
-/* WhatsApp CTA card — secondary path */
-.wa-card{
-  background:var(--cream);border:1px solid rgba(18,42,28,.12);
-  border-radius:12px;padding:1.75rem;
-  display:flex;align-items:center;gap:1.25rem;
-  text-decoration:none;transition:background .2s,border-color .2s;
-}
-.wa-card:hover{background:var(--white);border-color:var(--ink)}
-.wa-icon{font-size:2rem;flex-shrink:0}
-.wa-title{font-family:var(--fh);font-weight:700;color:var(--ink);font-size:.95rem;margin-bottom:.2rem}
-.wa-sub{font-size:.78rem;color:var(--muted)}
-.wa-arrow{font-size:1.25rem;color:var(--ink);margin-left:auto;flex-shrink:0}
-
-/* Response time badge */
-.resp-badge{
-  display:inline-flex;align-items:center;gap:.5rem;
-  background:var(--cream);border-radius:2rem;
-  padding:.4rem 1rem;font-size:.78rem;color:var(--muted);
-  width:fit-content;
-}
-.resp-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;flex-shrink:0;animation:pulse 2s infinite}
-
-/* ── Form panel (right) ─────────────────────────────────── */
-.contact-form-card{
-  background:var(--white);border:1px solid var(--cream);
-  border-radius:16px;padding:2.5rem;
-  scroll-margin-top:calc(var(--nav-h) + 1rem);
-}
-.cf-title{font-family:var(--fh);font-weight:800;font-size:1.4rem;margin-bottom:.4rem}
-.cf-sub{font-size:.875rem;color:var(--muted);margin-bottom:2rem}
-
-/* Post-submit confirmation */
-.sent-state{text-align:center;padding:.25rem 0}
-.sent-icon{width:56px;height:56px;border-radius:50%;background:var(--accent);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;margin:0 auto 1.1rem;color:var(--ink)}
-.sent-title{font-family:var(--fh);font-weight:800;font-size:1.5rem;margin:0 0 .45rem}
-.sent-lead{font-size:.9rem;color:var(--muted);line-height:1.75;max-width:50ch;margin:0 auto 1.5rem}
-.sent-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;background:var(--cream);border:1px solid rgba(18,42,28,.1);border-radius:10px;padding:1rem;text-align:left;margin-bottom:1.5rem}
-.sent-summary span{display:block;font-family:var(--fm);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.2rem}
-.sent-summary strong{display:block;font-size:.82rem;color:var(--ink);line-height:1.4}
-.sent-steps{list-style:none;text-align:left;margin:0 0 1.5rem;padding:0;display:flex;flex-direction:column;gap:.85rem}
-.sent-steps li{display:flex;gap:.75rem;align-items:flex-start}
-.sent-step-num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--accent);font-family:var(--fm);font-size:.7rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem}
-.sent-steps b{display:block;font-size:.82rem;color:var(--ink);margin-bottom:.1rem}
-.sent-steps span{display:block;font-size:.78rem;color:var(--muted);line-height:1.55}
-.sent-actions{display:flex;flex-direction:column;gap:.65rem}
-.sent-actions .btn-submit{text-decoration:none}
-.sent-secondary{font-family:var(--fm);font-size:.72rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:.55rem;transition:color .15s}
-.sent-secondary:hover{color:var(--ink)}
-.sent-note{font-size:.75rem;color:var(--muted);margin-top:1rem;line-height:1.6}
-.sent-note a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.quote-context{
-  background:var(--cream);border:1px solid rgba(18,42,28,.12);
-  border-radius:10px;padding:1rem 1.15rem;margin-bottom:1.5rem;
-}
-.qc-kicker{font-family:var(--fm);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
-.qc-title{font-family:var(--fh);font-weight:800;font-size:1rem;color:var(--ink)}
-.qc-meta{font-size:.8rem;color:var(--muted);margin-top:.2rem}
-.qc-note{font-size:.76rem;color:var(--muted);line-height:1.6;margin-top:.55rem}
-.brief-guide{
-  background:var(--cream-2);border:1px solid var(--line);
-  border-left:3px solid var(--ink);border-radius:0 8px 8px 0;
-  padding:.85rem 1rem;margin-bottom:1.25rem;
-}
-.bg-kicker{font-family:var(--fm);font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
-.brief-guide p{font-size:.79rem;color:var(--muted);line-height:1.6;margin-bottom:.4rem}
-.brief-guide a{font-family:var(--fm);font-size:.67rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
-.brief-guide a:hover{color:#2F5D14}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-.form-group{margin-bottom:1.1rem}
-label{display:block;font-size:.78rem;font-weight:600;margin-bottom:.4rem;color:var(--ink)}
-label .opt{color:var(--muted);font-weight:400}
-input,textarea,select{
-  width:100%;min-height:46px;padding:.75rem 1rem;
-  border:1.5px solid var(--cream);border-radius:6px;
-  font-family:var(--fb);font-size:.875rem;
-  background:var(--white);color:var(--ink);
-  transition:border-color .15s,box-shadow .15s;
-  outline:none;
-}
-input:focus,textarea:focus,select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(13,13,13,.06)}
-input.err,textarea.err,select.err{border-color:#B91C1C;box-shadow:0 0 0 3px rgba(185,28,28,.1)}
-textarea{min-height:130px;resize:vertical}
-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A7570' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 1rem center}
-
-.btn-submit{
-  width:100%;padding:.95rem;
-  background:var(--accent);color:var(--ink);border:1.5px solid var(--ink);
-  border-radius:10px;font-family:var(--fm);font-weight:700;text-transform:uppercase;
-  font-size:.85rem;letter-spacing:.03em;cursor:pointer;
-  transition:background .15s,color .15s,box-shadow .15s;
-  display:flex;align-items:center;justify-content:center;gap:.5rem;
-}
-.btn-submit:hover{background:var(--ink);color:var(--accent);box-shadow:var(--shadow-sm)}
-.btn-submit:active{transform:translateY(0)}
-
-.form-privacy{font-size:.75rem;color:var(--muted);text-align:center;margin-top:.85rem;line-height:1.6}
-
-/* ── Map placeholder ────────────────────────────────────── */
-.map-section{padding:0 clamp(1rem,4vw,3rem) 5rem}
-.map-inner{max-width:1200px;margin:0 auto}
-.map-wrap{
-  border-radius:14px;overflow:hidden;
-  height:320px;background:var(--cream);
-  display:flex;align-items:center;justify-content:center;
-  border:1px solid rgba(0,0,0,.06);
-  position:relative;
-}
-.map-placeholder{text-align:center;color:var(--muted)}
-.map-placeholder .icon{font-size:3rem;margin-bottom:.75rem;opacity:.3}
-.map-placeholder p{font-size:.85rem}
-.map-placeholder a{color:#2F5D14;font-weight:600;text-decoration:underline;text-underline-offset:2px}
-
-/* ── FAQ mini ───────────────────────────────────────────── */
-.faq-mini{background:var(--cream);padding:5rem clamp(1rem,4vw,3rem)}
-.faq-mini-inner{max-width:800px;margin:0 auto}
-.faq-mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-top:2.5rem}
-.faq-mini-item{background:var(--white);border-radius:10px;padding:1.5rem;border:1px solid rgba(0,0,0,.05)}
-.faq-mini-q{font-family:var(--fh);font-weight:700;font-size:.9rem;margin-bottom:.5rem}
-.faq-mini-a{font-size:.82rem;color:var(--muted);line-height:1.7}
-
-@media(max-width:960px){
-  .contact-layout{grid-template-columns:1fr;gap:2.5rem}
-  .contact-form-card{order:-1}
-}
-@media(max-width:600px){
-  .contact-layout{padding-top:1.25rem;padding-bottom:3.5rem}
-  .contact-form-card{padding:1.5rem}
-  .cf-sub{margin-bottom:1.25rem}
-  .form-row{grid-template-columns:1fr}
-  .faq-mini-grid{grid-template-columns:1fr}
-  .sent-state{text-align:left}
-  .sent-icon{margin-left:0}
-  .sent-lead{margin-left:0}
-  .sent-summary{grid-template-columns:1fr;gap:.65rem}
-}
-</style>
-</head>
-<body>
-
-<?php
-$activeNav = 'contact';
 $sEmail = site_setting('site_email');
 $sPhone = site_setting('site_phone');
 $sAddr  = site_setting('site_address');
 $sHours = site_setting('site_hours_office');
 $sWaHrs = site_setting('site_hours_wa');
 $sMeet  = site_setting('site_meeting_url');
-require VIEW_PATH . '/partials/nav.php';
 ?>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title><?= $isSent ? ($isSentProject ? 'Brief Terkirim' : 'Pesan Terkirim') : ($isProjectContext ? 'Mulai Proyek' : 'Kontak') ?> — BTMD</title>
+<meta name="description" content="Hubungi BTMD — konsultasi gratis untuk kebutuhan desain branding, UI/UX, social media, motion, dan web development Anda.">
+<link rel="canonical" href="<?= APP_URL ?>/contact">
+<?php if ($isSent): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<?php require VIEW_PATH . '/partials/base-styles.php'; ?>
+<style>
+/* ── Kontak: kanal langsung di kiri, form "dokumen brief" bernomor di kanan ── */
+.ct-hero{padding-bottom:3.5rem}
+.ct-hero h1{font-size:clamp(2.6rem,7vw,6rem);line-height:.98;letter-spacing:-.025em;max-width:14ch;margin:0 0 2rem}
+.ct-hero p{max-width:50ch}
 
-<!-- PAGE HERO -->
-<section class="page-hero" id="main">
+.contact-layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:4rem;align-items:start;max-width:var(--container);margin:0 auto;padding:5rem clamp(1rem,4vw,3rem)}
+
+/* Kiri: kanal kontak */
+.ct-side{position:sticky;top:calc(var(--nav-h) + 2rem);display:flex;flex-direction:column;gap:2rem}
+.ct-mail{display:inline-block;font-family:var(--fh);font-weight:600;font-size:clamp(1.5rem,2.6vw,2.1rem);letter-spacing:-.015em;line-height:1.15;color:var(--ink);word-break:break-word;background:linear-gradient(var(--green),var(--green)) 0 100%/0 2px no-repeat;padding-bottom:4px;transition:background-size .45s cubic-bezier(.2,.8,.2,1)}
+.ct-mail:hover{background-size:100% 2px}
+.ct-list{border-top:1.5px solid var(--ink)}
+.ct-list > div{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
+.ct-list dt{font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:.2rem}
+.ct-list dd{font-size:.92rem;line-height:1.6;color:var(--ink)}
+.ct-list dd span{display:block;font-size:.8rem;color:var(--muted)}
+.ct-list a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--cream);text-underline-offset:3px;transition:text-decoration-color .2s}
+.ct-list a:hover{text-decoration-color:var(--green)}
+.ct-promise{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+.ct-promise li{padding:.9rem;border:1px solid var(--line);border-radius:10px;background:var(--white);font-size:.8rem;line-height:1.4;color:var(--muted)}
+.ct-promise b{display:block;margin-bottom:.15rem;font-family:var(--fh);font-size:1.15rem;font-weight:700;color:var(--ink)}
+.wa-card{display:flex;align-items:center;gap:1rem;padding:1.4rem 1.5rem;border-radius:14px;background:var(--ink);color:#fff;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.wa-card:hover{transform:translateY(-2px)}
+.wa-title{font-family:var(--fh);font-weight:600;font-size:1.05rem}
+.wa-sub{font-size:.8rem;color:#A9B8AE;margin-top:.1rem}
+.wa-arrow{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--accent);color:var(--ink);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.wa-card:hover .wa-arrow{transform:rotate(-45deg)}
+
+/* Kanan: form sebagai dokumen */
+.contact-form-card{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:calc(var(--nav-h) + 1rem);box-shadow:0 30px 60px -30px rgba(12,59,43,.25)}
+.ct-doc-bar{display:flex;justify-content:space-between;gap:1rem;padding:.85rem 2.25rem;background:var(--ink);color:#8FA396;font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase}
+.ct-doc-bar b{color:var(--accent);font-weight:500}
+.ct-doc{padding:2.25rem}
+.cf-title{font-family:var(--fh);font-weight:700;font-size:clamp(1.6rem,2.6vw,2.1rem);letter-spacing:-.015em;line-height:1.1;margin-bottom:.5rem}
+.cf-sub{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:2rem;max-width:52ch}
+.ct-step{border:0;margin:0 0 2rem;padding:0;min-width:0}
+.ct-step legend{display:flex;align-items:baseline;gap:.75rem;width:100%;padding:0 0 .9rem;margin-bottom:1.25rem;border-bottom:1px solid var(--line);font-family:var(--fh);font-weight:600;font-size:1.1rem;letter-spacing:-.005em;color:var(--ink)}
+.ct-step legend span{font-family:var(--fm);font-size:.7rem;font-weight:500;color:var(--green)}
+.ct-types{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.ct-type{position:relative;display:block;cursor:pointer;margin:0}
+.ct-type input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.ct-type > span{display:block;height:100%;padding:.95rem 1rem;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);transition:border-color .2s,background .2s,color .2s}
+.ct-type b{display:block;font-family:var(--fh);font-weight:600;font-size:.98rem;color:var(--ink)}
+.ct-type small{display:block;margin-top:.15rem;font-size:.78rem;color:var(--muted)}
+.ct-type:hover > span{border-color:var(--ink)}
+.ct-type input:checked + span{background:var(--ink);border-color:var(--ink)}
+.ct-type input:checked + span b{color:#fff}
+.ct-type input:checked + span small{color:var(--accent)}
+.ct-type input:focus-visible + span{outline:3px solid var(--accent2);outline-offset:2px}
+
+.quote-context{border:1px dashed var(--green);border-radius:10px;padding:1rem 1.15rem;margin-bottom:2rem;background:rgba(157,245,180,.12)}
+.qc-kicker{font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--green);margin-bottom:.25rem}
+.qc-title{font-family:var(--fh);font-weight:700;font-size:1.1rem;color:var(--ink)}
+.qc-meta{font-size:.82rem;color:var(--muted);margin-top:.15rem}
+.qc-note{font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:.5rem}
+.brief-guide{margin-top:1rem;padding:.85rem 1rem;border-left:2px solid var(--green);background:var(--cream-2);border-radius:0 8px 8px 0}
+.bg-kicker{font-family:var(--fm);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;color:var(--green);margin-bottom:.25rem}
+.brief-guide p{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:.35rem}
+.brief-guide a{font-family:var(--fm);font-size:.66rem;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem}
+.form-group{margin-bottom:1.25rem}
+.ct-doc label:not(.ct-type){display:block;font-family:var(--fm);font-size:.66rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.ct-doc label .opt{text-transform:none;letter-spacing:0}
+.ct-doc input:not([type=radio]),.ct-doc select{width:100%;min-height:46px;padding:.55rem 0;border:0;border-bottom:1.5px solid var(--cream);border-radius:0;background:transparent;font-family:var(--fb);font-size:1rem;color:var(--ink);outline:none;transition:border-color .2s}
+.ct-doc textarea{width:100%;min-height:150px;margin-top:.4rem;padding:.9rem 1rem;border:1.5px solid var(--cream);border-radius:10px;background:var(--paper);font-family:var(--fb);font-size:.95rem;line-height:1.7;color:var(--ink);outline:none;resize:vertical;transition:border-color .2s}
+.ct-doc input:not([type=radio]):focus,.ct-doc select:focus,.ct-doc textarea:focus{border-color:var(--ink)}
+.ct-doc ::placeholder{color:#A4A99F}
+.ct-doc .err{border-color:#B91C1C!important}
+.ct-doc select{cursor:pointer;appearance:none;padding-right:1.5rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230C3B2B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .2rem center}
+
+.btn-submit{width:100%;display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.5rem .5rem .5rem 1.4rem;min-height:58px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-family:var(--fh);font-size:1.05rem;font-weight:600;cursor:pointer;text-decoration:none;transition:background .2s}
+.btn-submit::after{content:'→';display:grid;place-items:center;width:44px;height:44px;border-radius:9px;background:var(--accent);color:var(--ink);font-family:var(--fb);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.btn-submit:hover{background:#114634}
+.btn-submit:hover::after{transform:rotate(-45deg)}
+.btn-submit:disabled{opacity:.8;cursor:wait}
+.form-privacy{font-size:.75rem;color:var(--muted);margin-top:.9rem;line-height:1.6}
+
+/* Konfirmasi terkirim */
+.sent-state{padding:.25rem 0}
+.sent-icon{width:56px;height:56px;border-radius:14px;background:var(--accent);display:grid;place-items:center;font-size:1.5rem;font-weight:800;color:var(--ink);margin-bottom:1.25rem}
+.sent-title{font-family:var(--fh);font-weight:700;font-size:clamp(1.6rem,2.6vw,2.1rem);letter-spacing:-.015em;margin:0 0 .45rem}
+.sent-lead{font-size:.92rem;color:var(--muted);line-height:1.75;max-width:50ch;margin:0 0 1.75rem}
+.sent-summary{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:1.75rem}
+.sent-summary > div{padding:1rem 1rem 1rem 0}
+.sent-summary > div + div{padding-left:1rem;border-left:1px solid var(--line)}
+.sent-summary span{display:block;font-family:var(--fm);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.sent-summary strong{display:block;font-size:.88rem;color:var(--ink);line-height:1.4}
+.sent-steps{list-style:none;margin:0 0 1.75rem;padding:0;display:flex;flex-direction:column;gap:1rem}
+.sent-steps li{display:flex;gap:.85rem;align-items:flex-start}
+.sent-step-num{font-family:var(--fm);font-size:.7rem;color:var(--green);padding-top:.15rem;min-width:1.5rem}
+.sent-step-num::before{content:'0'}
+.sent-steps b{display:block;font-size:.9rem;color:var(--ink);margin-bottom:.1rem}
+.sent-steps span{display:block;font-size:.8rem;color:var(--muted);line-height:1.55}
+.sent-actions{display:flex;flex-direction:column;gap:.65rem}
+.sent-secondary{font-family:var(--fm);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:.55rem 0;transition:color .15s}
+.sent-secondary:hover{color:var(--ink)}
+.sent-note{font-size:.78rem;color:var(--muted);margin-top:1rem;line-height:1.6}
+.sent-note a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+
+/* FAQ bernomor (accordion native) */
+.ct-faq{border-top:1px solid var(--line)}
+.ct-faq-grid{display:grid;grid-template-columns:.85fr 1.15fr;gap:4rem;align-items:start}
+.ct-faq-list{border-top:1.5px solid var(--ink)}
+.ct-faq-list details{border-bottom:1px solid var(--line)}
+.ct-faq-list summary{display:grid;grid-template-columns:2.5rem 1fr auto;gap:1rem;align-items:baseline;padding:1.3rem 0;cursor:pointer;list-style:none;font-family:var(--fh);font-weight:600;font-size:1.08rem;letter-spacing:-.005em;color:var(--ink)}
+.ct-faq-list summary::-webkit-details-marker{display:none}
+.ct-faq-list summary span{font-family:var(--fm);font-size:.7rem;font-weight:500;color:var(--muted)}
+.ct-faq-list summary i{font-style:normal;font-family:var(--fb);font-size:1.3rem;line-height:1;color:var(--green);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.ct-faq-list details[open] summary i{transform:rotate(45deg)}
+.ct-faq-list details p{padding:0 2rem 1.4rem 3.5rem;color:var(--muted);font-size:.92rem;line-height:1.8;max-width:62ch}
+
+@media(max-width:960px){
+  .contact-layout,.ct-faq-grid{grid-template-columns:1fr;gap:2.5rem}
+  .ct-side{position:static}
+  .contact-form-card{order:-1}
+}
+@media(max-width:600px){
+  .contact-layout{padding-top:1.5rem;padding-bottom:3.5rem}
+  .ct-doc{padding:1.5rem}
+  .ct-doc-bar{padding:.8rem 1.5rem}
+  .form-row,.ct-types{grid-template-columns:1fr}
+  .ct-promise{grid-template-columns:1fr}
+  .ct-list > div{grid-template-columns:1fr;gap:.25rem}
+  .sent-summary{grid-template-columns:1fr}
+  .sent-summary > div + div{padding-left:0;border-left:0;border-top:1px solid var(--line)}
+  .ct-faq-list details p{padding-left:0;padding-right:0}
+}
+</style>
+</head>
+<body>
+
+<?php $activeNav = 'contact'; require VIEW_PATH . '/partials/nav.php'; ?>
+
+<!-- HERO -->
+<section class="page-hero ct-hero" id="main">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
       <span class="breadcrumb-sep">›</span>
       <span><?= $isSent ? 'Kontak' : ($isProjectContext ? 'Mulai Proyek' : 'Kontak') ?></span>
     </div>
-    <h1><?= $isSent ? 'Terima <em>Kasih</em>' : 'Mari <em>Bicara</em><br>tentang Proyek Anda' ?></h1>
+    <div class="pg-meta">
+      <span>Respons<b>≤24 jam</b></span>
+      <span>Konsultasi awal<b>Gratis</b></span>
+      <span>Jam kerja<b><?= e($sHours) ?></b></span>
+      <span>WhatsApp<b><?= e($sWaHrs) ?></b></span>
+    </div>
+    <h1><?= $isSent ? 'Terima kasih, <span class="serif">sudah kami terima.</span>' : 'Mari bicara tentang <span class="serif">proyek Anda.</span>' ?></h1>
     <p><?= $isSent
         ? 'Tim kami akan meninjau kebutuhan Anda dan menghubungi dalam ≤24 jam. Tidak perlu mengirim ulang.'
         : 'Konsultasi pertama selalu gratis. Ceritakan kebutuhan Anda dan kami akan bantu menentukan solusi terbaik.' ?></p>
   </div>
 </section>
 
-<!-- MAIN CONTACT LAYOUT -->
+<!-- KANAL + FORM -->
 <div class="contact-layout" id="konsultasi">
 
-  <!-- LEFT: Info -->
-  <div class="contact-info reveal">
+  <aside class="ct-side reveal">
     <div>
-      <div class="eyebrow"><span class="eyebrow-line"></span>Hubungi Kami</div>
-      <h2 class="stitle" style="font-size:clamp(1.5rem,2.5vw,2rem)">Ada Pertanyaan?<br>Kami Siap Membantu</h2>
-      <p class="ci-intro">Tim kami aktif <?= e($sHours) ?>. Target respons ≤24 jam; biasanya kami membalas dalam 1–3 jam kerja.</p>
+      <div class="eyebrow">Hubungi langsung</div>
+      <a class="ct-mail" href="mailto:<?= e($sEmail) ?>"><?= e($sEmail) ?></a>
     </div>
 
-    <div class="resp-badge">
-      <span class="resp-dot"></span>
-      Target respons ≤24 jam
-    </div>
-
-    <div class="ci-cards">
-      <div class="ci-card">
-        <div class="ci-card-icon" aria-hidden="true">📧</div>
-        <div>
-          <h3>Email</h3>
-          <p><a href="mailto:<?= e($sEmail) ?>"><?= e($sEmail) ?></a></p>
-        </div>
+    <dl class="ct-list">
+      <div>
+        <dt>Telepon / WA</dt>
+        <dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $sPhone)) ?>"><?= e($sPhone) ?></a><span>WA aktif <?= e($sWaHrs) ?></span></dd>
       </div>
-      <div class="ci-card">
-        <div class="ci-card-icon" aria-hidden="true">📱</div>
-        <div>
-          <h3>Telepon / WhatsApp</h3>
-          <p><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $sPhone)) ?>"><?= e($sPhone) ?></a><br>
-             <span style="font-size:.76rem">WA aktif <?= e($sWaHrs) ?></span></p>
-        </div>
+      <div>
+        <dt>Studio</dt>
+        <dd><?= nl2br(e($sAddr)) ?><span><a href="https://maps.google.com/?q=<?= urlencode(site_setting('site_maps_query')) ?>" target="_blank" rel="noopener">Buka di Google Maps ↗</a></span></dd>
       </div>
-      <div class="ci-card">
-        <div class="ci-card-icon" aria-hidden="true">📍</div>
-        <div>
-          <h3>Alamat Studio</h3>
-          <p><?= nl2br(e($sAddr)) ?></p>
-        </div>
-      </div>
-      <div class="ci-card">
-        <div class="ci-card-icon" aria-hidden="true">🕐</div>
-        <div>
-          <h3>Jam Operasional</h3>
-          <p><?= e($sHours) ?></p>
-        </div>
+      <div>
+        <dt>Jam kerja</dt>
+        <dd><?= e($sHours) ?></dd>
       </div>
       <?php if ($sMeet): ?>
-      <div class="ci-card">
-        <div class="ci-card-icon" aria-hidden="true">🗓</div>
-        <div>
-          <h3>Jadwalkan Meeting</h3>
-          <p><a href="<?= e($sMeet) ?>" target="_blank" rel="noopener">Pilih waktu konsultasi →</a></p>
-        </div>
+      <div>
+        <dt>Meeting</dt>
+        <dd><a href="<?= e($sMeet) ?>" target="_blank" rel="noopener">Pilih waktu konsultasi ↗</a></dd>
       </div>
       <?php endif; ?>
-    </div>
+    </dl>
+
+    <ul class="ct-promise">
+      <li><b>≤24 jam</b>target respons</li>
+      <li><b>Gratis</b>konsultasi awal</li>
+      <li><b>Privat</b>data tidak dijual</li>
+    </ul>
 
     <?php if (!$isSent): ?>
-    <a href="<?= e(site_wa_url('Halo Creative Studio, saya ingin konsultasi proyek desain')) ?>" class="wa-card" target="_blank" rel="noopener" data-cta="contact-wa">
-      <span class="wa-icon" aria-hidden="true">💬</span>
+    <a href="<?= e(site_wa_url('Halo BTMD, saya ingin konsultasi proyek')) ?>" class="wa-card" target="_blank" rel="noopener" data-cta="contact-wa">
       <div>
-        <div class="wa-title">Chat via WhatsApp</div>
-        <div class="wa-sub">Alternatif cepat jika ingin tanya dulu</div>
+        <div class="wa-title">Lebih suka chat?</div>
+        <div class="wa-sub">Tanya dulu lewat WhatsApp — alternatif cepat</div>
       </div>
       <span class="wa-arrow" aria-hidden="true">→</span>
     </a>
     <?php endif; ?>
-  </div>
+  </aside>
 
-  <!-- RIGHT: Form / confirmation -->
   <div class="contact-form-card reveal" id="form-konsultasi" style="transition-delay:.12s">
+    <div class="ct-doc-bar" aria-hidden="true"><span>Formulir <b><?= $isProjectContext ? 'Brief proyek' : 'Pesan' ?></b></span><span>BTMD · <?= date('d.m.Y') ?></span></div>
+    <div class="ct-doc">
     <?php
     $sent = Session::getFlash('contact_sent');
     $sent = is_array($sent) ? $sent : null;
@@ -320,8 +252,8 @@ require VIEW_PATH . '/partials/nav.php';
       $sentType = trim((string) ($sent['inquiry_type'] ?? ''));
       $sentIsProject = !empty($sent['is_project']);
       $sentWaText = $sentIsProject
-          ? 'Halo Creative Studio, saya sudah mengirim brief' . ($sentService !== '' ? ' untuk paket "' . $sentService . '"' : ' proyek') . '. Saya ingin menambahkan info.'
-          : 'Halo Creative Studio, saya sudah mengirim pesan melalui website. Saya ingin menambahkan info.';
+          ? 'Halo BTMD, saya sudah mengirim brief' . ($sentService !== '' ? ' untuk paket "' . $sentService . '"' : ' proyek') . '. Saya ingin menambahkan info.'
+          : 'Halo BTMD, saya sudah mengirim pesan melalui website. Saya ingin menambahkan info.';
       ?>
       <div class="sent-state" role="status" aria-live="polite">
         <div class="sent-icon" aria-hidden="true">✓</div>
@@ -389,11 +321,11 @@ require VIEW_PATH . '/partials/nav.php';
         </p>
       </div>
     <?php else: ?>
-    <div class="cf-title"><?= $isProjectContext ? 'Mulai Proyek' : 'Kirim Pesan' ?></div>
+    <div class="cf-title"><?= $isProjectContext ? 'Mulai proyek' : 'Kirim pesan' ?></div>
     <div class="cf-sub">
       <?= $isProjectContext
           ? 'Isi brief singkat. Tim akan konfirmasi lingkup, timeline, dan biaya — target respons ≤24 jam.'
-          : 'Isi form di bawah dan kami akan segera menghubungi Anda.' ?>
+          : 'Tiga langkah singkat — kami akan segera menghubungi Anda.' ?>
     </div>
 
     <?php
@@ -438,6 +370,7 @@ require VIEW_PATH . '/partials/nav.php';
             'socmed'   => 'Social Media Design',
             'motion'   => 'Motion & Video',
             'print'    => 'Print Design',
+            'webdev'   => 'Web Development',
         ];
         $requestedSubject = $subjectMap[$requestedService['category_slug'] ?? ''] ?? 'Lainnya';
 
@@ -445,7 +378,7 @@ require VIEW_PATH . '/partials/nav.php';
             $quoteIntent = $requestedService['price_type'] === 'fixed'
                 ? 'memesan'
                 : ($requestedService['price_type'] === 'starting_from' ? 'minta penawaran untuk' : 'berdiskusi tentang');
-            $prefillBody = 'Halo Creative Studio, saya ingin ' . $quoteIntent . ' paket "' . $requestedService['name'] . '".';
+            $prefillBody = 'Halo BTMD, saya ingin ' . $quoteIntent . ' paket "' . $requestedService['name'] . '".';
             if ($requestedService['price_type'] === 'starting_from') {
                 $prefillBody .= ' Harga mulai dari ' . formatRupiah((float) $requestedService['price']) . '.';
             } elseif ($requestedService['price_type'] === 'custom') {
@@ -454,7 +387,7 @@ require VIEW_PATH . '/partials/nav.php';
             $prefillBody .= "\n\nBrief kebutuhan saya: ";
         }
     } elseif ($isProjectIntent && empty($old)) {
-        $prefillBody = "Halo Creative Studio, saya ingin memulai proyek.\n\nBrief kebutuhan saya: ";
+        $prefillBody = "Halo BTMD, saya ingin memulai proyek.\n\nBrief kebutuhan saya: ";
     }
 
     $selectedSubject = $old['subject'] ?? $requestedSubject;
@@ -473,137 +406,140 @@ require VIEW_PATH . '/partials/nav.php';
       <input type="hidden" name="service" value="<?= e($requestedService['slug'] ?? '') ?>">
       <input type="hidden" name="intent" value="<?= $isProjectIntent ? 'project' : '' ?>">
 
-      <div class="form-group">
-        <label for="inquiry_type">Jenis Kebutuhan</label>
-        <select id="inquiry_type" name="inquiry_type">
-          <option value="Klien Baru" <?= ($old['inquiry_type']??'Klien Baru')==='Klien Baru' ? 'selected' : '' ?>>Klien Baru — Saya Ingin Pesan Layanan</option>
-          <option value="Kerja Sama" <?= ($old['inquiry_type']??'')==='Kerja Sama' ? 'selected' : '' ?>>Kerja Sama / Partnership</option>
-          <option value="Karir" <?= ($old['inquiry_type']??'')==='Karir' ? 'selected' : '' ?>>Karir / Lowongan Kerja</option>
-          <option value="Lainnya" <?= ($old['inquiry_type']??'')==='Lainnya' ? 'selected' : '' ?>>Lainnya</option>
-        </select>
-      </div>
+      <?php
+      $inquiryValue = $old['inquiry_type'] ?? 'Klien Baru';
+      $inquiryTypes = [
+        'Klien Baru' => ['Proyek baru', 'Saya ingin pesan layanan'],
+        'Kerja Sama' => ['Kerja sama', 'Partnership & kolaborasi'],
+        'Karir'      => ['Karir', 'Ingin bergabung dengan tim'],
+        'Lainnya'    => ['Lainnya', 'Pertanyaan umum'],
+      ];
+      ?>
+      <fieldset class="ct-step">
+        <legend><span>01</span>Apa yang Anda butuhkan?</legend>
+        <div class="ct-types">
+          <?php foreach ($inquiryTypes as $val => [$label, $hint]): ?>
+            <label class="ct-type">
+              <input type="radio" name="inquiry_type" value="<?= e($val) ?>" <?= $inquiryValue === $val ? 'checked' : '' ?>>
+              <span><b><?= e($label) ?></b><small><?= e($hint) ?></small></span>
+            </label>
+          <?php endforeach; ?>
+        </div>
+        <div class="brief-guide" id="brief-guide"<?= $inquiryValue !== 'Klien Baru' ? ' style="display:none"' : '' ?>>
+          <div class="bg-kicker">Agar brief cepat diproses</div>
+          <p>Sertakan tujuan, target audiens, referensi visual, aset, timeline, budget, dan pengambil keputusan.</p>
+          <a href="<?= APP_URL ?>/services#kualifikasi-klien" target="_blank" rel="noopener" aria-label="Lihat kualifikasi klien (buka tab baru)" data-cta="contact-qualification-services">Lihat kualifikasi klien ↗</a>
+        </div>
+      </fieldset>
 
-      <?php $inquiryValue = $old['inquiry_type'] ?? 'Klien Baru'; ?>
-      <div class="brief-guide" id="brief-guide"<?= $inquiryValue !== 'Klien Baru' ? ' style="display:none"' : '' ?>>
-        <div class="bg-kicker">Agar brief cepat diproses</div>
-        <p>Sertakan tujuan, target audiens, referensi visual, aset, timeline, budget, dan pengambil keputusan.</p>
-        <a href="<?= APP_URL ?>/services#kualifikasi-klien" target="_blank" rel="noopener" aria-label="Lihat kualifikasi klien (buka tab baru)" data-cta="contact-qualification-services">Lihat kualifikasi klien ↗</a>
-      </div>
+      <fieldset class="ct-step">
+        <legend><span>02</span>Tentang Anda</legend>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Nama lengkap</label>
+            <input type="text" id="name" name="name"
+                   value="<?= e($old['name'] ?? (Session::isLoggedIn() ? Session::get('user_name') : '')) ?>"
+                   class="<?= isset($errors['name']) ? 'err' : '' ?>"
+                   autocomplete="name"
+                   placeholder="Nama Anda" required>
+            <?php if (!empty($errors['name'])): ?>
+              <div class="field-error"><?= e($errors['name'][0]) ?></div>
+            <?php endif; ?>
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email"
+                   value="<?= e($old['email'] ?? (Session::isLoggedIn() ? Session::get('user_email') : '')) ?>"
+                   class="<?= isset($errors['email']) ? 'err' : '' ?>"
+                   autocomplete="email"
+                   placeholder="nama@email.com" required>
+            <?php if (!empty($errors['email'])): ?>
+              <div class="field-error"><?= e($errors['email'][0]) ?></div>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">No. WhatsApp <span class="opt">(opsional)</span></label>
+            <input type="tel" id="phone" name="phone"
+                   value="<?= e($old['phone'] ?? '') ?>"
+                   inputmode="tel" autocomplete="tel"
+                   placeholder="+62 812...">
+          </div>
+        </div>
+      </fieldset>
 
-      <div class="form-row">
+      <fieldset class="ct-step">
+        <legend><span>03</span><em id="step3-title" style="font-style:normal">Proyek Anda</em></legend>
+        <div class="form-row">
+          <div class="form-group" id="subject-group">
+            <label for="subject">Layanan yang dibutuhkan</label>
+            <select id="subject" name="subject">
+              <option value="" disabled <?= $selectedSubject === '' ? 'selected' : '' ?>>Pilih layanan</option>
+              <option value="Branding & Identity" <?= $selectedSubject === 'Branding & Identity' ? 'selected' : '' ?>>Branding &amp; Identity</option>
+              <option value="UI/UX Design" <?= $selectedSubject === 'UI/UX Design' ? 'selected' : '' ?>>UI/UX Design</option>
+              <option value="Social Media Design" <?= $selectedSubject === 'Social Media Design' ? 'selected' : '' ?>>Social Media Design</option>
+              <option value="Motion & Video" <?= $selectedSubject === 'Motion & Video' ? 'selected' : '' ?>>Motion &amp; Video</option>
+              <option value="Print Design" <?= $selectedSubject === 'Print Design' ? 'selected' : '' ?>>Print Design</option>
+              <option value="Web Development" <?= $selectedSubject === 'Web Development' ? 'selected' : '' ?>>Web Development</option>
+              <option value="Lainnya" <?= $selectedSubject === 'Lainnya' ? 'selected' : '' ?>>Lainnya / Belum Tahu</option>
+            </select>
+            <?php if (!empty($errors['subject'])): ?>
+              <div class="field-error"><?= e($errors['subject'][0]) ?></div>
+            <?php endif; ?>
+          </div>
+          <div class="form-group" id="budget-group">
+            <label for="budget">Estimasi budget</label>
+            <select id="budget" name="budget">
+              <option value="" disabled selected>Pilih range budget</option>
+              <option value="<1jt" <?= ($old['budget']??'')==='<1jt' ? 'selected' : '' ?>>Di bawah Rp 1.000.000</option>
+              <option value="1-3jt" <?= ($old['budget']??'')==='1-3jt' ? 'selected' : '' ?>>Rp 1.000.000 – 3.000.000</option>
+              <option value="3-5jt" <?= ($old['budget']??'')==='3-5jt' ? 'selected' : '' ?>>Rp 3.000.000 – 5.000.000</option>
+              <option value="5-10jt" <?= ($old['budget']??'')==='5-10jt' ? 'selected' : '' ?>>Rp 5.000.000 – 10.000.000</option>
+              <option value=">10jt" <?= ($old['budget']??'')=='>10jt' ? 'selected' : '' ?>>Di atas Rp 10.000.000</option>
+              <option value="diskusi" <?= ($old['budget']??'')==='diskusi' ? 'selected' : '' ?>>Ingin diskusi dulu</option>
+            </select>
+          </div>
+        </div>
+
         <div class="form-group">
-          <label for="name">Nama Lengkap</label>
-          <input type="text" id="name" name="name"
-                 value="<?= e($old['name'] ?? (Session::isLoggedIn() ? Session::get('user_name') : '')) ?>"
-                 class="<?= isset($errors['name']) ? 'err' : '' ?>"
-                 autocomplete="name"
-                 placeholder="Nama Anda" required>
-          <?php if (!empty($errors['name'])): ?>
-            <div class="field-error"><?= e($errors['name'][0]) ?></div>
+          <label for="body" id="body-label">Ceritakan proyek Anda</label>
+          <textarea id="body" name="body"
+                    class="<?= isset($errors['body']) ? 'err' : '' ?>"
+                    placeholder="Ceritakan tentang bisnis Anda, kebutuhan desain, target audiens, timeline, dan hal lain yang relevan..."
+                    required><?= e($old['body'] ?? $prefillBody) ?></textarea>
+          <?php if (!empty($errors['body'])): ?>
+            <div class="field-error"><?= e($errors['body'][0]) ?></div>
           <?php endif; ?>
         </div>
-        <div class="form-group">
-          <label for="email">Email</label>
-          <input type="email" id="email" name="email"
-                 value="<?= e($old['email'] ?? (Session::isLoggedIn() ? Session::get('user_email') : '')) ?>"
-                 class="<?= isset($errors['email']) ? 'err' : '' ?>"
-                 autocomplete="email"
-                 placeholder="nama@email.com" required>
-          <?php if (!empty($errors['email'])): ?>
-            <div class="field-error"><?= e($errors['email'][0]) ?></div>
-          <?php endif; ?>
-        </div>
-      </div>
-
-      <div class="form-row">
-        <div class="form-group">
-          <label for="phone">No. WhatsApp <span class="opt">(opsional)</span></label>
-          <input type="tel" id="phone" name="phone"
-                 value="<?= e($old['phone'] ?? '') ?>"
-                 inputmode="tel" autocomplete="tel"
-                 placeholder="+62 812...">
-        </div>
-        <div class="form-group" id="budget-group">
-          <label for="budget">Estimasi Budget</label>
-          <select id="budget" name="budget">
-            <option value="" disabled selected>Pilih range budget</option>
-            <option value="<1jt" <?= ($old['budget']??'')==='<1jt' ? 'selected' : '' ?>>Di bawah Rp 1.000.000</option>
-            <option value="1-3jt" <?= ($old['budget']??'')==='1-3jt' ? 'selected' : '' ?>>Rp 1.000.000 – 3.000.000</option>
-            <option value="3-5jt" <?= ($old['budget']??'')==='3-5jt' ? 'selected' : '' ?>>Rp 3.000.000 – 5.000.000</option>
-            <option value="5-10jt" <?= ($old['budget']??'')==='5-10jt' ? 'selected' : '' ?>>Rp 5.000.000 – 10.000.000</option>
-            <option value=">10jt" <?= ($old['budget']??'')=='>10jt' ? 'selected' : '' ?>>Di atas Rp 10.000.000</option>
-            <option value="diskusi" <?= ($old['budget']??'')==='diskusi' ? 'selected' : '' ?>>Ingin diskusi dulu</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-group" id="subject-group">
-        <label for="subject">Jenis Layanan yang Dibutuhkan</label>
-        <select id="subject" name="subject">
-          <option value="" disabled <?= $selectedSubject === '' ? 'selected' : '' ?>>Pilih layanan</option>
-          <option value="Branding & Identity" <?= $selectedSubject === 'Branding & Identity' ? 'selected' : '' ?>>Branding &amp; Identity</option>
-          <option value="UI/UX Design" <?= $selectedSubject === 'UI/UX Design' ? 'selected' : '' ?>>UI/UX Design</option>
-          <option value="Social Media Design" <?= $selectedSubject === 'Social Media Design' ? 'selected' : '' ?>>Social Media Design</option>
-          <option value="Motion & Video" <?= $selectedSubject === 'Motion & Video' ? 'selected' : '' ?>>Motion &amp; Video</option>
-          <option value="Print Design" <?= $selectedSubject === 'Print Design' ? 'selected' : '' ?>>Print Design</option>
-          <option value="Lainnya" <?= $selectedSubject === 'Lainnya' ? 'selected' : '' ?>>Lainnya / Belum Tahu</option>
-        </select>
-        <?php if (!empty($errors['subject'])): ?>
-          <div class="field-error"><?= e($errors['subject'][0]) ?></div>
-        <?php endif; ?>
-      </div>
-
-      <div class="form-group">
-        <label for="body" id="body-label">Ceritakan Proyek Anda</label>
-        <textarea id="body" name="body"
-                  class="<?= isset($errors['body']) ? 'err' : '' ?>"
-                  placeholder="Ceritakan tentang bisnis Anda, kebutuhan desain, target audiens, timeline, dan hal lain yang relevan..."
-                  required><?= e($old['body'] ?? $prefillBody) ?></textarea>
-        <?php if (!empty($errors['body'])): ?>
-          <div class="field-error"><?= e($errors['body'][0]) ?></div>
-        <?php endif; ?>
-      </div>
+      </fieldset>
 
       <button type="submit" class="btn-submit" id="btn-submit" data-cta="contact-submit">
-        <span id="btn-text"><?= $isProjectContext ? 'Kirim Brief →' : 'Kirim Pesan →' ?></span>
+        <span id="btn-text"><?= $isProjectContext ? 'Kirim brief' : 'Kirim pesan' ?></span>
         <span id="btn-loader" style="display:none">Mengirim...</span>
       </button>
       <p class="form-privacy">Dengan mengirim pesan, Anda menyetujui bahwa data Anda digunakan untuk keperluan komunikasi. Kami tidak menjual atau membagikan data Anda kepada pihak ketiga.</p>
     </form>
     <?php endif; ?>
+    </div>
   </div>
 
 </div><!-- /.contact-layout -->
 
-<!-- MAP -->
-<div class="map-section">
-  <div class="map-inner reveal">
-    <div class="map-wrap">
-      <!-- Ganti dengan embed Google Maps: iframe src="https://maps.google.com/..." -->
-      <div class="map-placeholder">
-        <div class="icon" aria-hidden="true">📍</div>
-        <p><?= nl2br(e($sAddr)) ?><br>
-        <a href="https://maps.google.com/?q=<?= urlencode(site_setting('site_maps_query')) ?>" target="_blank" rel="noopener">Buka di Google Maps →</a></p>
-      </div>
+<!-- FAQ -->
+<section class="section ct-faq">
+  <div class="s-inner ct-faq-grid">
+    <div class="reveal">
+      <div class="eyebrow">Pertanyaan Umum</div>
+      <h2 class="stitle">Sebelum menghubungi kami.</h2>
+      <p class="ssub">Tidak menemukan jawabannya? Tulis saja di form — tidak ada pertanyaan yang terlalu kecil.</p>
     </div>
-  </div>
-</div>
-
-<!-- FAQ MINI -->
-<section class="faq-mini">
-  <div class="faq-mini-inner reveal">
-    <div style="text-align:center">
-      <div class="eyebrow" style="justify-content:center"><span class="eyebrow-line"></span>Pertanyaan Umum<span class="eyebrow-line"></span></div>
-      <h2 class="stitle" style="text-align:center;font-size:clamp(1.4rem,2.5vw,2rem)">Sebelum Menghubungi Kami</h2>
-    </div>
-    <div class="faq-mini-grid">
-      <?php
-      $faqs = site_faqs();
-      foreach ($faqs as [$q, $a]): ?>
-        <div class="faq-mini-item">
-          <div class="faq-mini-q"><?= e($q) ?></div>
-          <div class="faq-mini-a"><?= e($a) ?></div>
-        </div>
+    <div class="ct-faq-list reveal">
+      <?php foreach (site_faqs() as $i => [$q, $a]): ?>
+        <details<?= $i === 0 ? ' open' : '' ?>>
+          <summary><span><?= sprintf('%02d', $i + 1) ?></span><?= e($q) ?><i aria-hidden="true">+</i></summary>
+          <p><?= e($a) ?></p>
+        </details>
       <?php endforeach; ?>
     </div>
   </div>
@@ -614,32 +550,20 @@ require VIEW_PATH . '/partials/nav.php';
 <script>
 // Submit loading state
 document.getElementById('contact-form')?.addEventListener('submit', function () {
-  const btn    = document.getElementById('btn-submit');
-  const text   = document.getElementById('btn-text');
-  const loader = document.getElementById('btn-loader');
-  btn.disabled      = true;
-  text.style.display   = 'none';
-  loader.style.display = 'inline';
-  btn.style.background = '#122A1C';
-  btn.style.color = '#C8FF4D';
+  document.getElementById('btn-submit').disabled = true;
+  document.getElementById('btn-text').style.display = 'none';
+  document.getElementById('btn-loader').style.display = 'inline';
 });
 
-// Reveal
-if (typeof IntersectionObserver !== 'undefined') {
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('visible'),i*80);obs.unobserve(e.target);}});
-  },{threshold:.07});
-  document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
-}
-
 // ── Sesuaikan field yang tampil berdasarkan jenis kebutuhan ──
-const inquirySelect = document.getElementById('inquiry_type');
-const subjectGroup   = document.getElementById('subject-group');
-const budgetGroup    = document.getElementById('budget-group');
-const subjectField   = document.getElementById('subject');
-const bodyLabel      = document.getElementById('body-label');
-const bodyField      = document.getElementById('body');
-const briefGuide     = document.getElementById('brief-guide');
+const inquiryRadios = document.querySelectorAll('input[name="inquiry_type"]');
+const subjectGroup  = document.getElementById('subject-group');
+const budgetGroup   = document.getElementById('budget-group');
+const subjectField  = document.getElementById('subject');
+const bodyLabel     = document.getElementById('body-label');
+const bodyField     = document.getElementById('body');
+const briefGuide    = document.getElementById('brief-guide');
+const step3Title    = document.getElementById('step3-title');
 
 const bodyPlaceholders = {
   'Klien Baru': 'Ceritakan tentang bisnis Anda, kebutuhan desain, target audiens, timeline, dan hal lain yang relevan...',
@@ -648,24 +572,26 @@ const bodyPlaceholders = {
   'Lainnya':    'Ceritakan apa yang bisa kami bantu...',
 };
 const bodyLabels = {
-  'Klien Baru': 'Ceritakan Proyek Anda',
-  'Kerja Sama': 'Ceritakan Rencana Kerja Sama',
-  'Karir':      'Ceritakan Diri Anda',
+  'Klien Baru': 'Ceritakan proyek Anda',
+  'Kerja Sama': 'Ceritakan rencana kerja sama',
+  'Karir':      'Ceritakan diri Anda',
   'Lainnya':    'Pesan Anda',
 };
 
-if (inquirySelect && subjectGroup && budgetGroup && subjectField && bodyLabel && bodyField) {
+if (inquiryRadios.length && subjectGroup && budgetGroup && subjectField && bodyLabel && bodyField) {
   function applyInquiryType() {
-    const val = inquirySelect.value;
+    const checked = document.querySelector('input[name="inquiry_type"]:checked');
+    const val = checked ? checked.value : 'Klien Baru';
     const needsService = (val === 'Klien Baru');
     subjectGroup.style.display = needsService ? '' : 'none';
     budgetGroup.style.display  = needsService ? '' : 'none';
     if (briefGuide) briefGuide.style.display = needsService ? '' : 'none';
+    if (step3Title) step3Title.textContent = needsService ? 'Proyek Anda' : 'Pesan Anda';
     subjectField.required = needsService;
     bodyLabel.textContent = bodyLabels[val] || bodyLabels['Lainnya'];
     bodyField.placeholder = bodyPlaceholders[val] || bodyPlaceholders['Lainnya'];
   }
-  inquirySelect.addEventListener('change', applyInquiryType);
+  inquiryRadios.forEach(r => r.addEventListener('change', applyInquiryType));
   applyInquiryType();
 }
 </script>

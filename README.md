@@ -1,4 +1,4 @@
-# Creative Studio — Website Jasa Desain Profesional
+# BTMD — Website Jasa Desain Profesional
 
 Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, autentikasi klien, dan portal staff (designer, manager, finance, admin). Pemesanan lewat form kontak/WhatsApp; pembayaran dicatat & dikonfirmasi manual oleh finance.
 
@@ -65,7 +65,7 @@ DB_USER=root
 DB_PASS=
 
 MAIL_FROM=no-reply@creativeagency.id
-MAIL_FROM_NAME=Creative Studio
+MAIL_FROM_NAME=BTMD
 ```
 
 ### 2. Import Database

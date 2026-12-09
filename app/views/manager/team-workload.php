@@ -36,6 +36,6 @@ require VIEW_PATH . '/manager/_shell.php';
   </div>
 <?php endif; ?>
 
-</main>
+</div></main>
 </body>
 </html>

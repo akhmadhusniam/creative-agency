@@ -9,13 +9,13 @@ $success = Session::getFlash('success');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?> — <?= e(APP_NAME) ?></title>
-<meta name="description" content="Masuk ke portal klien Creative Studio untuk memantau proyek, pesanan, dan komunikasi desain Anda.">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<meta name="description" content="Masuk ke portal klien BTMD untuk memantau proyek, pesanan, dan komunikasi desain Anda.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --ink:#122A1C; --paper:#FFFFFF; --cream:#E4E9E5;
-  --accent:#C8FF4D; --muted:#5C6862; --line:#DFE5E1;
-  --fh:'Plus Jakarta Sans','Inter',sans-serif; --fb:'Inter',sans-serif;
+  --ink:#0C3B2B; --paper:#FFFFFF; --cream:#E4E9E5;
+  --accent:#9DF5B4; --muted:#5C6862; --line:#DFE5E1;
+  --fh:'Bricolage Grotesque','Instrument Sans',sans-serif; --fb:'Instrument Sans',sans-serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 html,body{height:100%;}
@@ -27,18 +27,18 @@ a{color:inherit;}
 /* ── Brand panel ─────────────────────────────────────────── */
 .brand{position:relative;background:var(--ink);color:#fff;padding:3rem clamp(2rem,4vw,4.5rem);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;}
 .brand::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:46px 46px;pointer-events:none;}
-.brand-glow{position:absolute;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,77,.20),transparent 62%);top:-130px;right:-130px;pointer-events:none;}
+.brand-glow{position:absolute;width:440px;height:440px;border-radius:50%;background:radial-gradient(circle,rgba(157,245,180,.20),transparent 62%);top:-130px;right:-130px;pointer-events:none;}
 .brand>*:not(.brand-glow){position:relative;z-index:1;}
-.brand-logo{font-family:var(--fh);font-weight:800;font-size:1.5rem;letter-spacing:-.02em;text-decoration:none;color:#fff;align-self:flex-start;}
+.brand-logo{font-family:var(--fh);font-weight:800;font-size:1.5rem;letter-spacing:-.005em;text-decoration:none;color:#fff;align-self:flex-start;}
 .brand-logo span{color:var(--accent);}
 .brand-mid{max-width:36ch;}
-.brand-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(200,255,77,.3);border-radius:999px;padding:.35rem .85rem;margin-bottom:1.5rem;}
-.brand-mid .brand-title{font-family:var(--fh);font-weight:800;font-size:clamp(1.9rem,3vw,2.85rem);line-height:1.06;letter-spacing:-.03em;margin-bottom:1.25rem;color:#fff;}
+.brand-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.68rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);border:1px solid rgba(157,245,180,.3);border-radius:999px;padding:.35rem .85rem;margin-bottom:1.5rem;}
+.brand-mid .brand-title{font-family:var(--fh);font-weight:800;font-size:clamp(1.9rem,3vw,2.85rem);line-height:1.06;letter-spacing:-.01em;margin-bottom:1.25rem;color:#fff;}
 .brand-mid .brand-title em{font-style:normal;color:var(--accent);}
 .brand-mid p{color:#9FB0A6;font-size:.92rem;line-height:1.75;margin-bottom:1.9rem;}
 .brand-list{list-style:none;display:grid;gap:.7rem;}
 .brand-list li{display:flex;align-items:center;gap:.7rem;font-size:.86rem;color:#C7D4CB;}
-.brand-list .tick{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:rgba(200,255,77,.14);color:var(--accent);display:flex;align-items:center;justify-content:center;}
+.brand-list .tick{flex:0 0 20px;width:20px;height:20px;border-radius:50%;background:rgba(157,245,180,.14);color:var(--accent);display:flex;align-items:center;justify-content:center;}
 .brand-list .tick::before{content:'';width:5px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translate(-1px,-1px);}
 .brand-foot{font-size:.75rem;color:#6E7E74;}
 
@@ -47,7 +47,7 @@ a{color:inherit;}
 .form-wrap{width:100%;max-width:400px;}
 .form-head{margin-bottom:2rem;}
 .form-head .eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.6rem;}
-.form-head h1{font-family:var(--fh);font-weight:800;font-size:2rem;letter-spacing:-.02em;margin-bottom:.5rem;}
+.form-head h1{font-family:var(--fh);font-weight:800;font-size:2rem;letter-spacing:-.005em;margin-bottom:.5rem;}
 .form-head p{color:var(--muted);font-size:.9rem;line-height:1.6;}
 
 .alert{padding:.8rem 1rem;border-radius:10px;font-size:.85rem;margin-bottom:1.3rem;line-height:1.5;}
@@ -59,7 +59,7 @@ label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.45rem;}
 .input-wrap{position:relative;}
 input{width:100%;padding:.82rem 1rem;border:1.5px solid var(--line);border-radius:10px;font-family:var(--fb);font-size:.92rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s;}
 input::placeholder{color:#9AA79F;}
-input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(18,42,28,.08);}
+input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(12,59,43,.08);}
 input.has-toggle{padding-right:4.4rem;}
 .toggle-pw{position:absolute;right:.55rem;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;min-width:56px;min-height:44px;background:none;border:none;color:var(--muted);cursor:pointer;font-family:var(--fb);font-size:.7rem;font-weight:700;letter-spacing:.05em;padding:.35rem .5rem;border-radius:6px;transition:background .15s,color .15s;}
 .toggle-pw:hover{color:var(--ink);background:var(--cream);}
@@ -70,7 +70,7 @@ input.has-toggle{padding-right:4.4rem;}
 .btn{display:flex;align-items:center;justify-content:center;gap:.55rem;width:100%;padding:.9rem;border:2px solid var(--ink);border-radius:10px;font-family:var(--fb);font-weight:700;font-size:.9rem;letter-spacing:.02em;cursor:pointer;background:var(--accent);color:var(--ink);transition:background .15s,color .15s;}
 .btn:hover{background:var(--ink);color:var(--accent);}
 .btn:disabled{cursor:progress;background:var(--ink);color:var(--accent);opacity:.85;}
-.btn .spinner{width:15px;height:15px;border:2px solid rgba(200,255,77,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none;}
+.btn .spinner{width:15px;height:15px;border:2px solid rgba(157,245,180,.3);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:none;}
 .btn.is-loading .spinner{display:inline-block;}
 @keyframes spin{to{transform:rotate(360deg)}}
 
@@ -97,16 +97,17 @@ input.has-toggle{padding-right:4.4rem;}
 <div class="split">
   <aside class="brand">
     <div class="brand-glow"></div>
-    <a href="<?= APP_URL ?>/" class="brand-logo">creative<span>.</span></a>
+    <a href="<?= APP_URL ?>/" class="brand-logo">btmd<span>.</span></a>
     <div class="brand-mid">
-      <span class="brand-tag">Studio Desain Profesional</span>
+      <span class="brand-tag">Design + Development Studio</span>
       <div class="brand-title">Masuk &amp; lanjutkan <em>karya Anda.</em></div>
-      <p>Satu pintu untuk klien dan tim. Kelola proyek, pantau progres, dan koordinasi desain dengan rapi dari satu dasbor.</p>
+      <p>Satu pintu untuk klien dan tim. Kelola proyek, pantau progres, dan koordinasi desain maupun development dengan rapi dari satu dasbor.</p>
       <ul class="brand-list">
         <li><span class="tick" aria-hidden="true"></span> Branding &amp; Identitas Visual</li>
         <li><span class="tick" aria-hidden="true"></span> UI/UX &amp; Web Design</li>
         <li><span class="tick" aria-hidden="true"></span> Social Media Design</li>
         <li><span class="tick" aria-hidden="true"></span> Motion Graphic</li>
+        <li><span class="tick" aria-hidden="true"></span> Front End &amp; Back End Development</li>
       </ul>
     </div>
     <div class="brand-foot">© <?= date('Y') ?> <?= e(APP_NAME) ?>. Dibuat dengan presisi.</div>

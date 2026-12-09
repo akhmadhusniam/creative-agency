@@ -66,6 +66,6 @@ require VIEW_PATH . '/partials/admin-nav.php';
   </form>
 <?php endif; ?>
 
-</main>
+</div></main>
 </body>
 </html>
