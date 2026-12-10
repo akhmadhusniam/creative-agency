@@ -29,6 +29,8 @@ define('APP_ENV',     getenv('APP_ENV') ?: 'production'); // production | develo
 define('APP_DEBUG',   APP_ENV === 'development');
 define('APP_URL',     getenv('APP_URL') ?: 'http://localhost/creative-agency/public');
 define('APP_TIMEZONE','Asia/Jakarta');
+// 2FA saat login: mati sementara; set TWOFA_ENABLED=1 di .env untuk menyalakan lagi
+define('TWOFA_ENABLED', filter_var(getenv('TWOFA_ENABLED') ?: '0', FILTER_VALIDATE_BOOLEAN));
 
 date_default_timezone_set(APP_TIMEZONE);
 

@@ -360,6 +360,10 @@ class AuthController
      */
     private function continueAfterCredentials(array $user): never
     {
+        if (!TWOFA_ENABLED) {
+            $this->completeLogin($user);
+        }
+
         if ($this->userModel->isTwoFactorEnabled($user)) {
             $this->beginTwoFactorChallenge($user);
         }
