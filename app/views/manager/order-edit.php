@@ -12,7 +12,7 @@ $info = [
     'Total'      => formatRupiah((float) $order['total']),
     'Pembayaran' => ($order['payment_status'] ?? '') === 'paid' ? 'Lunas' : 'Belum dikonfirmasi finance',
 ];
-$statusOptions = managerStatusOptions($order['status']);
+$statusOptions = OrderState::formOptions('manager', $order['status']);
 ?>
 <style>
 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem 1.5rem}

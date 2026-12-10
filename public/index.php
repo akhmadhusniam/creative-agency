@@ -9,6 +9,7 @@ require_once dirname(__DIR__) . '/config/database.php';
 require_once dirname(__DIR__) . '/app/helpers/Session.php';
 require_once dirname(__DIR__) . '/app/helpers/Validator.php';
 require_once dirname(__DIR__) . '/app/helpers/Site.php';
+require_once dirname(__DIR__) . '/app/helpers/OrderState.php';
 
 // Response di-buffer: kalau error terjadi di tengah view, abort() masih bisa
 // membuang HTML setengah jadi dan mengirim status + halaman error yang benar.
@@ -115,7 +116,6 @@ $routes = [
         '/admin/2fa/disable'  => ['AuthController',   'disableTwoFactor'],
         
         '/admin/orders/store'  => ['AdminController','storeOrder'],
-        '/admin/orders/{id}/status' => ['AdminController','updateOrderStatus'],
         '/admin/orders/{id}/update' => ['AdminController','updateOrder'],
         '/admin/users/{id}/update'  => ['AdminController','updateUser'],
         '/admin/users/store'        => ['AdminController','storeUser'],

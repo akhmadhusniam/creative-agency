@@ -143,8 +143,8 @@ class FinanceController
             redirect($back);
         }
 
-        $this->db->prepare('UPDATE orders SET status = "confirmed" WHERE id = ? AND status = "pending"')
-                  ->execute([$payment['order_id']]);
+        // Pesanan ikut pindah ke "Siap dikerjakan" bila masih menunggu pembayaran.
+        OrderState::apply($this->db, (int) $payment['order_id'], 'confirm_payment', Session::userRole());
 
         NotificationHelper::notify(
             (int) $payment['user_id'],

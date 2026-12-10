@@ -9,6 +9,7 @@ require $root . '/app/helpers/Totp.php';
 require $root . '/app/helpers/RecoveryCodes.php';
 require $root . '/app/helpers/RolePermission.php';
 require $root . '/app/helpers/Validator.php';
+require $root . '/app/helpers/OrderState.php';
 
 $checks = 0;
 function check(bool $ok, string $what): void
@@ -51,14 +52,32 @@ check(!RolePermission::can('approve_payments', $as('designer')), 'designer tidak
 check(!RolePermission::can('view_all_orders', $as('client')), 'klien tidak lihat semua pesanan');
 check(!RolePermission::can('manage_users', $as('hacker')), 'role tak dikenal ditolak');
 
-// --- Transisi status pesanan oleh manager ---
-check(!in_array('confirmed', managerStatusOptions('pending'), true), 'manager tidak bisa melewati konfirmasi pembayaran');
-foreach (ORDER_STATUSES as $st) {
-    check(!in_array('completed', managerStatusOptions($st), true) || $st === 'completed', "manager tidak bisa set selesai dari $st");
-    check(in_array($st, managerStatusOptions($st), true), "status $st tetap bisa disimpan tanpa diubah");
+// --- State machine status pesanan (OrderState) ---
+foreach (OrderState::EVENTS as $event => [$sources, $target]) {
+    check(in_array($target, ORDER_STATUSES, true) && !array_diff($sources, ORDER_STATUSES), "event $event hanya memakai status yang dikenal");
 }
-check(managerStatusOptions('cancelled') === ['cancelled'], 'pesanan batal tidak bisa dibuka lagi');
-check(in_array('revision', managerStatusOptions('in_progress'), true), 'manager bisa minta revisi');
+foreach (ORDER_STATUSES as $st) {
+    check(!in_array('completed', OrderState::formOptions('manager', $st), true) || $st === 'completed', "manager tidak bisa set selesai dari $st lewat form");
+    check(in_array($st, OrderState::formOptions('manager', $st), true), "status $st tetap bisa disimpan tanpa diubah");
+    check(!in_array('confirmed', OrderState::formOptions('admin', $st), true) || $st === 'confirmed', "admin tidak bisa melewati finance dari $st");
+    check(OrderState::formError('manager', $st, $st) === null, "simpan tanpa ganti status ($st) selalu sah");
+}
+check(OrderState::formOptions('manager', 'pending') === ['pending', 'cancelled'], 'manager tidak bisa melewati konfirmasi pembayaran');
+check(OrderState::formOptions('manager', 'cancelled') === ['cancelled'], 'pesanan batal tidak bisa dibuka lagi');
+check(OrderState::formOptions('admin', 'completed') === ['completed'], 'pesanan selesai final, juga untuk admin');
+check(in_array('revision', OrderState::formOptions('manager', 'in_progress'), true), 'manager bisa minta revisi');
+check(in_array('completed', OrderState::formOptions('admin', 'in_progress'), true), 'admin bisa menyelesaikan lewat form');
+check(OrderState::formOptions('designer', 'confirmed') === ['confirmed'], 'designer tidak punya dropdown status');
+check(OrderState::formOptions('client', 'pending') === ['pending'], 'klien tidak bisa mengubah status');
+check(OrderState::allows('start_work', 'revision', 'designer'), 'designer bisa mulai mengerjakan revisi');
+check(!OrderState::allows('approve', 'in_progress', 'designer'), 'designer tidak bisa menyetujui hasil sendiri');
+check(!OrderState::allows('confirm_payment', 'pending', 'manager'), 'manager tidak bisa mengonfirmasi pembayaran');
+check(OrderState::allows('confirm_payment', 'pending', 'finance'), 'finance bisa mengonfirmasi pembayaran');
+check(!OrderState::allows('cancel', 'completed', 'owner'), 'pesanan selesai tidak bisa dibatalkan');
+check(OrderState::eventFor('in_progress', 'revision') === 'request_revision', 'jalur in_progress → revision dikenali');
+check(OrderState::eventFor('completed', 'pending') === null, 'tidak ada jalur mundur dari selesai');
+check(str_contains((string) OrderState::formError('manager', 'pending', 'confirmed'), 'finance'), 'pesan error menjelaskan konfirmasi lewat finance');
+check(str_contains((string) OrderState::formError('manager', 'cancelled', 'pending'), 'final'), 'pesan error menjelaskan status final');
 
 // --- Konfirmasi pembayaran manual ---
 $ok = ['payment_method' => 'Transfer bank', 'paid_date' => '2026-12-09', 'notes' => ''];

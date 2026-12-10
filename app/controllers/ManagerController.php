@@ -167,7 +167,7 @@ class ManagerController
     }
 
     /**
-     * Update order: assign designer, jadwal, dan status sesuai managerStatusOptions().
+     * Update order: assign designer, jadwal, dan status sesuai OrderState::formOptions().
      */
     public function updateOrder(int $id): void
     {
@@ -192,8 +192,8 @@ class ManagerController
             redirect($back);
         }
         $status = $_POST['status'];
-        if (!in_array($status, managerStatusOptions($current['status']), true)) {
-            Session::flash('error', 'Perubahan status ini tidak diizinkan. "Siap dikerjakan" diatur finance, "Selesai" lewat tombol Setujui.');
+        if ($error = OrderState::formError('manager', $current['status'], $status)) {
+            Session::flash('error', $error);
             redirect($back);
         }
 
@@ -210,12 +210,10 @@ class ManagerController
             $updates['deadline_date'] = $_POST['deadline_date'];
         }
 
-        $fields = [];
-        foreach (array_keys($updates) as $col) {
-            $fields[] = "$col = :$col";
+        if (!OrderState::saveForm($this->db, $id, $current['status'], $updates)) {
+            Session::flash('error', 'Status pesanan ini baru saja diubah orang lain. Periksa data terbaru lalu simpan lagi.');
+            redirect($back);
         }
-        $this->db->prepare('UPDATE orders SET ' . implode(', ', $fields) . ', updated_at = NOW() WHERE id = :id')
-                 ->execute($updates + ['id' => $id]);
 
         // Notifikasi tugas hanya bila designer-nya berganti, bukan setiap simpan.
         if ($assignedTo !== (int) $current['assigned_to']) {
@@ -229,7 +227,7 @@ class ManagerController
             );
         }
 
-        logAudit('order', $id, 'assign', $updates);
+        logAudit('order', $id, 'assign', $updates, ['status' => $current['status']]);
 
         Session::flash('success', 'Pesanan berhasil diperbarui.');
         redirect($back);
@@ -249,11 +247,8 @@ class ManagerController
             Session::flash('error', 'Aksi tidak valid.');
             redirect($back);
         }
-        $status = $action === 'approve' ? 'completed' : 'revision';
-
-        $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ? AND status = "in_progress"');
-        $stmt->execute([$status, $id]);
-        if ($stmt->rowCount() !== 1) {
+        $event = $action === 'approve' ? 'approve' : 'request_revision';
+        if (OrderState::apply($this->db, $id, $event, Session::userRole()) === null) {
             Session::flash('error', 'Hanya pesanan berstatus "Dikerjakan" yang bisa disetujui atau dikembalikan untuk revisi.');
             redirect($back);
         }
@@ -283,8 +278,6 @@ class ManagerController
                 $id
             );
         }
-
-        logAudit('order', $id, $action, ['status' => $status]);
 
         Session::flash('success', $action === 'approve' ? 'Pesanan disetujui sebagai selesai.' : 'Pesanan dikembalikan ke designer untuk revisi.');
         redirect($back);

@@ -173,21 +173,6 @@ function staffFieldsError(array $in): ?string
 }
 
 /**
- * Status yang boleh dipilih manager lewat form edit, dari status sekarang.
- * "Siap dikerjakan" hanya lewat konfirmasi finance, "Selesai" hanya lewat tombol Setujui.
- */
-function managerStatusOptions(string $current): array
-{
-    return match ($current) {
-        'pending'     => ['pending', 'cancelled'],
-        'confirmed'   => ['confirmed', 'in_progress', 'cancelled'],
-        'in_progress' => ['in_progress', 'revision', 'cancelled'],
-        'revision'    => ['revision', 'in_progress', 'cancelled'],
-        default       => [$current], // completed / cancelled: final
-    };
-}
-
-/**
  * Validasi form ubah pesanan (dipakai admin & manager).
  * Mengembalikan pesan error pertama, atau null bila valid. Butuh model User.
  */

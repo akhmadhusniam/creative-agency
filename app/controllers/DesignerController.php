@@ -104,14 +104,11 @@ class DesignerController
         verifyCsrf();
         $order = $this->ownOrder($id);
 
-        if (($_POST['status'] ?? '') !== 'in_progress' || !in_array($order['status'], ['confirmed', 'revision'], true)) {
+        if (($_POST['status'] ?? '') !== 'in_progress'
+            || OrderState::apply($this->db, $id, 'start_work', Session::userRole()) === null) {
             Session::flash('error', 'Status pesanan ini tidak bisa diubah dari halaman designer.');
             redirect(APP_URL . '/designer/orders/' . $id);
         }
-
-        $this->db->prepare('UPDATE orders SET status = "in_progress", updated_at = NOW() WHERE id = ? AND status IN ("confirmed", "revision")')
-                 ->execute([$id]);
-        logAudit('order', $id, 'status_update', ['status' => 'in_progress']);
 
         Session::flash('success', 'Pesanan ditandai sedang dikerjakan.');
         redirect(APP_URL . '/designer/orders/' . $id);

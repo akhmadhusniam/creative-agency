@@ -231,9 +231,17 @@ class AdminController
         Session::requirePermission('manage_orders');
         verifyCsrf();
 
-        if ($error = orderUpdateError($_POST)) {
+        $back = APP_URL . '/admin/orders/' . $id . '/edit';
+        $current = $this->db->prepare('SELECT status FROM orders WHERE id = ?');
+        $current->execute([$id]);
+        $currentStatus = $current->fetchColumn();
+        if ($currentStatus === false) {
+            abort(404, 'Pesanan ini tidak ada atau sudah dihapus.');
+        }
+
+        if ($error = orderUpdateError($_POST) ?? OrderState::formError(Session::userRole(), $currentStatus, $_POST['status'])) {
             Session::flash('error', $error);
-            redirect(APP_URL . '/admin/orders/' . $id . '/edit');
+            redirect($back);
         }
 
         $assigned_to = $_POST['assigned_to'] ?? null;
@@ -257,22 +265,15 @@ class AdminController
             $updates['deadline_date'] = $deadline_date;
         }
 
-        $fields = [];
-        $params = [];
-        foreach ($updates as $col => $val) {
-            $fields[] = "$col = :$col";
-            $params[$col] = $val;
+        if (!OrderState::saveForm($this->db, $id, $currentStatus, $updates)) {
+            Session::flash('error', 'Status pesanan ini baru saja diubah orang lain. Periksa data terbaru lalu simpan lagi.');
+            redirect($back);
         }
-        $params['id'] = $id;
 
-        $sql = 'UPDATE orders SET ' . implode(', ', $fields) . ', updated_at = NOW() WHERE id = :id';
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
-
-        logAudit('order', $id, 'update', $updates);
+        logAudit('order', $id, 'update', $updates, ['status' => $currentStatus]);
 
         Session::flash('success', 'Pesanan berhasil diperbarui.');
-        redirect(APP_URL . '/admin/orders/' . $id . '/edit');
+        redirect($back);
     }
 
     /**
@@ -885,27 +886,6 @@ class AdminController
         $token = bin2hex(random_bytes(32));
         $this->userModel->setResetToken($userId, $token, date('Y-m-d H:i:s', strtotime('+3 days')));
         Session::flash('invite', ['name' => $name, 'link' => APP_URL . '/reset-password?token=' . $token]);
-    }
-
-    /**
-     * Update status order
-     */
-    public function updateOrderStatus(int $id): void
-    {
-        Session::requirePermission('manage_orders');
-        verifyCsrf();
-
-        $status = $_POST['status'] ?? '';
-        if (!in_array($status, ORDER_STATUSES, true)) {
-            Session::flash('error', 'Status tidak valid.');
-            redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/admin/orders');
-        }
-
-        $stmt = $this->db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?');
-        $stmt->execute([$status, $id]);
-
-        Session::flash('success', 'Status pesanan berhasil diperbarui.');
-        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/admin/orders');
     }
 
     /**
