@@ -2,12 +2,12 @@
 $publicStats  = site_stats();
 $realProjects = max(0, (int) $publicStats['projects'] - (int) ($publicStats['sample_projects'] ?? 0));
 $values = [
-  ['Tujuan di Atas Estetika','Desain yang baik harus bekerja — menarik perhatian, menyampaikan pesan, dan mendorong aksi. Kecantikan visual hanyalah alat, bukan tujuan akhir.'],
-  ['Kolaborasi Terbuka','Kami percaya hasil terbaik lahir dari kolaborasi, bukan instruksi satu arah. Klien adalah mitra — bukan sekadar pemberi tugas.'],
-  ['Ketepatan Waktu','Deadline adalah komitmen. Kami menyusun timeline yang jelas dan mengomunikasikan perubahan sejak awal, tanpa mengorbankan kualitas.'],
-  ['Detail Tanpa Kompromi','Piksel, spasi, ketebalan garis — semua diperhatikan. Karena dalam desain, hal-hal kecil adalah yang membuat perbedaan besar.'],
-  ['Berorientasi Hasil','Kami mengukur kesuksesan dari dampak yang dihasilkan desain terhadap bisnis klien — bukan dari penghargaan atau pujian semata.'],
-  ['Terus Berkembang','Dunia desain bergerak cepat. Kami selalu belajar, bereksperimen, dan memperbarui pendekatan agar selalu relevan dan kompetitif.'],
+  ['Fungsi dulu, baru gaya','Setiap keputusan visual harus membantu pesan sampai ke orang yang tepat dan mengajak mereka bertindak. Ornamen yang tidak membantu kami buang.'],
+  ['Klien ikut memutuskan','Kami berdiskusi dengan klien di setiap tahap, jadi hasil akhirnya tidak datang sebagai kejutan.'],
+  ['Tenggat ditepati','Timeline kami susun di awal. Kalau ada yang bergeser, Anda kami kabari begitu kami tahu.'],
+  ['Detail dicek ulang','Spasi, ketebalan garis, dan perataan kami periksa lagi sebelum file sampai ke tangan Anda.'],
+  ['Diukur dari bisnis klien','Proyek yang berhasil menurut kami adalah proyek yang berdampak pada bisnis klien. Penghargaan desain tidak masuk hitungan.'],
+  ['Terus belajar','Alat kerja dan kebiasaan pengguna berubah tiap tahun, jadi cara kerja kami ikut kami perbarui.'],
 ];
 $team = [
   ['Ariel Pratama','Creative Director & Co-founder','Branding'],
@@ -16,13 +16,13 @@ $team = [
   ['Reza Aulia','Brand Strategist','Strategy'],
 ];
 $milestones = [
-  ['2019','Studio Didirikan','Memulai dari proyek logo pertama untuk teman, selesai semalam, dibayar makan malam. Dari situ segalanya dimulai.'],
-  ['2020','Klien Pertama','Mendapat kepercayaan dari klien berbayar pertama, termasuk brand kecantikan lokal yang membantu kami memahami pentingnya konsistensi visual.'],
-  ['2021','Tim Bertambah','Merekrut desainer UI/UX pertama. Studio resmi beroperasi dari co-working space, bukan lagi kamar kos.'],
-  ['2022','Fokus UI/UX','Memperluas layanan ke desain produk digital dan mulai membangun design system internal yang bisa dipakai ulang.'],
-  ['2023','Sistem Proyek Internal','Membangun portal internal untuk mengelola brief, penugasan desainer, dan konfirmasi pembayaran — agar setiap proyek tercatat rapi.'],
-  ['2024','Ekspansi Layanan','Menambahkan layanan Motion & Video serta Print Design, dengan spesialis baru di tiap bidang.'],
-  ['2025+','Terus Berkembang','Fokus membangun ekosistem kreatif yang membantu lebih banyak bisnis Indonesia tampil profesional di dunia.'],
+  ['2019','Studio didirikan','Proyek pertamanya logo untuk seorang teman. Selesai dalam semalam, dibayar dengan makan malam.'],
+  ['2020','Klien berbayar pertama','Salah satunya brand kecantikan lokal. Dari proyek itu kami belajar menjaga visual tetap konsisten di semua materi.'],
+  ['2021','Tim bertambah','Desainer UI/UX pertama bergabung, dan studio pindah dari kamar kos ke co-working space.'],
+  ['2022','Fokus UI/UX','Mulai mengerjakan desain produk digital dan menyusun design system internal yang dipakai ulang antarproyek.'],
+  ['2023','Portal proyek','Membangun portal internal untuk mencatat brief, penugasan desainer, dan konfirmasi pembayaran di satu tempat.'],
+  ['2024','Layanan bertambah','Menambahkan layanan Motion & Video serta Print Design, dengan spesialis baru di tiap bidang.'],
+  ['2025+','Sekarang','Layanan kini mencakup front end dan back end development, jadi brand dan website bisa dikerjakan satu tim.'],
 ];
 $industries = ['F&B','Beauty & Skincare','Technology','Property','FMCG','Retail','Healthcare','Education','Professional Services','Hospitality','Fashion','Community'];
 $stats = array_merge(
@@ -40,7 +40,7 @@ $stats = array_merge(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tentang Kami — BTMD</title>
-<meta name="description" content="BTMD adalah studio desain & web development Indonesia yang membantu bisnis tumbuh lewat brand yang kuat dan website yang bekerja.">
+<meta name="description" content="BTMD adalah studio desain dan web development di Jakarta, berdiri sejak 2019. Kenali tim, prinsip kerja, dan perjalanan kami.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
@@ -149,9 +149,9 @@ $stats = array_merge(
       <span>Disiplin<b>Desain + Development</b></span>
       <span>Layanan<b><?= (int) $publicStats['services'] ?> paket, <?= (int) $publicStats['categories'] ?> kategori</b></span>
     </div>
-    <h1>Desain dan teknologi, <span class="serif">satu tujuan.</span></h1>
+    <h1>Desainer dan developer, <span class="serif">satu studio.</span></h1>
     <div class="ab-hero-foot">
-      <p>Kami bukan sekadar membuat tampilan yang bagus — kami merancang dan membangun brand, antarmuka, dan website yang bekerja untuk bisnis Anda, setiap hari.</p>
+      <p>Kami merancang brand dan antarmuka, lalu membangun websitenya sampai online. Studio kecil di Jakarta, berdiri sejak 2019.</p>
       <a href="#cerita" class="ab-down">Baca cerita kami <i aria-hidden="true">↓</i></a>
     </div>
   </div>
@@ -161,14 +161,14 @@ $stats = array_merge(
 <section class="section" id="cerita">
   <div class="s-inner">
     <div class="ab-story-grid">
-      <div class="ab-year" aria-hidden="true">2019<small>Titik awal — sebuah kamar kos di Jakarta</small></div>
+      <div class="ab-year" aria-hidden="true">2019<small>Titik awal: sebuah kamar kos di Jakarta</small></div>
       <div class="reveal">
         <div class="eyebrow">Cerita Kami</div>
-        <h2 class="stitle">Dari kamar kos ke studio profesional.</h2>
-        <p class="ab-lead">BTMD dimulai tahun 2019 dari sebuah kamar kos di Jakarta — satu laptop, satu monitor pinjaman, dan keinginan kuat untuk membuktikan bahwa desain berkualitas studio internasional bisa hadir untuk UMKM Indonesia.</p>
+        <h2 class="stitle">Dari kamar kos ke studio.</h2>
+        <p class="ab-lead">BTMD dimulai tahun 2019 di sebuah kamar kos di Jakarta, dengan satu laptop dan satu monitor pinjaman. Niatnya sederhana: UMKM Indonesia juga layak mendapat desain sekelas studio internasional.</p>
         <div class="ab-cols">
-          <p>Kami percaya setiap bisnis, sebesar apa pun, berhak mendapatkan identitas visual yang kuat. Bukan template, bukan generik — tapi desain yang benar-benar mencerminkan siapa mereka dan apa yang mereka tawarkan.</p>
-          <p>Hari ini layanan kami mencakup branding, UI/UX, social media, motion, print, hingga front end dan back end development — untuk bisnis dari berbagai industri, dari UMKM hingga brand yang sedang tumbuh.</p>
+          <p>Sekecil apa pun bisnisnya, identitas visual klien kami rancang dari apa yang mereka jual dan siapa pembelinya.</p>
+          <p>Sekarang layanannya mencakup branding, UI/UX, social media, motion, print, serta front end dan back end development. Kliennya datang dari berbagai industri, mulai UMKM sampai brand yang sedang tumbuh.</p>
         </div>
       </div>
     </div>
@@ -186,9 +186,9 @@ $stats = array_merge(
     <div class="ab-head reveal">
       <div>
         <div class="eyebrow">Nilai Kami</div>
-        <h2 class="stitle">Prinsip yang menggerakkan setiap karya.</h2>
+        <h2 class="stitle">Cara kami mengambil keputusan.</h2>
       </div>
-      <p class="ssub">Enam hal yang kami pegang di setiap proyek — dari brief pertama sampai file terakhir diserahkan.</p>
+      <p class="ssub">Enam hal yang kami pegang dari brief pertama sampai file terakhir diserahkan.</p>
     </div>
     <ol class="ab-manifest">
       <?php foreach ($values as $i => [$name, $desc]): ?>
@@ -204,9 +204,9 @@ $stats = array_merge(
     <div class="ab-head reveal">
       <div>
         <div class="eyebrow">Tim Kami</div>
-        <h2 class="stitle">Orang-orang di balik setiap karya.</h2>
+        <h2 class="stitle">Yang mengerjakan proyek Anda.</h2>
       </div>
-      <p class="ssub">Tim kecil yang solid, masing-masing ahli di bidangnya dan berdedikasi penuh pada setiap proyek.</p>
+      <p class="ssub">Tim kecil dengan satu spesialis di tiap bidang.</p>
     </div>
     <ul class="ab-team-grid">
       <?php foreach ($team as $i => [$name, $role, $dept]):
@@ -246,7 +246,7 @@ $stats = array_merge(
 <!-- INDUSTRI -->
 <section class="section ab-ind">
   <div class="s-inner reveal">
-    <div class="eyebrow">Layanan kami dirancang untuk berbagai industri</div>
+    <div class="eyebrow">Industri yang bisa kami tangani</div>
     <p class="ab-ind-list"><?= implode(' <i aria-hidden="true">/</i> ', array_map(fn($x) => '<span>' . e($x) . '</span>', $industries)) ?></p>
   </div>
 </section>
@@ -256,7 +256,7 @@ $stats = array_merge(
   <div class="cta-strip-inner reveal">
     <div>
       <h2>Siap jadi bagian dari<br><em>cerita selanjutnya</em>?</h2>
-      <p>Ceritakan kebutuhan desain atau website bisnis Anda — kami bantu petakan langkah, estimasi waktu, dan kisaran biayanya.</p>
+      <p>Ceritakan kebutuhan desain atau website bisnis Anda. Kami balas dengan langkah kerja, perkiraan waktu, dan kisaran biayanya.</p>
     </div>
     <div class="cta-strip-btns">
       <a href="<?= e(site_start_project_url()) ?>" class="btn-cta-p" data-cta="about-cta-start">Mulai Proyek →</a>

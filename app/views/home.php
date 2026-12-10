@@ -11,15 +11,7 @@ $homeTestimonials = array_slice(array_values(array_filter($testimonials, fn($t) 
 $serviceArt = ['branding' => 'branding', 'uiux' => 'uiux', 'socmed' => 'social', 'motion' => 'motion', 'print' => 'print', 'webdev' => 'uiux'];
 $artUrl = fn(?string $cat) => APP_URL . '/assets/illustrations/service-' . ($serviceArt[$cat ?? ''] ?? 'branding') . '.svg';
 
-// Indeks disiplin di beranda: [slug, nama, deskripsi, tag]
-$capabilities = [
-    ['branding', 'Branding & Identity', 'Strategi merek, logo, dan sistem visual yang konsisten di setiap titik sentuh.', ['Logo', 'Brand guideline', 'Stationery']],
-    ['uiux',     'UI/UX Design',        'Antarmuka web dan aplikasi yang intuitif, diuji ke pengguna, dan siap dibangun.', ['Landing page', 'Aplikasi mobile', 'Design system']],
-    ['webdev',   'Web Development',     'Front end yang cepat dan back end yang andal — dari desain sampai website online.', ['Front end', 'Back end', 'API & database']],
-    ['socmed',   'Social Media Design', 'Template konten yang konsisten dan mudah diedit tim Anda sendiri.', ['Template feed', 'Story', 'Highlight cover']],
-    ['motion',   'Motion & Video',      'Animasi logo, motion infografis, dan video pendek untuk iklan maupun konten organik.', ['Animasi logo', 'Infografis', 'Video pendek']],
-    ['print',    'Print & Packaging',   'Kemasan dan materi cetak yang siap produksi, sesuai standar percetakan.', ['Kemasan', 'Brosur', 'Merchandise']],
-];
+$capabilities = site_capabilities();
 
 $hideFooterCta = true; // beranda sudah punya CTA penutup tepat sebelum footer
 ?>
@@ -29,9 +21,9 @@ $hideFooterCta = true; // beranda sudah punya CTA penutup tepat sebelum footer
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BTMD — Desain & Web Development untuk Bisnis yang Ingin Tumbuh</title>
-<meta name="description" content="BTMD — studio desain & web development Indonesia. Branding, UI/UX, front end, back end, social media, dan motion — dari ide sampai online.">
+<meta name="description" content="Studio desain dan web development di Indonesia. Kami mengerjakan branding, UI/UX, social media, motion, serta front end dan back end sampai website online.">
 <meta property="og:title" content="BTMD — Desain & Web Development">
-<meta property="og:description" content="Studio desain & web development Indonesia: brand yang kuat, website yang cepat, sistem yang andal.">
+<meta property="og:description" content="Studio desain dan web development di Indonesia. Desainer dan developer kami satu tim, dari logo sampai website online.">
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
 /* ── SHARED (beranda) ───────────────────────────────────── */
@@ -232,7 +224,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
     <h1>Kami merancang brand dan membangun website untuk bisnis yang <span class="serif">serius tumbuh.</span></h1>
 
     <div class="hero-foot">
-      <p class="hero-desc">Satu tim desainer dan developer — dari identitas merek dan UI/UX hingga front end dan back end yang siap online. Lebih sedikit serah-terima, hasil yang lebih utuh.</p>
+      <p class="hero-desc">Desainer dan developer kami satu tim. Identitas merek, UI/UX, front end, dan back end dikerjakan di satu tempat, jadi Anda tidak perlu menjembatani dua vendor.</p>
       <div class="hero-actions">
         <a href="<?= e(site_start_project_url()) ?>" class="btn btn-accent btn-lg" data-cta="hero-start-project">Mulai Proyek →</a>
         <?php if ($homePortfolio): ?>
@@ -266,7 +258,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
     <ol class="idx reveal stagger">
       <?php foreach ($capabilities as $i => [$cat, $name, $desc, $tags]): ?>
         <li style="--i:<?= $i ?>">
-          <a class="idx-row" href="<?= APP_URL ?>/services">
+          <a class="idx-row" href="<?= APP_URL ?>/services#<?= e($cat) ?>">
             <span class="idx-num"><?= sprintf('%02d', $i + 1) ?></span>
             <span class="idx-name"><?= e($name) ?></span>
             <span class="idx-desc"><?= e($desc) ?><span class="idx-tags"><?= e(implode(' · ', $tags)) ?></span></span>
@@ -319,7 +311,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
         <div class="eyebrow">Cara kami bekerja</div>
         <h2 class="stitle">Desainer dan developer di <span class="serif">satu meja.</span></h2>
       </div>
-      <p class="duo-lead">Yang Anda setujui di desain adalah yang tampil di layar. Tidak ada lempar-lemparan file antar vendor, tidak ada detail yang hilang saat diterjemahkan ke kode.</p>
+      <p class="duo-lead">Desain yang Anda setujui itulah yang tampil di layar. File tidak berpindah tangan antar vendor, sehingga detailnya tidak hilang saat dijadikan kode.</p>
     </div>
     <div class="duo-grid reveal">
       <div class="duo-col">
@@ -347,9 +339,9 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
     <ol class="why-list reveal stagger">
       <?php
       $whys = [
-        ['Proses terstruktur', 'Brief, konsep, revisi, dan rilis berjalan dengan tahapan dan timeline yang disepakati di awal.'],
-        ['File & source siap pakai', 'File desain dan source code diserahkan sesuai paket, lengkap dengan panduan untuk tim Anda.'],
-        ['Komunikasi responsif', 'Satu kontak utama, target respons proposal ≤24 jam, dan update progres berkala.'],
+        ['Timeline disepakati di awal', 'Tahapan dan tanggalnya kami tulis sebelum mulai, dari brief sampai rilis.'],
+        ['File dan source code diserahkan', 'Sesuai isi paket, lengkap dengan panduan supaya tim Anda bisa memakainya sendiri.'],
+        ['Satu kontak, balasan cepat', 'Anda cukup berurusan dengan satu orang. Proposal kami targetkan ≤24 jam setelah brief, lalu progres dikabarkan berkala.'],
       ];
       foreach ($whys as $i => [$t, $d]): ?>
         <li class="why-item" style="--i:<?= $i ?>">
@@ -367,14 +359,14 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
   <div class="s-inner">
     <div class="reveal">
       <div class="eyebrow">Cara kerja</div>
-      <h2 class="stitle">5 langkah sederhana, <span class="serif">hasil maksimal</span></h2>
+      <h2 class="stitle">Lima langkah, dari obrolan <span class="serif">sampai rilis</span></h2>
     </div>
     <ol class="proc-grid reveal stagger">
       <?php
       $steps = [
-        ['Konsultasi',   'Ceritakan kebutuhan dan tujuan Anda. Gratis, tanpa komitmen.'],
-        ['Penawaran',    'Proposal lingkup, harga, dan timeline yang transparan — target ≤24 jam setelah brief.'],
-        ['Pembayaran',   'Pembayaran di awal sesuai penawaran; dikonfirmasi tim kami sebelum pengerjaan.'],
+        ['Konsultasi',   'Ceritakan apa yang ingin Anda capai. Sesi ini gratis dan tidak mengikat.'],
+        ['Penawaran',    'Anda menerima proposal berisi lingkup, harga, dan timeline. Targetnya ≤24 jam setelah brief masuk.'],
+        ['Pembayaran',   'Pembayaran di awal sesuai penawaran. Pengerjaan dimulai setelah tim kami mengonfirmasinya.'],
         ['Desain & build', 'Desain dikerjakan lalu dibangun jadi kode, dengan update progres berkala via WhatsApp atau email.'],
         ['Rilis',        'File final diserahkan atau website di-online-kan setelah hasil disetujui. Revisi mengikuti ketentuan paket.'],
       ];
@@ -422,7 +414,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
     <div class="faq-side reveal">
       <div class="eyebrow">FAQ</div>
       <h2 class="stitle">Pertanyaan yang <span class="serif">sering ditanya</span></h2>
-      <p>Belum menemukan jawabannya? Ceritakan kebutuhan Anda — konsultasi awal gratis.</p>
+      <p>Kalau pertanyaan Anda tidak ada di daftar ini, tanyakan langsung. Konsultasi awal gratis.</p>
       <a href="<?= e(site_wa_url('Halo BTMD, saya punya pertanyaan yang belum ada di FAQ.')) ?>" class="btn btn-primary" target="_blank" rel="noopener" data-cta="home-faq-wa">Tanya via WhatsApp →</a>
     </div>
     <div class="faq-list reveal">
@@ -439,9 +431,9 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 <!-- ── CTA ────────────────────────────────────────────────── -->
 <section class="cta-big">
   <div class="cta-big-inner reveal">
-    <h2>Siap bangun sesuatu yang <span class="serif">bekerja?</span></h2>
+    <h2>Punya brief? <span class="serif">Kirim ke kami.</span></h2>
     <div class="cta-big-row">
-      <p>Konsultasi gratis, tanpa komitmen. Ceritakan ide Anda — kami bantu dari brief pertama hingga desain final atau website online.</p>
+      <p>Konsultasinya gratis dan tidak mengikat. Dari brief pertama, kami dampingi sampai desain final diserahkan atau website online.</p>
       <div class="cta-big-btns">
         <a href="<?= e(site_start_project_url()) ?>" class="btn-cta-p" data-cta="home-cta-start">Konsultasi Gratis →</a>
         <a href="<?= e(site_wa_url('Halo BTMD, saya ingin memulai proyek.')) ?>" class="btn-cta-g" target="_blank" rel="noopener" data-cta="home-cta-wa">Chat via WhatsApp</a>

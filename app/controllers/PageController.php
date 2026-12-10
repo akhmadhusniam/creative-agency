@@ -98,11 +98,25 @@ class PageController
             abort(404, 'Layanan ini tidak ada atau sedang tidak ditawarkan.');
         }
 
+        // Semua paket di kategori yang sama (termasuk paket ini) untuk kode paket & tabel pembanding.
+        $siblings = $this->db->prepare('
+            SELECT * FROM services WHERE category_id = ? AND is_active = 1 ORDER BY sort_order, id
+        ');
+        $siblings->execute([$service['category_id']]);
+        $siblings = $siblings->fetchAll();
+
+        $ids = array_column($siblings, 'id');
         $features = $this->db->prepare(
-            'SELECT feature FROM service_features WHERE service_id = ? ORDER BY id'
+            'SELECT service_id, feature FROM service_features WHERE service_id IN ('
+            . implode(',', array_fill(0, count($ids), '?')) . ') ORDER BY service_id, id'
         );
-        $features->execute([$service['id']]);
-        $service['features'] = $features->fetchAll(PDO::FETCH_COLUMN);
+        $features->execute($ids);
+        $featuresById = $features->fetchAll(PDO::FETCH_GROUP | PDO::FETCH_COLUMN);
+        foreach ($siblings as &$sibling) {
+            $sibling['features'] = $featuresById[$sibling['id']] ?? [];
+        }
+        unset($sibling);
+        $service['features'] = $featuresById[$service['id']] ?? [];
 
         $title = $service['name'];
         require VIEW_PATH . '/service-detail.php';

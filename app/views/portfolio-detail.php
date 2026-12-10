@@ -288,7 +288,7 @@ $others = array_slice($related, 1);
     <div class="cs-cta-in">
       <div>
         <h2>Punya proyek serupa?</h2>
-        <p>Ceritakan kebutuhan Anda. Kami bantu petakan langkah, estimasi waktu, dan kisaran biaya — tanpa komitmen.</p>
+        <p>Ceritakan kebutuhan Anda. Kami balas dengan langkah kerja, perkiraan waktu, dan kisaran biaya, tanpa ikatan.</p>
       </div>
       <div class="cs-cta-btns">
         <a href="<?= e(site_start_project_url()) ?>" class="btn btn-primary" data-cta="case-start-project">Diskusikan proyek serupa <span aria-hidden="true">→</span></a>

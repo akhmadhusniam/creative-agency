@@ -493,16 +493,32 @@ function site_service_features(array $service): array
 }
 
 /**
+ * Indeks disiplin: [slug kategori, nama, deskripsi, tag] — satu sumber untuk
+ * beranda (daftar bernomor) dan halaman layanan (pembuka tiap kategori).
+ */
+function site_capabilities(): array
+{
+    return [
+        ['branding', 'Branding & Identity', 'Strategi merek, logo, dan aturan pemakaiannya, supaya tampilan brand sama di kemasan, kartu nama, sampai media sosial.', ['Logo', 'Brand guideline', 'Stationery']],
+        ['uiux',     'UI/UX Design',        'Antarmuka web dan aplikasi yang diuji ke pengguna sebelum diserahkan ke developer.', ['Landing page', 'Aplikasi mobile', 'Design system']],
+        ['webdev',   'Web Development',     'Front end dan back end dibangun dari desain yang sudah disetujui, sampai website online.', ['Front end', 'Back end', 'API & database']],
+        ['socmed',   'Social Media Design', 'Template konten yang konsisten dan mudah diedit tim Anda sendiri.', ['Template feed', 'Story', 'Highlight cover']],
+        ['motion',   'Motion & Video',      'Animasi logo, motion infografis, dan video pendek untuk iklan maupun konten organik.', ['Animasi logo', 'Infografis', 'Video pendek']],
+        ['print',    'Print & Packaging',   'Kemasan dan materi cetak yang siap produksi, sesuai standar percetakan.', ['Kemasan', 'Brosur', 'Merchandise']],
+    ];
+}
+
+/**
  * Pertanyaan umum (pertanyaan, jawaban) — satu sumber untuk beranda dan halaman kontak.
  */
 function site_faqs(): array
 {
     return [
-        ['Apakah konsultasi pertama gratis?','Ya, 100% gratis dan tanpa komitmen. Kami ingin memahami kebutuhan Anda terlebih dahulu sebelum memberikan penawaran.'],
-        ['Berapa lama proses pengerjaan?','Bergantung pada paket dan kompleksitas proyek — mulai dari 3 hari (Social Media Pack) hingga 14 hari (Full Brand System). Semua tertera di halaman layanan.'],
+        ['Apakah konsultasi pertama gratis?','Ya, gratis dan tidak mengikat. Di sesi ini kami memahami kebutuhan Anda dulu, baru menyusun penawaran.'],
+        ['Berapa lama proses pengerjaan?','Tergantung paket dan tingkat kerumitannya, mulai 3 hari untuk Social Media Pack sampai 14 hari untuk Full Brand System. Durasi tiap paket tertulis di halaman layanan.'],
         ['Bagaimana sistem pembayarannya?','Setelah lingkup dan harga disepakati, Anda menerima penawaran berisi instruksi pembayaran. Pembayaran penuh di awal sesuai penawaran, lalu dikonfirmasi tim kami sebelum pengerjaan dimulai.'],
         ['Apakah bisa revisi?','Ya. Jumlah revisi mengikuti paket dan rincian final dikonfirmasi sebelum pengerjaan. Revisi berlaku untuk penyesuaian konsep yang disetujui; perubahan arah atau penambahan lingkup di luar paket dikenakan biaya tambahan.'],
         ['Apakah ada garansi?','Kami memberikan garansi kesesuaian brief. Jika hasil belum sesuai brief yang disetujui, kami revisi sesuai ketentuan paket. Perubahan di luar brief dihitung sebagai lingkup tambahan.'],
-        ['Apakah bisa custom paket?','Tentu. Hubungi kami dan ceritakan kebutuhan spesifik Anda — kami akan siapkan penawaran yang disesuaikan.'],
+        ['Apakah bisa custom paket?','Bisa. Ceritakan kebutuhan Anda, lalu kami susun penawaran dengan lingkup yang disesuaikan.'],
     ];
 }

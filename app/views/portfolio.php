@@ -150,7 +150,7 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
       <span>Konsultasi awal<b>Gratis</b></span>
     </div>
     <h1>Karya dengan <span class="serif">cerita di baliknya.</span></h1>
-    <p>Setiap proyek dimulai dari percakapan, dibangun dengan proses yang terstruktur, dan diakhiri dengan hasil yang klien bangga miliki.</p>
+    <p>Tiap studi kasus mencatat masalah klien, apa yang kami kerjakan, dan hasilnya.</p>
     <?php if ($portfolioSampleCount): ?>
       <div class="pf-note">Label “Sampel” = konten contoh, bukan proyek klien asli</div>
     <?php endif; ?>
@@ -222,7 +222,7 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
     <div class="p-empty">
       <div class="eyebrow" style="justify-content:center">Portfolio</div>
       <h2>Portfolio segera hadir.</h2>
-      <p>Kami sedang menyiapkan studi kasus terbaru. Sementara itu, ceritakan proyek Anda — kami akan tunjukkan karya yang paling relevan.</p>
+      <p>Studi kasus sedang kami siapkan. Sementara itu, ceritakan proyek Anda dan kami kirimkan contoh karya yang paling dekat.</p>
       <a href="<?= e(site_wa_url('Halo BTMD, saya ingin melihat karya yang relevan dengan proyek saya.')) ?>"
          class="btn btn-primary" target="_blank" rel="noopener">Minta contoh karya →</a>
     </div>
@@ -234,7 +234,7 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
   <div class="cta-strip-inner reveal">
     <div>
       <h2>Proyek Anda bisa jadi<br>karya <em>selanjutnya</em>.</h2>
-      <p>Konsultasikan kebutuhan visual dan digital bisnis Anda. Gratis, tanpa komitmen, dan kami siap membantu.</p>
+      <p>Konsultasi awalnya gratis dan tidak mengikat. Ceritakan kebutuhannya, kami siapkan langkah dan estimasinya.</p>
     </div>
     <div class="cta-strip-btns">
       <a href="<?= e(site_start_project_url()) ?>" class="btn-cta-p" data-cta="portfolio-cta-start">Mulai Proyek →</a>

@@ -19,7 +19,7 @@ $sMeet  = site_setting('site_meeting_url');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= $isSent ? ($isSentProject ? 'Brief Terkirim' : 'Pesan Terkirim') : ($isProjectContext ? 'Mulai Proyek' : 'Kontak') ?> — BTMD</title>
-<meta name="description" content="Hubungi BTMD — konsultasi gratis untuk kebutuhan desain branding, UI/UX, social media, motion, dan web development Anda.">
+<meta name="description" content="Hubungi BTMD untuk konsultasi gratis soal branding, UI/UX, social media, motion, atau web development. Balasan kami targetkan ≤24 jam.">
 <link rel="canonical" href="<?= APP_URL ?>/contact">
 <?php if ($isSent): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -176,7 +176,7 @@ $sMeet  = site_setting('site_meeting_url');
     <h1><?= $isSent ? 'Terima kasih, <span class="serif">sudah kami terima.</span>' : 'Mari bicara tentang <span class="serif">proyek Anda.</span>' ?></h1>
     <p><?= $isSent
         ? 'Tim kami akan meninjau kebutuhan Anda dan menghubungi dalam ≤24 jam. Tidak perlu mengirim ulang.'
-        : 'Konsultasi pertama selalu gratis. Ceritakan kebutuhan Anda dan kami akan bantu menentukan solusi terbaik.' ?></p>
+        : 'Konsultasi pertama gratis. Isi formulir di bawah atau chat lewat WhatsApp, lalu kami bantu memilih paket atau menyusun penawaran khusus.' ?></p>
   </div>
 </section>
 
@@ -220,7 +220,7 @@ $sMeet  = site_setting('site_meeting_url');
     <a href="<?= e(site_wa_url('Halo BTMD, saya ingin konsultasi proyek')) ?>" class="wa-card" target="_blank" rel="noopener" data-cta="contact-wa">
       <div>
         <div class="wa-title">Lebih suka chat?</div>
-        <div class="wa-sub">Tanya dulu lewat WhatsApp — alternatif cepat</div>
+        <div class="wa-sub">Tanya dulu lewat WhatsApp, biasanya lebih cepat</div>
       </div>
       <span class="wa-arrow" aria-hidden="true">→</span>
     </a>
@@ -324,8 +324,8 @@ $sMeet  = site_setting('site_meeting_url');
     <div class="cf-title"><?= $isProjectContext ? 'Mulai proyek' : 'Kirim pesan' ?></div>
     <div class="cf-sub">
       <?= $isProjectContext
-          ? 'Isi brief singkat. Tim akan konfirmasi lingkup, timeline, dan biaya — target respons ≤24 jam.'
-          : 'Tiga langkah singkat — kami akan segera menghubungi Anda.' ?>
+          ? 'Isi brief singkat. Tim akan mengonfirmasi lingkup, timeline, dan biaya, dengan target balasan ≤24 jam.'
+          : 'Tiga bagian singkat. Balasan kami targetkan ≤24 jam.' ?>
     </div>
 
     <?php
@@ -532,7 +532,7 @@ $sMeet  = site_setting('site_meeting_url');
     <div class="reveal">
       <div class="eyebrow">Pertanyaan Umum</div>
       <h2 class="stitle">Sebelum menghubungi kami.</h2>
-      <p class="ssub">Tidak menemukan jawabannya? Tulis saja di form — tidak ada pertanyaan yang terlalu kecil.</p>
+      <p class="ssub">Pertanyaan lain bisa langsung ditulis di formulir di atas, sekecil apa pun.</p>
     </div>
     <div class="ct-faq-list reveal">
       <?php foreach (site_faqs() as $i => [$q, $a]): ?>
