@@ -230,10 +230,7 @@ class FinanceController
         $payment = $stmt->fetch();
 
         if (!$payment) {
-            http_response_code(404);
-            $title = 'Invoice Tidak Ditemukan';
-            require VIEW_PATH . '/partials/404.php';
-            exit;
+            abort(404, 'Invoice ini tidak ada atau pembayarannya sudah dihapus.');
         }
 
         // Belum lunas = tagihan; nomor invoice baru dibuat saat pembayaran disetujui (GET tidak menulis data).

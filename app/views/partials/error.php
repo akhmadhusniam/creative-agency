@@ -1,9 +1,13 @@
+<?php
+// Satu tampilan untuk semua status error. Dipanggil lewat abort(); variabel:
+// $status, $heading, $message, $detail (hanya terisi saat APP_DEBUG).
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>404 — Halaman Tidak Ditemukan | BTMD</title>
+<title><?= $status ?> — <?= e($heading) ?> | <?= e(APP_NAME) ?></title>
 <meta name="robots" content="noindex">
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
@@ -22,18 +26,31 @@ p{font-size:.95rem;color:#B7C7BC;line-height:1.8;margin-bottom:2.25rem;max-width
 .quick-links{margin-top:3rem;display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap}
 .quick-links a{font-family:var(--fm);font-size:.78rem;color:#8FA697;text-decoration:none;transition:color .15s}
 .quick-links a:hover{color:var(--accent)}
+.ref{font-size:.8rem;color:#8FA697;margin-top:-1.25rem}
+.ref code{font-family:var(--fm);color:var(--accent);letter-spacing:.08em}
+.debug{text-align:left;font-family:var(--fm);font-size:.72rem;color:#FCD9D6;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:1rem;margin:0 0 2rem;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body>
-<div class="bg-num" aria-hidden="true">404</div>
+<div class="bg-num" aria-hidden="true"><?= $status ?></div>
 <div class="content">
   <div class="icon" aria-hidden="true">◈</div>
-  <div class="label"><span class="label-line"></span>Error 404<span class="label-line"></span></div>
-  <h1>Halaman Tidak<br>Ditemukan</h1>
-  <p>Sepertinya halaman yang Anda cari sudah dipindahkan, dihapus, atau memang tidak pernah ada. Tidak masalah — kami bantu arahkan Anda.</p>
+  <div class="label"><span class="label-line"></span>Error <?= $status ?><span class="label-line"></span></div>
+  <h1><?= e($heading) ?></h1>
+  <p><?= e($message) ?></p>
+  <?php if ($status >= 500 || $status === 419): ?>
+    <p class="ref">Kode referensi <code><?= e(request_id()) ?></code> — sebutkan kode ini saat menghubungi kami.</p>
+  <?php endif; ?>
+  <?php if ($detail !== ''): ?>
+    <pre class="debug"><?= e($detail) ?></pre>
+  <?php endif; ?>
   <div class="actions">
-    <a href="<?= APP_URL ?>/" class="btn btn-accent">← Kembali ke Beranda</a>
-    <a href="<?= e(function_exists('site_wa_url') ? site_wa_url('Halo, saya butuh bantuan menemukan halaman di website BTMD.') : APP_URL . '/contact') ?>" class="btn-light" target="_blank" rel="noopener">💬 Tanya via WhatsApp</a>
+    <?php if ($status === 419): ?>
+      <a href="javascript:history.back()" class="btn btn-accent">← Kembali ke Formulir</a>
+    <?php else: ?>
+      <a href="<?= APP_URL ?>/" class="btn btn-accent">← Kembali ke Beranda</a>
+    <?php endif; ?>
+    <a href="<?= e(function_exists('site_wa_url') ? site_wa_url('Halo, saya mengalami error ' . $status . ' di website (kode ' . request_id() . ').') : APP_URL . '/contact') ?>" class="btn-light" target="_blank" rel="noopener">💬 Tanya via WhatsApp</a>
   </div>
   <div class="quick-links">
     <a href="<?= APP_URL ?>/services">Layanan</a>

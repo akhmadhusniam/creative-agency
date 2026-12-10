@@ -26,9 +26,9 @@ function db(): PDO
             ]);
         } catch (PDOException $e) {
             // Jangan tampilkan detail error ke user di production
-            error_log('DB Connection Error: ' . $e->getMessage());
-            http_response_code(500);
-            die(json_encode(['error' => 'Database connection failed.']));
+            error_log('[req ' . request_id() . '] DB Connection Error: ' . $e->getMessage());
+            // Tanpa $previous: trace PDO bisa memuat kredensial.
+            throw new HttpException(503, 'Database sedang tidak dapat dihubungi. Coba lagi dalam beberapa menit.');
         }
     }
     return $pdo;

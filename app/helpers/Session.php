@@ -143,8 +143,7 @@ class Session
     {
         self::requireLogin();
         if (!self::isAdmin()) {
-            http_response_code(403);
-            die('Akses ditolak.');
+            abort(403);
         }
     }
 
@@ -158,8 +157,7 @@ class Session
         $allowedRoles = (array) $roles;
         
         if (!in_array($userRole, $allowedRoles)) {
-            http_response_code(403);
-            die('Akses ditolak untuk role ini.');
+            abort(403, 'Halaman ini hanya untuk role tertentu dan tidak tersedia untuk akun Anda.');
         }
     }
 
@@ -175,8 +173,7 @@ class Session
         }
         
         if (!RolePermission::can($permission)) {
-            http_response_code(403);
-            die('Tidak memiliki permission untuk aksi ini.');
+            abort(403);
         }
     }
 }

@@ -68,8 +68,7 @@ class DesignerController
 
         // Cek apakah designer ini memiliki akses ke order ini
         if (!RolePermission::canAccessOrder($id)) {
-            http_response_code(403);
-            die('Anda tidak memiliki akses ke pesanan ini.');
+            abort(403, 'Pesanan ini tidak ditugaskan kepada Anda.');
         }
 
         $order = $this->db->prepare('
@@ -158,8 +157,7 @@ class DesignerController
         $stmt->execute([$id, Session::userId()]);
         $order = $stmt->fetch();
         if (!$order) {
-            http_response_code(403);
-            die('Anda tidak memiliki akses mengubah pesanan ini.');
+            abort(403, 'Anda tidak bisa mengubah pesanan yang tidak ditugaskan kepada Anda.');
         }
         return $order;
     }

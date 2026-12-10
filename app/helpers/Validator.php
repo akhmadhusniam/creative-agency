@@ -68,7 +68,9 @@ class Validator
 
 function redirect(string $url): never
 {
-    header('Location: ' . $url);
+    // Post/Redirect/Get: setelah POST pakai 303 agar browser memuat tujuan dengan GET.
+    $status = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' ? 303 : 302;
+    header('Location: ' . $url, true, $status);
     exit;
 }
 
@@ -231,9 +233,8 @@ function csrfField(): string
 function verifyCsrf(): void
 {
     $token = $_POST['csrf_token'] ?? '';
-    if (!hash_equals(csrfToken(), $token)) {
-        http_response_code(419);
-        die('CSRF token mismatch.');
+    if (!is_string($token) || !hash_equals(csrfToken(), $token)) {
+        csrf_expired();
     }
 }
 

@@ -95,9 +95,7 @@ class PageController
         $service = $stmt->fetch();
 
         if (!$service) {
-            http_response_code(404);
-            require VIEW_PATH . '/partials/404.php';
-            return;
+            abort(404, 'Layanan ini tidak ada atau sedang tidak ditawarkan.');
         }
 
         $features = $this->db->prepare(
@@ -142,10 +140,7 @@ class PageController
         $portfolio = $stmt->fetch();
 
         if (!$portfolio) {
-            http_response_code(404);
-            $title = 'Karya Tidak Ditemukan';
-            require VIEW_PATH . '/partials/404.php';
-            return;
+            abort(404, 'Karya ini tidak ada atau belum dipublikasikan.');
         }
 
         // Daftar layanan yang dipakai (dipisah koma di database)

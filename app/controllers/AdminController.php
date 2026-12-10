@@ -1044,10 +1044,7 @@ class AdminController
         $message = $stmt->fetch();
 
         if (!$message) {
-            http_response_code(404);
-            $title = 'Pesan Tidak Ditemukan';
-            require VIEW_PATH . '/partials/404.php';
-            exit;
+            abort(404, 'Pesan ini tidak ada atau sudah dihapus.');
         }
 
         if (!$message['is_read']) {
