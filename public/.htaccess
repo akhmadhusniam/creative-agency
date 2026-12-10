@@ -8,8 +8,7 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 
 # Keamanan: blokir akses file sensitif
 <FilesMatch "\.(env|sql|log|sh|bak|config)$">
-    Order Allow,Deny
-    Deny from all
+    Require all denied
 </FilesMatch>
 
 # Blokir akses ke folder internal (uploads/ tetap publik; eksekusi PHP di dalamnya

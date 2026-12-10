@@ -48,7 +48,7 @@ define('MAX_UPLOAD_MB',    10);
 define('ALLOWED_IMAGES',   ['jpg','jpeg','png','webp','gif']);
 
 // Mail
-define('MAIL_FROM',      getenv('MAIL_FROM')      ?: 'no-reply@creativeagency.id');
+define('MAIL_FROM',      getenv('MAIL_FROM')      ?: 'no-reply@' . parse_url(APP_URL, PHP_URL_HOST));
 define('MAIL_FROM_NAME', getenv('MAIL_FROM_NAME') ?: APP_NAME);
 
 // Error reporting

@@ -64,8 +64,12 @@ DB_NAME=creative_agency
 DB_USER=root
 DB_PASS=
 
-MAIL_FROM=no-reply@creativeagency.id
+# Pakai domain situs sendiri; kosongkan = no-reply@<host APP_URL>
+MAIL_FROM=no-reply@domainanda.com
 MAIL_FROM_NAME=BTMD
+
+# 2FA saat login: 0 = mati (sementara), 1 = aktif (wajib untuk owner/admin)
+TWOFA_ENABLED=0
 ```
 
 ### 2. Import Database
@@ -121,8 +125,8 @@ php -r "echo password_hash('PasswordKuatAnda', PASSWORD_BCRYPT, ['cost' => 12]),
 mysql -u root -p creative_agency -e "UPDATE users SET password='<hash di atas>', email='email@anda.com' WHERE email='admin@creativeagency.id'"
 ```
 
-Saat login pertama, owner wajib memasang 2FA. Login atau kode 2FA yang salah 5 kali
-berturut-turut mengunci akun selama 15 menit.
+Bila `TWOFA_ENABLED=1`, owner wajib memasang 2FA saat login pertama. Login atau kode 2FA
+yang salah 5 kali berturut-turut mengunci akun selama 15 menit.
 
 ### Akun contoh (khusus development lokal)
 
@@ -140,6 +144,10 @@ memberi admin password `Admin@1234`. **Jangan dijalankan di production** — pas
 Staff dan klien masuk lewat **satu halaman** di **`/login`**. Setelah autentikasi
 (termasuk 2FA bila aktif), pengguna diarahkan otomatis ke dashboard sesuai role.
 Route lama `/admin/login` dialihkan otomatis ke `/login`.
+
+> **Status saat ini: 2FA dimatikan** (`TWOFA_ENABLED=0`). Login selesai setelah
+> email + password benar, untuk semua role. Set `TWOFA_ENABLED=1` di `.env` untuk
+> menyalakan lagi aturan di bawah ini. Sangat disarankan sebelum situs dipakai publik.
 
 - **2FA (TOTP) wajib untuk role `owner` dan `admin`.** Saat login pertama, akun
   dipaksa melakukan enrolment: scan QR (Google Authenticator / Authy / Microsoft
@@ -167,7 +175,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Skema database lengkap (users, services, orders, payments, portfolio, testimonials)
 - [x] Router sederhana tanpa framework
 - [x] Format Rupiah
-- [x] Login tunggal untuk klien & staff (`/login`) + 2FA (TOTP) untuk owner/admin, dengan kode pemulihan
+- [x] Login tunggal untuk klien & staff (`/login`) + 2FA (TOTP) untuk owner/admin, dengan kode pemulihan (bisa dimatikan via `TWOFA_ENABLED`)
 - [x] Halaman portfolio dengan filter kategori + halaman studi kasus (`/portfolio/{slug}`)
 - [x] CRUD portfolio di admin (tambah, edit, upload cover, publikasi/draft, hapus)
 - [x] SEO portfolio: canonical, Open Graph/Twitter Card, JSON-LD, dan entri sitemap
@@ -195,7 +203,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - Folder di luar `public/` tidak bisa diakses langsung
 - Prepared statements PDO pada semua query
 - Satu halaman login (`/login`) untuk semua role; hak akses dibedakan per role setelah autentikasi
-- 2FA TOTP wajib untuk owner/admin + kode pemulihan sekali pakai (ter-hash)
+- 2FA TOTP untuk owner/admin + kode pemulihan sekali pakai (ter-hash); aktif bila `TWOFA_ENABLED=1`
 - Akun dikunci 15 menit setelah 5 kali gagal login/2FA
 - Self-check logika keamanan: `php tests/selfcheck.php`
 
