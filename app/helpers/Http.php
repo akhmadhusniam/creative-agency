@@ -47,6 +47,7 @@ function http_error_copy(int $status): array
 {
     return [
         400 => ['Permintaan Tidak Valid', 'Data yang dikirim tidak bisa kami proses. Periksa kembali isian Anda lalu coba lagi.'],
+        401 => ['Sesi Berakhir', 'Silakan masuk kembali untuk melanjutkan.'],
         403 => ['Akses Ditolak', 'Akun Anda tidak memiliki izin untuk membuka halaman atau menjalankan aksi ini.'],
         404 => ['Halaman Tidak Ditemukan', 'Sepertinya halaman yang Anda cari sudah dipindahkan, dihapus, atau memang tidak pernah ada.'],
         405 => ['Metode Tidak Diizinkan', 'Alamat ini ada, tetapi tidak menerima cara akses yang dipakai. Buka lewat tombol atau tautan di situs.'],

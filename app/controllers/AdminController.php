@@ -69,8 +69,6 @@ class AdminController
         ')->fetchAll();
 
         $title = 'Admin Dashboard';
-        $unreadCount = NotificationHelper::unreadCount(Session::userId());
-        $recentNotifications = NotificationHelper::recent(Session::userId());
         require VIEW_PATH . '/admin/dashboard.php';
     }
 
@@ -1007,7 +1005,7 @@ class AdminController
         $stmt->execute($params);
         $messages = $stmt->fetchAll();
 
-        $unreadCount = $this->db->query('SELECT COUNT(*) FROM messages WHERE is_read = 0')->fetchColumn();
+        $unreadMessages = $this->db->query('SELECT COUNT(*) FROM messages WHERE is_read = 0')->fetchColumn();
 
         $title = 'Pesan Masuk';
         require VIEW_PATH . '/admin/messages.php';

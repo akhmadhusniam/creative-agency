@@ -396,7 +396,7 @@ $sMeet  = site_setting('site_meeting_url');
       <div class="alert alert-error" role="alert">Periksa kembali field yang ditandai di bawah.</div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= APP_URL ?>/contact" id="contact-form">
+    <form method="POST" action="<?= APP_URL ?>/contact" id="contact-form" data-async="#form-konsultasi">
       <?= csrfField() ?>
       <!-- Honeypot anti-spam: tersembunyi dari pengunjung & pembaca layar; bot biasanya mengisinya. -->
       <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">
@@ -515,8 +515,8 @@ $sMeet  = site_setting('site_meeting_url');
       </fieldset>
 
       <button type="submit" class="btn-submit" id="btn-submit" data-cta="contact-submit">
-        <span id="btn-text"><?= $isProjectContext ? 'Kirim brief' : 'Kirim pesan' ?></span>
-        <span id="btn-loader" style="display:none">Mengirim...</span>
+        <span id="btn-text" data-busy-hide><?= $isProjectContext ? 'Kirim brief' : 'Kirim pesan' ?></span>
+        <span id="btn-loader" data-busy-show hidden>Mengirim...</span>
       </button>
       <p class="form-privacy">Dengan mengirim pesan, Anda menyetujui bahwa data Anda digunakan untuk keperluan komunikasi. Kami tidak menjual atau membagikan data Anda kepada pihak ketiga.</p>
     </form>
@@ -548,13 +548,6 @@ $sMeet  = site_setting('site_meeting_url');
 <?php require VIEW_PATH . '/partials/footer.php'; ?>
 
 <script>
-// Submit loading state
-document.getElementById('contact-form')?.addEventListener('submit', function () {
-  document.getElementById('btn-submit').disabled = true;
-  document.getElementById('btn-text').style.display = 'none';
-  document.getElementById('btn-loader').style.display = 'inline';
-});
-
 // ── Sesuaikan field yang tampil berdasarkan jenis kebutuhan ──
 const inquiryRadios = document.querySelectorAll('input[name="inquiry_type"]');
 const subjectGroup  = document.getElementById('subject-group');
@@ -597,5 +590,6 @@ if (inquiryRadios.length && subjectGroup && budgetGroup && subjectField && bodyL
 </script>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>
 <?php require VIEW_PATH . '/partials/nav-script.php'; ?>
+<script src="<?= APP_URL ?>/js/app.js" defer></script>
 </body>
 </html>

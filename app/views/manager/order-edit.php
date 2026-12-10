@@ -36,11 +36,11 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
     <div class="card-head"><h2>Tinjau hasil</h2></div>
     <div class="review">
       <p>Setujui bila hasil sudah sesuai brief — klien dan designer akan diberi tahu.</p>
-      <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve">
+      <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="approve">
         <button type="submit" class="btn btn-accent">Setujui — tandai selesai</button>
       </form>
-      <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve">
+      <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="reject">
         <button type="submit" class="btn btn-danger">Minta revisi</button>
       </form>
@@ -48,7 +48,7 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
   </div>
 <?php endif; ?>
 
-<form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/update" class="card">
+<form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/update" class="card" data-async>
   <?= csrfField() ?>
   <div class="card-head"><h2>Penugasan &amp; jadwal</h2></div>
   <div class="form-grid">

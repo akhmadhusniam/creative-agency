@@ -46,14 +46,14 @@ $today = date('Y-m-d');
         </div>
 
         <?php if ($cancelled): ?>
-          <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/fail">
+          <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/fail" data-async>
             <?= csrfField() ?>
             <p class="warn">Pesanan ini sudah dibatalkan — tagihannya tidak bisa disetujui. Tandai gagal agar tidak terhitung lagi.</p>
             <div class="field full"><label for="fn-<?= $pid ?>">Catatan</label><input id="fn-<?= $pid ?>" name="notes" maxlength="1000" value="Pesanan dibatalkan"></div>
             <div class="acts"><button type="submit" class="btn btn-danger">Tandai gagal</button></div>
           </form>
         <?php else: ?>
-          <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/approve">
+          <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/approve" data-async>
             <?= csrfField() ?>
             <div class="field">
               <label for="m-<?= $pid ?>">Metode <span class="req">*</span></label>

@@ -43,13 +43,13 @@ $info = [
   <div class="card-head"><h2>Langkah berikutnya</h2></div>
   <div class="step-actions">
     <?php if (in_array($order['status'], ['confirmed', 'revision'], true)): ?>
-      <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/status">
+      <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/status" data-async>
         <?= csrfField() ?>
         <input type="hidden" name="status" value="in_progress">
         <button type="submit" class="btn btn-primary"><?= $order['status'] === 'revision' ? 'Mulai revisi' : 'Mulai kerjakan' ?></button>
       </form>
     <?php elseif ($order['status'] === 'in_progress'): ?>
-      <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/submit">
+      <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/submit" data-async>
         <?= csrfField() ?>
         <button type="submit" class="btn btn-accent">Selesai — minta review manager</button>
       </form>

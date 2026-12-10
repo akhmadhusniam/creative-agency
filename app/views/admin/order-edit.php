@@ -30,7 +30,7 @@ require VIEW_PATH . '/partials/admin-nav.php'; // flash 'error' ditampilkan shel
       <div class="info-item"><strong>Dibuat</strong><?= date('d M Y', strtotime($order['created_at'])) ?></div>
     </div>
 
-    <form method="POST" action="<?= APP_URL ?>/admin/orders/<?= (int) $order['id'] ?>/update">
+    <form method="POST" action="<?= APP_URL ?>/admin/orders/<?= (int) $order['id'] ?>/update" data-async>
       <?= csrfField() ?>
 
       <div class="form-section">

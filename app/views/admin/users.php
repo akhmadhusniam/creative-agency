@@ -54,7 +54,7 @@ $me      = (int) Session::userId();
                   <div class="acts">
                     <a href="<?= APP_URL ?>/admin/users/<?= (int) $u['id'] ?>/edit" class="btn btn-sm">Edit</a>
                     <?php if (!$isSelf): ?>
-                      <form method="POST" action="<?= APP_URL ?>/admin/users/<?= (int) $u['id'] ?>/toggle" onsubmit="return confirm(<?= e(json_encode(($u['is_active'] ? 'Nonaktifkan ' : 'Aktifkan kembali ') . $u['name'] . '?')) ?>)">
+                      <form method="POST" action="<?= APP_URL ?>/admin/users/<?= (int) $u['id'] ?>/toggle" data-async onsubmit="return confirm(<?= e(json_encode(($u['is_active'] ? 'Nonaktifkan ' : 'Aktifkan kembali ') . $u['name'] . '?')) ?>)">
                         <?= csrfField() ?>
                         <button type="submit" class="btn btn-sm <?= $u['is_active'] ? 'btn-danger' : 'btn-ghost' ?>"><?= $u['is_active'] ? 'Nonaktifkan' : 'Aktifkan' ?></button>
                       </form>

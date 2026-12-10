@@ -16,6 +16,9 @@ class NotificationController
     {
         Session::start();
         if (!Session::isLoggedIn()) {
+            if (wants_json()) {
+                abort(401); // polling dari tab lama: jawab JSON, jangan redirect ke halaman login
+            }
             redirect(APP_URL . '/login');
         }
     }
@@ -27,6 +30,12 @@ class NotificationController
         $userRole = Session::userRole();
         $title = 'Notifikasi';
         require VIEW_PATH . '/notifications/index.php';
+    }
+
+    /** Jumlah notifikasi belum dibaca, untuk polling lonceng (public/js/app.js). */
+    public function unread(): void
+    {
+        json_response(['unread' => NotificationHelper::unreadCount(Session::userId())]);
     }
 
     public function markRead(int $id): void

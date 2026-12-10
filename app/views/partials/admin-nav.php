@@ -19,6 +19,10 @@ $adminNav = $adminNav ?? [ // view role lain (mis. designer) bisa mengirim menu 
 $navBadges = $navBadges ?? []; // mis. ['messages' => 3]
 $userName  = Session::get('user_name') ?: 'Pengguna';
 $initials  = strtoupper(implode('', array_map(static fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($userName)), 0, 2))));
+// Lonceng notifikasi tampil di semua halaman portal (data bisa sudah disiapkan controller).
+require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
+$unreadCount         ??= NotificationHelper::unreadCount(Session::userId());
+$recentNotifications ??= NotificationHelper::recent(Session::userId());
 $successMsg = Session::getFlash('success');
 $errorMsg   = Session::getFlash('error');
 ?>
@@ -28,6 +32,7 @@ $errorMsg   = Session::getFlash('error');
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($pageTitle) ?> — <?= e($shellLabel ?? 'Admin') ?></title>
+<script src="<?= APP_URL ?>/js/app.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">

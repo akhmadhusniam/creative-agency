@@ -36,8 +36,6 @@ class ClientController
         $orders = $orders->fetchAll();
 
         $title = 'Dashboard';
-        $unreadCount = NotificationHelper::unreadCount($userId);
-        $recentNotifications = NotificationHelper::recent($userId);
         require VIEW_PATH . '/client/dashboard.php';
     }
 

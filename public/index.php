@@ -91,6 +91,7 @@ $routes = [
         '/admin/messages'        => ['AdminController', 'messages'],
         '/admin/messages/{id}'   => ['AdminController', 'viewMessage'],
         '/notifications'        => ['NotificationController', 'index'],
+        '/notifications/unread' => ['NotificationController', 'unread'],
 
         '/designer/dashboard' => ['DesignerController','dashboard'],
         '/designer/orders/{id}' => ['DesignerController','viewOrder'],

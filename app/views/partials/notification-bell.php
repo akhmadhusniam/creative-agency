@@ -28,7 +28,7 @@ $recentNotifications = $recentNotifications ?? [];
 .notif-footer a{font-size:.78rem;font-weight:600;color:var(--ink,#0C3B2B)}
 </style>
 
-<details class="notif-bell">
+<details class="notif-bell" data-poll="<?= APP_URL ?>/notifications/unread">
   <summary aria-label="Notifikasi">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
     <?php if ($unreadCount > 0): ?>
@@ -39,7 +39,7 @@ $recentNotifications = $recentNotifications ?? [];
     <div class="notif-panel-head">
       <strong>Notifikasi</strong>
       <?php if ($unreadCount > 0): ?>
-        <form action="<?= APP_URL ?>/notifications/read-all" method="POST">
+        <form action="<?= APP_URL ?>/notifications/read-all" method="POST" data-async>
           <?= csrfField() ?>
           <button type="submit">Tandai semua dibaca</button>
         </form>
