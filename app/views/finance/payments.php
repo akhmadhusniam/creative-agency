@@ -43,6 +43,11 @@ $today = date('Y-m-d');
           <div class="meta"><?= e($p['client_name']) ?> · <?= e($p['service_name']) ?><br>Tagihan dibuat <?= date('d M Y', strtotime($p['created_at'])) ?></div>
           <div class="amount"><?= formatRupiah((float) $p['amount']) ?></div>
           <a href="<?= APP_URL ?>/finance/invoice/<?= $pid ?>" target="_blank" class="meta">Lihat tagihan ↗</a>
+          <?php if (!empty($p['proof_path'])): ?>
+            <br><a href="<?= APP_URL ?>/finance/payments/<?= $pid ?>/proof" target="_blank" rel="noopener" class="meta"><b>Bukti transfer klien ↗</b> · <?= date('d M Y H:i', strtotime($p['proof_uploaded_at'])) ?></a>
+          <?php else: ?>
+            <br><span class="meta">Belum ada bukti transfer dari klien.</span>
+          <?php endif; ?>
         </div>
 
         <?php if ($cancelled): ?>

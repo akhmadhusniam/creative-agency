@@ -180,6 +180,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] CRUD portfolio di admin (tambah, edit, upload cover, publikasi/draft, hapus)
 - [x] SEO portfolio: canonical, Open Graph/Twitter Card, JSON-LD, dan entri sitemap
 - [x] Statistik publik dihitung dari database (`site_stats()`) — tanpa klaim 150+/98%/5★ hardcoded
+- [x] Detail pesanan klien (`/dashboard/orders/{id}`): progres, tagihan/invoice, upload bukti transfer (disimpan privat di `storage/`, dicek finance) — DB lama: jalankan ulang `database/migrations.sql`
 
 ## Roadmap Selanjutnya
 

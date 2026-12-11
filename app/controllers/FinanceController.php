@@ -194,6 +194,12 @@ class FinanceController
         redirect($back);
     }
 
+    public function proof(int $id): void
+    {
+        Session::requirePermission('view_all_payments');
+        send_payment_proof($this->findPayment($id)['proof_path']);
+    }
+
     private function findPayment(int $id): array
     {
         $stmt = $this->db->prepare('

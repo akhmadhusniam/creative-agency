@@ -24,7 +24,7 @@ require VIEW_PATH . '/client/_shell.php';
         <tbody>
           <?php foreach ($orders as $o): $pay = $o['payment_status'] ?? ''; ?>
             <tr>
-              <td><b><?= e($o['order_code'] ?? '-') ?></b></td>
+              <td><a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $o['id'] ?>"><b><?= e($o['order_code'] ?? '-') ?></b></a></td>
               <td><?= e($o['service_name'] ?? '-') ?></td>
               <td><?= formatRupiah((float) ($o['total'] ?? 0)) ?></td>
               <td><?= $pay !== '' ? '<span class="badge badge-' . e($pay) . '">' . e($pay === 'paid' ? 'Lunas' : $pay) . '</span>' : '<span class="num">—</span>' ?></td>

@@ -8,6 +8,7 @@ require_once ROOT_PATH . '/app/helpers/Session.php';
 require_once ROOT_PATH . '/app/helpers/Validator.php';
 require_once ROOT_PATH . '/app/models/User.php';
 require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
+require_once ROOT_PATH . '/app/helpers/AuditLog.php';
 
 class ClientController
 {
@@ -56,6 +57,95 @@ class ClientController
 
         $title = 'Pesanan Saya';
         require VIEW_PATH . '/client/orders.php';
+    }
+
+    public function orderDetail(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        $order = $this->ownOrder($id);
+        $title = 'Pesanan ' . $order['order_code'];
+        require VIEW_PATH . '/client/order-detail.php';
+    }
+
+    public function invoice(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        $order = $this->ownOrder($id);
+        if (empty($order['payment_id'])) {
+            abort(404, 'Tagihan untuk pesanan ini belum dibuat.');
+        }
+        $stmt = $this->db->prepare('SELECT * FROM payments WHERE id = ?');
+        $stmt->execute([$order['payment_id']]);
+        // Kolom yang dipakai finance/invoice.php, diisi dari pesanan milik klien sendiri.
+        $payment = $stmt->fetch() + [
+            'order_code' => $order['order_code'], 'brief' => $order['brief'], 'service_name' => $order['service_name'],
+            'client_name' => $order['client_name'], 'client_email' => $order['client_email'], 'client_phone' => $order['client_phone'],
+        ];
+        $title = $payment['status'] === 'paid' ? 'Invoice ' . $payment['invoice_number'] : 'Tagihan ' . $order['order_code'];
+        require VIEW_PATH . '/finance/invoice.php';
+    }
+
+    public function uploadProof(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        verifyCsrf();
+        $order = $this->ownOrder($id);
+        $back  = APP_URL . '/dashboard/orders/' . $id;
+
+        if (($order['payment_status'] ?? '') !== 'pending' || $order['status'] === 'cancelled') {
+            Session::flash('error', 'Bukti transfer hanya bisa diunggah untuk tagihan yang masih menunggu pembayaran.');
+            redirect($back);
+        }
+        $upload = store_payment_proof($_FILES['proof'] ?? null);
+        if ($upload['error'] !== null) {
+            Session::flash('error', $upload['error']);
+            redirect($back);
+        }
+
+        // Status dicek lagi di UPDATE: finance bisa saja menyetujui tagihan saat file sedang diunggah.
+        $stmt = $this->db->prepare('UPDATE payments SET proof_path = ?, proof_uploaded_at = NOW() WHERE id = ? AND status = "pending"');
+        $stmt->execute([$upload['path'], $order['payment_id']]);
+        if ($stmt->rowCount() !== 1) {
+            @unlink(ROOT_PATH . '/storage/' . $upload['path']);
+            Session::flash('error', 'Status tagihan sudah berubah. Muat ulang halaman ini.');
+            redirect($back);
+        }
+        if ($old = payment_proof_file($order['proof_path'])) {
+            @unlink($old);
+        }
+
+        $approvers = $this->db->query('SELECT id FROM users WHERE is_active = 1 AND role IN ("finance", "admin", "owner")')->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($approvers as $userId) {
+            NotificationHelper::notify((int) $userId, 'Bukti transfer masuk', "Klien mengunggah bukti transfer untuk order {$order['order_code']}.", 'payment', 'payment', (int) $order['payment_id']);
+        }
+        logAudit('payment', (int) $order['payment_id'], 'upload_proof', ['order_code' => $order['order_code']]);
+
+        Session::flash('success', 'Bukti transfer terkirim. Finance akan mengonfirmasi pembayaran Anda.');
+        redirect($back);
+    }
+
+    public function proof(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        send_payment_proof($this->ownOrder($id)['proof_path']);
+    }
+
+    /** Pesanan milik klien yang login; pesanan orang lain = 404 agar ID tidak bisa ditebak. */
+    private function ownOrder(int $id): array
+    {
+        $stmt = $this->db->prepare('
+            SELECT o.*, s.name AS service_name, s.slug AS service_slug,
+                   u.name AS client_name, u.email AS client_email, u.phone AS client_phone,
+                   p.id AS payment_id, p.status AS payment_status, p.amount AS payment_amount,
+                   p.proof_path, p.proof_uploaded_at
+            FROM orders o
+            JOIN services s ON o.service_id = s.id
+            JOIN users u ON o.user_id = u.id
+            LEFT JOIN payments p ON p.order_id = o.id
+            WHERE o.id = ? AND o.user_id = ?
+        ');
+        $stmt->execute([$id, Session::userId()]);
+        return $stmt->fetch() ?: abort(404, 'Pesanan tidak ditemukan.');
     }
 
     public function profile(): void

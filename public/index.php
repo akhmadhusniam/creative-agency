@@ -68,6 +68,10 @@ $routes = [
 
         '/dashboard'          => ['ClientController', 'dashboard'],
         '/dashboard/orders'   => ['ClientController', 'orders'],
+        '/dashboard/orders/{id}' => ['ClientController', 'orderDetail'],
+        '/dashboard/orders/{id}/invoice' => ['ClientController', 'invoice'],
+        '/dashboard/orders/{id}/proof'   => ['ClientController', 'proof'],
+        '/finance/payments/{id}/proof'   => ['FinanceController', 'proof'],
         '/dashboard/profile'  => ['ClientController', 'profile'],
 
         '/admin'              => ['AdminController',  'dashboard'],
@@ -139,6 +143,7 @@ $routes = [
         '/manager/orders/{id}/approve' => ['ManagerController','approveOrder'],
 
         '/dashboard/profile'  => ['ClientController', 'updateProfile'],
+        '/dashboard/orders/{id}/proof' => ['ClientController', 'uploadProof'],
     ],
 ];
 

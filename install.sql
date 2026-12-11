@@ -350,6 +350,9 @@ ALTER TABLE payments ADD COLUMN IF NOT EXISTS invoice_number VARCHAR(50) DEFAULT
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS paid_date DATETIME DEFAULT NULL AFTER invoice_number;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS approver_id INT UNSIGNED DEFAULT NULL AFTER paid_date;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT NULL AFTER approver_id;
+-- Bukti transfer dari klien; file di storage/ (privat), bukan public/uploads.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS proof_path VARCHAR(255) DEFAULT NULL AFTER notes;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS proof_uploaded_at DATETIME DEFAULT NULL AFTER proof_path;
 
 -- Foreign key untuk approver
 ALTER TABLE payments DROP FOREIGN KEY IF EXISTS fk_payments_approver_id;

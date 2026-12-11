@@ -89,7 +89,7 @@ class NotificationHelper
 
         return match ($notification['related_entity_type']) {
             'order' => match ($userRole) {
-                'client'   => APP_URL . '/dashboard',
+                'client'   => APP_URL . '/dashboard/orders/' . $id,
                 'designer' => APP_URL . '/designer/orders/' . $id,
                 'manager'  => APP_URL . '/manager/orders/' . $id . '/edit',
                 'admin', 'owner' => APP_URL . '/admin/orders',

@@ -5,6 +5,7 @@
 *.log
 storage/*
 !storage/.gitkeep
+!storage/.htaccess
 
 # Uploads (file user-generated)
 public/uploads/*

@@ -38,7 +38,7 @@ foreach ($orders as $o) {
         <tbody>
           <?php foreach (array_slice($orders, 0, 5) as $o): ?>
             <tr>
-              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $o['id'] ?>"><b><?= e($o['order_code']) ?></b></a></td>
               <td><?= e($o['service_name'] ?? '-') ?></td>
               <td><?= formatRupiah((float) $o['total']) ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>

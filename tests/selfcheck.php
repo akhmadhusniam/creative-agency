@@ -106,4 +106,17 @@ check(staffChangeError('owner', 1, ['id' => 7, 'role' => 'client', 'name' => 'K'
 check(staffFieldsError(['department' => 'Design', 'hire_date' => '2026-01-31']) === null, 'isian staf valid');
 check(staffFieldsError(['hire_date' => '2026-02-31']) !== null, 'tanggal mulai kerja tidak ada ditolak');
 
+// --- Bukti transfer: hanya file di storage/payment-proofs dengan nama buatan sistem ---
+define('ROOT_PATH', sys_get_temp_dir() . '/btmd-selfcheck-' . bin2hex(random_bytes(4)));
+require $root . '/app/helpers/Http.php';
+mkdir(ROOT_PATH . '/storage/payment-proofs', 0777, true);
+file_put_contents(ROOT_PATH . '/storage/payment-proofs/20261211-ab12.pdf', '%PDF');
+file_put_contents(ROOT_PATH . '/storage/secret.txt', 'x');
+check(payment_proof_file('payment-proofs/20261211-ab12.pdf') !== null, 'bukti yang sah ditemukan');
+foreach ([null, '', 'payment-proofs/../secret.txt', '../storage/secret.txt', 'payment-proofs/x.php', 'payment-proofs/20261211-ab12.pdf/', 'payment-proofs/missing-00.pdf'] as $bad) {
+    check(payment_proof_file($bad) === null, 'path bukti ditolak: ' . var_export($bad, true));
+}
+array_map('unlink', [ROOT_PATH . '/storage/payment-proofs/20261211-ab12.pdf', ROOT_PATH . '/storage/secret.txt']);
+rmdir(ROOT_PATH . '/storage/payment-proofs'); rmdir(ROOT_PATH . '/storage'); rmdir(ROOT_PATH);
+
 echo "OK: $checks cek lolos\n";

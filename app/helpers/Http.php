@@ -151,3 +151,64 @@ function csrf_expired(): never
     Session::flash('error', 'Sesi formulir kedaluwarsa demi keamanan. Isian Anda sudah dipulihkan, silakan kirim ulang.');
     redirect($back);
 }
+
+// Bukti transfer: tipe diambil dari isi file (finfo), bukan dari nama/ekstensi kiriman klien.
+const PROOF_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+
+/**
+ * Simpan bukti transfer ke storage/payment-proofs (di luar web root).
+ *
+ * @return array{path: ?string, error: ?string}
+ */
+function store_payment_proof(?array $file): array
+{
+    if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
+        return ['path' => null, 'error' => 'Pilih file bukti transfer dulu.'];
+    }
+    if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['error'] === UPLOAD_ERR_FORM_SIZE || $file['size'] > MAX_UPLOAD_MB * 1024 * 1024) {
+        return ['path' => null, 'error' => 'Ukuran file melebihi ' . MAX_UPLOAD_MB . ' MB.'];
+    }
+    if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        return ['path' => null, 'error' => 'Upload gagal. Coba lagi.'];
+    }
+    $ext = PROOF_TYPES[(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])] ?? null;
+    if ($ext === null) {
+        return ['path' => null, 'error' => 'Format harus JPG, PNG, WEBP, atau PDF.'];
+    }
+
+    $dir = ROOT_PATH . '/storage/payment-proofs';
+    if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
+        return ['path' => null, 'error' => 'Folder upload tidak dapat dibuat.'];
+    }
+    $name = date('Ymd') . '-' . bin2hex(random_bytes(8)) . '.' . $ext;
+    if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
+        return ['path' => null, 'error' => 'File gagal disimpan di server.'];
+    }
+    return ['path' => 'payment-proofs/' . $name, 'error' => null];
+}
+
+/** Path absolut file bukti, atau null bila path tidak sah / file hilang. */
+function payment_proof_file(?string $path): ?string
+{
+    if (!$path || !preg_match('#^payment-proofs/[0-9a-f-]+\.(jpg|png|webp|pdf)$#', $path)) {
+        return null;
+    }
+    $full = ROOT_PATH . '/storage/' . $path;
+    return is_file($full) ? $full : null;
+}
+
+/** Kirim file privat ke browser yang sudah lolos cek akses. */
+function send_payment_proof(?string $path): never
+{
+    $full = payment_proof_file($path) ?? abort(404, 'Bukti transfer tidak ditemukan.');
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    header('Content-Type: ' . array_search(pathinfo($full, PATHINFO_EXTENSION), PROOF_TYPES, true));
+    header('Content-Length: ' . filesize($full));
+    header('Content-Disposition: inline; filename="' . basename($full) . '"');
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: private, no-store');
+    readfile($full);
+    exit;
+}
