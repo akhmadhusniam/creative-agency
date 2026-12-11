@@ -152,31 +152,35 @@ function csrf_expired(): never
     redirect($back);
 }
 
-// Bukti transfer: tipe diambil dari isi file (finfo), bukan dari nama/ekstensi kiriman klien.
-const PROOF_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+// Tipe file diambil dari isi file (finfo), bukan dari nama/ekstensi kiriman pengguna.
+const PROOF_TYPES  = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
+const AVATAR_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+const AVATAR_MAX_MB = 2;
 
 /**
- * Simpan bukti transfer ke storage/payment-proofs (di luar web root).
+ * Simpan file upload ke $base/$subdir dengan nama acak. Path hasil relatif ke $base.
  *
+ * @param array<string,string> $types mime => ekstensi yang diizinkan
  * @return array{path: ?string, error: ?string}
  */
-function store_payment_proof(?array $file): array
+function store_upload(?array $file, string $base, string $subdir, array $types, int $maxMb): array
 {
     if (!$file || ($file['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) {
-        return ['path' => null, 'error' => 'Pilih file bukti transfer dulu.'];
+        return ['path' => null, 'error' => 'Pilih file dulu.'];
     }
-    if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['error'] === UPLOAD_ERR_FORM_SIZE || $file['size'] > MAX_UPLOAD_MB * 1024 * 1024) {
-        return ['path' => null, 'error' => 'Ukuran file melebihi ' . MAX_UPLOAD_MB . ' MB.'];
+    if ($file['error'] === UPLOAD_ERR_INI_SIZE || $file['error'] === UPLOAD_ERR_FORM_SIZE || $file['size'] > $maxMb * 1024 * 1024) {
+        return ['path' => null, 'error' => "Ukuran file melebihi {$maxMb} MB."];
     }
     if ($file['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
         return ['path' => null, 'error' => 'Upload gagal. Coba lagi.'];
     }
-    $ext = PROOF_TYPES[(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])] ?? null;
+    $ext = $types[(new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name'])] ?? null;
     if ($ext === null) {
-        return ['path' => null, 'error' => 'Format harus JPG, PNG, WEBP, atau PDF.'];
+        $formats = preg_replace('/, (?=[^,]*$)/', ', atau ', strtoupper(implode(', ', array_unique($types))));
+        return ['path' => null, 'error' => "Format harus {$formats}."];
     }
 
-    $dir = ROOT_PATH . '/storage/payment-proofs';
+    $dir = $base . '/' . $subdir;
     if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
         return ['path' => null, 'error' => 'Folder upload tidak dapat dibuat.'];
     }
@@ -184,7 +188,27 @@ function store_payment_proof(?array $file): array
     if (!move_uploaded_file($file['tmp_name'], $dir . '/' . $name)) {
         return ['path' => null, 'error' => 'File gagal disimpan di server.'];
     }
-    return ['path' => 'payment-proofs/' . $name, 'error' => null];
+    return ['path' => $subdir . '/' . $name, 'error' => null];
+}
+
+/** Bukti transfer: storage/payment-proofs, di luar web root. */
+function store_payment_proof(?array $file): array
+{
+    return store_upload($file, ROOT_PATH . '/storage', 'payment-proofs', PROOF_TYPES, MAX_UPLOAD_MB);
+}
+
+/** Foto profil: publik di public/uploads/avatars. */
+function store_avatar(?array $file): array
+{
+    return store_upload($file, ROOT_PATH . '/public/uploads', 'avatars', AVATAR_TYPES, AVATAR_MAX_MB);
+}
+
+/** Hapus avatar lama — hanya nama buatan sistem di uploads/avatars. */
+function delete_avatar(?string $path): void
+{
+    if ($path && preg_match('#^avatars/[0-9a-f-]+\.(jpg|png|webp)$#', $path) && is_file(ROOT_PATH . '/public/uploads/' . $path)) {
+        @unlink(ROOT_PATH . '/public/uploads/' . $path);
+    }
 }
 
 /** Path absolut file bukti, atau null bila path tidak sah / file hilang. */

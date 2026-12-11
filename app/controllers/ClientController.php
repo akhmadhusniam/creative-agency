@@ -194,7 +194,24 @@ class ClientController
             $data['password'] = password_hash($_POST['password'], PASSWORD_BCRYPT, ['cost' => 12]);
         }
 
+        // Avatar: file baru menggantikan yang lama; centang "hapus" mengosongkan.
+        $oldAvatar = $userModel->findById($userId)['avatar'] ?? null;
+        if (($_FILES['avatar']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            $upload = store_avatar($_FILES['avatar']);
+            if ($upload['error'] !== null) {
+                Session::flash('error', 'Foto profil: ' . $upload['error']);
+                redirect(APP_URL . '/dashboard/profile');
+            }
+            $data['avatar'] = $upload['path'];
+        } elseif (!empty($_POST['remove_avatar'])) {
+            $data['avatar'] = null;
+        }
+
         $userModel->update($userId, $data);
+        if (array_key_exists('avatar', $data)) {
+            delete_avatar($oldAvatar);
+            Session::set('user_avatar', $data['avatar']);
+        }
         Session::set('user_name', $data['name']);
         Session::flash('success', 'Profil berhasil diperbarui.');
         redirect(APP_URL . '/dashboard/profile');

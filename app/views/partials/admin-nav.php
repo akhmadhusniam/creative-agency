@@ -65,7 +65,7 @@ img{max-width:100%;display:block}
 .sidebar-nav a.active .nav-num,.sidebar-nav a:hover .nav-num{color:var(--accent)}
 .nav-badge{min-width:1.4rem;padding:.05rem .4rem;border-radius:6px;background:var(--accent);color:var(--ink);font-family:var(--fm);font-size:.64rem;font-weight:600;text-align:center}
 .sidebar-footer{margin:1rem .75rem .75rem;padding:.85rem;border:1px solid rgba(255,255,255,.08);border-radius:12px;display:grid;grid-template-columns:2.4rem 1fr auto;gap:.75rem;align-items:center}
-.sb-avatar{width:2.4rem;height:2.4rem;border-radius:9px;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--ff-head);font-weight:700;font-size:.85rem}
+.sb-avatar{width:2.4rem;height:2.4rem;border-radius:9px;object-fit:cover;flex-shrink:0;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--ff-head);font-weight:700;font-size:.85rem}
 .sidebar-user{min-width:0;font-family:var(--fm);font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;color:#8FA396}
 .sidebar-user b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--ff-body);font-size:.84rem;font-weight:600;letter-spacing:0;text-transform:none;color:#fff}
 .sidebar-logout{display:flex;align-items:center;justify-content:center;width:2rem;height:2rem;border-radius:8px;color:#8FA396;font-size:.95rem;transition:background .15s,color .15s}
@@ -248,7 +248,11 @@ a.stat:hover b{color:var(--green)}
     <?php endforeach; ?>
   </ul>
   <div class="sidebar-footer">
-    <div class="sb-avatar" aria-hidden="true"><?= e($initials ?: 'B') ?></div>
+    <?php if ($avatar = Session::get('user_avatar')): ?>
+      <img class="sb-avatar" src="<?= APP_URL ?>/uploads/<?= e($avatar) ?>" alt="" width="38" height="38">
+    <?php else: ?>
+      <div class="sb-avatar" aria-hidden="true"><?= e($initials ?: 'B') ?></div>
+    <?php endif; ?>
     <div class="sidebar-user">
       <b><?= e($userName) ?></b>
       <?= e(Session::get('user_role') ?: '') ?>

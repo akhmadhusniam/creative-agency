@@ -189,7 +189,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [ ] Panel admin (CRUD layanan, kelola pesanan)
 - [ ] Email notifikasi (PHPMailer)
 - [ ] Reset password via email
-- [ ] Halaman profil klien dengan upload avatar
+- [x] Halaman profil klien dengan upload avatar (JPG/PNG/WEBP, maks. 2 MB, tampil di sidebar)
 - [ ] Ganti konten contoh dengan portfolio & testimoni asli
 
 ---

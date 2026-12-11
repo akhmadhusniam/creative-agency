@@ -391,6 +391,7 @@ class AuthController
         Session::set('user_email',      $user['email']);
         Session::set('user_department', $user['department']);
         Session::set('user_is_active',  $user['is_active']);
+        Session::set('user_avatar',     $user['avatar']);
 
         // Bersihkan state autentikasi sementara
         foreach (['2fa_pending_user_id', '2fa_pending_expires',
