@@ -72,6 +72,7 @@ $routes = [
         '/dashboard/orders/{id}/invoice' => ['ClientController', 'invoice'],
         '/dashboard/orders/{id}/proof'   => ['ClientController', 'proof'],
         '/finance/payments/{id}/proof'   => ['FinanceController', 'proof'],
+        '/files/{id}'                    => ['FileController', 'download'],
         '/dashboard/profile'  => ['ClientController', 'profile'],
 
         '/admin'              => ['AdminController',  'dashboard'],
@@ -138,6 +139,8 @@ $routes = [
 
         '/designer/orders/{id}/status' => ['DesignerController','updateOrderStatus'],
         '/designer/orders/{id}/submit' => ['DesignerController','submitForReview'],
+        '/designer/orders/{id}/files'  => ['DesignerController','uploadFile'],
+        '/designer/files/{id}/delete'  => ['DesignerController','deleteFile'],
 
         '/manager/orders/{id}/update'  => ['ManagerController','updateOrder'],
         '/manager/orders/{id}/approve' => ['ManagerController','approveOrder'],

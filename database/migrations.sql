@@ -164,6 +164,20 @@ UPDATE service_features
 SET feature = 'Revisi sesuai paket'
 WHERE feature = 'Revisi tak terbatas';
 
+-- File hasil desain per pesanan; file fisik di storage/deliverables (privat).
+CREATE TABLE IF NOT EXISTS order_files (
+    id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    order_id      INT UNSIGNED NOT NULL,
+    uploaded_by   INT UNSIGNED DEFAULT NULL,
+    path          VARCHAR(255) NOT NULL,
+    original_name VARCHAR(150) NOT NULL,
+    size_bytes    INT UNSIGNED NOT NULL,
+    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_order_files_order (order_id),
+    CONSTRAINT fk_order_files_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_files_user FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 -- ============================================================
 --  Status: Ready untuk Phase 1 & 2
 --  Jalankan script ini di MySQL untuk setup database

@@ -63,6 +63,7 @@ class ClientController
     {
         Session::requirePermission('view_own_orders');
         $order = $this->ownOrder($id);
+        $files = $order['status'] === 'completed' ? order_files($id) : [];
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/client/order-detail.php';
     }
@@ -110,7 +111,7 @@ class ClientController
             Session::flash('error', 'Status tagihan sudah berubah. Muat ulang halaman ini.');
             redirect($back);
         }
-        if ($old = payment_proof_file($order['proof_path'])) {
+        if ($old = private_file($order['proof_path'])) {
             @unlink($old);
         }
 
@@ -127,7 +128,7 @@ class ClientController
     public function proof(int $id): void
     {
         Session::requirePermission('view_own_orders');
-        send_payment_proof($this->ownOrder($id)['proof_path']);
+        send_private_file($this->ownOrder($id)['proof_path']);
     }
 
     /** Pesanan milik klien yang login; pesanan orang lain = 404 agar ID tidak bisa ditebak. */

@@ -106,17 +106,29 @@ check(staffChangeError('owner', 1, ['id' => 7, 'role' => 'client', 'name' => 'K'
 check(staffFieldsError(['department' => 'Design', 'hire_date' => '2026-01-31']) === null, 'isian staf valid');
 check(staffFieldsError(['hire_date' => '2026-02-31']) !== null, 'tanggal mulai kerja tidak ada ditolak');
 
-// --- Bukti transfer: hanya file di storage/payment-proofs dengan nama buatan sistem ---
+// --- File privat (bukti transfer, hasil desain): hanya nama buatan sistem di folder yang dikenal ---
 define('ROOT_PATH', sys_get_temp_dir() . '/btmd-selfcheck-' . bin2hex(random_bytes(4)));
 require $root . '/app/helpers/Http.php';
 mkdir(ROOT_PATH . '/storage/payment-proofs', 0777, true);
+mkdir(ROOT_PATH . '/storage/deliverables', 0777, true);
 file_put_contents(ROOT_PATH . '/storage/payment-proofs/20261211-ab12.pdf', '%PDF');
+file_put_contents(ROOT_PATH . '/storage/deliverables/20261211-cd34.zip', 'PK');
 file_put_contents(ROOT_PATH . '/storage/secret.txt', 'x');
-check(payment_proof_file('payment-proofs/20261211-ab12.pdf') !== null, 'bukti yang sah ditemukan');
-foreach ([null, '', 'payment-proofs/../secret.txt', '../storage/secret.txt', 'payment-proofs/x.php', 'payment-proofs/20261211-ab12.pdf/', 'payment-proofs/missing-00.pdf'] as $bad) {
-    check(payment_proof_file($bad) === null, 'path bukti ditolak: ' . var_export($bad, true));
+check(private_file('payment-proofs/20261211-ab12.pdf') !== null, 'bukti yang sah ditemukan');
+check(private_file('deliverables/20261211-cd34.zip') !== null, 'file hasil yang sah ditemukan');
+foreach ([null, '', 'payment-proofs/../secret.txt', '../storage/secret.txt', 'payment-proofs/x.php', 'payment-proofs/20261211-ab12.pdf/',
+          'payment-proofs/missing-00.pdf', 'deliverables/../secret.txt', 'avatars/20261211-ab12.png', 'deliverables/20261211-cd34.svg'] as $bad) {
+    check(private_file($bad) === null, 'path file privat ditolak: ' . var_export($bad, true));
 }
-array_map('unlink', [ROOT_PATH . '/storage/payment-proofs/20261211-ab12.pdf', ROOT_PATH . '/storage/secret.txt']);
-rmdir(ROOT_PATH . '/storage/payment-proofs'); rmdir(ROOT_PATH . '/storage'); rmdir(ROOT_PATH);
+array_map('unlink', [ROOT_PATH . '/storage/payment-proofs/20261211-ab12.pdf', ROOT_PATH . '/storage/deliverables/20261211-cd34.zip', ROOT_PATH . '/storage/secret.txt']);
+rmdir(ROOT_PATH . '/storage/payment-proofs'); rmdir(ROOT_PATH . '/storage/deliverables'); rmdir(ROOT_PATH . '/storage'); rmdir(ROOT_PATH);
+
+// --- Nama file kiriman pengguna: tanpa folder, tanpa karakter berbahaya ---
+check(clean_file_name('Logo Final (v2).zip') === 'Logo Final (v2).zip', 'nama file wajar dipertahankan');
+check(clean_file_name('../../etc/passwd') === 'passwd', 'folder di nama file dibuang');
+check(clean_file_name('C:\\Users\\a\\desain.pdf') === 'desain.pdf', 'path Windows di nama file dibuang');
+check(clean_file_name('a"b<c>.png') === 'a_b_c_.png', 'tanda kutip & tag diganti');
+check(clean_file_name('...') === 'file' && clean_file_name('') === 'file', 'nama kosong jadi "file"');
+check(mb_strlen(clean_file_name(str_repeat('x', 300) . '.zip')) === 150, 'nama dipotong 150 karakter');
 
 echo "OK: $checks cek lolos\n";

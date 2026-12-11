@@ -197,7 +197,7 @@ class FinanceController
     public function proof(int $id): void
     {
         Session::requirePermission('view_all_payments');
-        send_payment_proof($this->findPayment($id)['proof_path']);
+        send_private_file($this->findPayment($id)['proof_path']);
     }
 
     private function findPayment(int $id): array

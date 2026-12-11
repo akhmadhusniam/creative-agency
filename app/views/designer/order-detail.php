@@ -40,6 +40,23 @@ $info = [
 </div>
 
 <div class="card">
+  <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>
+  <?php
+    $canDelete = $order['status'] === 'in_progress';
+    $emptyText = $canDelete ? 'Belum ada file. Unggah hasil sebelum meminta review manager.' : 'Belum ada file hasil.';
+    require VIEW_PATH . '/partials/order-files.php';
+  ?>
+  <?php if ($order['status'] === 'in_progress'): ?>
+    <form method="POST" action="<?= APP_URL ?>/designer/orders/<?= (int) $order['id'] ?>/files" enctype="multipart/form-data" class="step-actions" style="margin-top:1rem">
+      <?= csrfField() ?>
+      <input type="file" name="file" required aria-label="File hasil" accept="image/jpeg,image/png,image/webp,application/pdf,application/zip,.zip,video/mp4">
+      <button type="submit" class="btn btn-primary">Unggah file</button>
+      <p>JPG, PNG, WEBP, PDF, ZIP, atau MP4, maks. <?= DELIVERABLE_MAX_MB ?> MB per file. File kerja (AI, PSD, dll.) kirim dalam ZIP.</p>
+    </form>
+  <?php endif; ?>
+</div>
+
+<div class="card">
   <div class="card-head"><h2>Langkah berikutnya</h2></div>
   <div class="step-actions">
     <?php if (in_array($order['status'], ['confirmed', 'revision'], true)): ?>

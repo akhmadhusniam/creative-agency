@@ -162,6 +162,7 @@ class ManagerController
         $designers = $this->userModel->findByRole('designer');
         $managers = $this->userModel->findByRole('manager');
 
+        $files = order_files($id);
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/manager/order-edit.php';
     }
@@ -262,7 +263,7 @@ class ManagerController
             (int) $orderRow['user_id'],
             $action === 'approve' ? 'Order selesai' : 'Order direvisi',
             $action === 'approve'
-                ? "Order {$code} telah selesai dan disetujui. Terima kasih!"
+                ? "Order {$code} selesai. File hasil bisa diunduh di halaman pesanan Anda."
                 : "Order {$code} perlu revisi. Tim kami sedang mengerjakannya kembali.",
             'approval',
             'order',

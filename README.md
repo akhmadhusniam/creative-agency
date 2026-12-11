@@ -111,6 +111,15 @@ Atau gunakan Virtual Host:
 
 ```bash
 chmod -R 755 public/uploads/
+# storage/ menyimpan bukti transfer & file hasil desain (privat) — harus bisa ditulis web server
+chown -R www-data:www-data storage/ public/uploads/
+```
+
+File hasil desain boleh sampai 25 MB per file. Naikkan batas PHP (default sering 2 MB) di `php.ini`:
+
+```ini
+upload_max_filesize = 25M
+post_max_size = 26M
 ```
 
 ---
@@ -190,6 +199,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [ ] Email notifikasi (PHPMailer)
 - [ ] Reset password via email
 - [x] Halaman profil klien dengan upload avatar (JPG/PNG/WEBP, maks. 2 MB, tampil di sidebar)
+- [x] Serah terima hasil desain: designer unggah file (JPG/PNG/WEBP/PDF/ZIP/MP4, maks. 25 MB), manager/admin meninjau, klien unduh setelah selesai — DB lama: jalankan ulang `database/migrations.sql`
 - [ ] Ganti konten contoh dengan portfolio & testimoni asli
 
 ---

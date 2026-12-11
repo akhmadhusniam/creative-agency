@@ -90,6 +90,7 @@ class DesignerController
             redirect(APP_URL . '/designer/dashboard');
         }
 
+        $files = order_files($id);
         $title = 'Pesanan #' . e($order['order_code']);
         require VIEW_PATH . '/designer/order-detail.php';
     }
@@ -127,6 +128,10 @@ class DesignerController
             Session::flash('error', 'Hanya pesanan yang sedang dikerjakan yang bisa diajukan untuk review.');
             redirect(APP_URL . '/designer/orders/' . $id);
         }
+        if (!order_files($id)) {
+            Session::flash('error', 'Unggah minimal satu file hasil sebelum meminta review.');
+            redirect(APP_URL . '/designer/orders/' . $id);
+        }
 
         $managerIds = $order['manager_id']
             ? [(int) $order['manager_id']]
@@ -145,6 +150,61 @@ class DesignerController
 
         Session::flash('success', $managerIds ? 'Manager sudah diberi tahu untuk meninjau pesanan ini.' : 'Belum ada manager aktif untuk dinotifikasi.');
         redirect(APP_URL . '/designer/orders/' . $id);
+    }
+
+    /** Unggah file hasil — hanya saat pesanan sedang dikerjakan. */
+    public function uploadFile(int $id): void
+    {
+        Session::requirePermission('edit_assigned_orders');
+        verifyCsrf();
+        $order = $this->ownOrder($id);
+        $back  = APP_URL . '/designer/orders/' . $id;
+
+        if ($order['status'] !== 'in_progress') {
+            Session::flash('error', 'File hasil hanya bisa diunggah saat pesanan sedang dikerjakan.');
+            redirect($back);
+        }
+        $upload = store_deliverable($_FILES['file'] ?? null);
+        if ($upload['error'] !== null) {
+            Session::flash('error', $upload['error']);
+            redirect($back);
+        }
+
+        $name = clean_file_name($_FILES['file']['name'] ?? '');
+        $this->db->prepare('INSERT INTO order_files (order_id, uploaded_by, path, original_name, size_bytes) VALUES (?, ?, ?, ?, ?)')
+                 ->execute([$id, Session::userId(), $upload['path'], $name, (int) $_FILES['file']['size']]);
+        logAudit('order', $id, 'upload_file', ['file' => $name]);
+
+        Session::flash('success', "File {$name} terunggah.");
+        redirect($back);
+    }
+
+    /** Hapus file hasil yang salah unggah — hanya selama pesanan masih dikerjakan. */
+    public function deleteFile(int $fileId): void
+    {
+        Session::requirePermission('edit_assigned_orders');
+        verifyCsrf();
+        $stmt = $this->db->prepare('
+            SELECT f.id, f.path, f.original_name, f.order_id, o.status FROM order_files f
+            JOIN orders o ON o.id = f.order_id
+            WHERE f.id = ? AND o.assigned_to = ?
+        ');
+        $stmt->execute([$fileId, Session::userId()]);
+        $file = $stmt->fetch() ?: abort(404, 'File tidak ditemukan.');
+        $back = APP_URL . '/designer/orders/' . $file['order_id'];
+
+        if ($file['status'] !== 'in_progress') {
+            Session::flash('error', 'File hanya bisa dihapus selama pesanan masih dikerjakan.');
+            redirect($back);
+        }
+        $this->db->prepare('DELETE FROM order_files WHERE id = ?')->execute([$fileId]);
+        if ($full = private_file($file['path'])) {
+            @unlink($full);
+        }
+        logAudit('order', (int) $file['order_id'], 'delete_file', ['file' => $file['original_name']]);
+
+        Session::flash('success', "File {$file['original_name']} dihapus.");
+        redirect($back);
     }
 
     /** Pesanan milik designer yang login, atau 403. */

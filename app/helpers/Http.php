@@ -211,28 +211,66 @@ function delete_avatar(?string $path): void
     }
 }
 
-/** Path absolut file bukti, atau null bila path tidak sah / file hilang. */
-function payment_proof_file(?string $path): ?string
+/** Path absolut file privat (bukti transfer / hasil desain), atau null bila path tidak sah / file hilang. */
+function private_file(?string $path): ?string
 {
-    if (!$path || !preg_match('#^payment-proofs/[0-9a-f-]+\.(jpg|png|webp|pdf)$#', $path)) {
+    if (!$path || !preg_match('#^(payment-proofs|deliverables)/[0-9a-f-]+\.(jpg|png|webp|pdf|zip|mp4)$#', $path)) {
         return null;
     }
     $full = ROOT_PATH . '/storage/' . $path;
     return is_file($full) ? $full : null;
 }
 
-/** Kirim file privat ke browser yang sudah lolos cek akses. */
-function send_payment_proof(?string $path): never
+/**
+ * Kirim file privat ke browser yang sudah lolos cek akses.
+ * Dengan $downloadName file diunduh (attachment) memakai nama itu; tanpa itu dibuka di tab.
+ */
+function send_private_file(?string $path, ?string $downloadName = null): never
 {
-    $full = payment_proof_file($path) ?? abort(404, 'Bukti transfer tidak ditemukan.');
+    $full = private_file($path) ?? abort(404, 'File tidak ditemukan.');
     while (ob_get_level() > 0) {
         ob_end_clean();
     }
-    header('Content-Type: ' . array_search(pathinfo($full, PATHINFO_EXTENSION), PROOF_TYPES, true));
+    $ext = pathinfo($full, PATHINFO_EXTENSION);
+    $disposition = 'inline; filename="' . basename($full) . '"';
+    if ($downloadName !== null) {
+        $name  = pathinfo($downloadName, PATHINFO_FILENAME) . '.' . $ext; // ekstensi ikut isi file sebenarnya
+        $ascii = preg_replace('/[^A-Za-z0-9._ ()-]/', '_', $name);
+        $disposition = 'attachment; filename="' . $ascii . '"; filename*=UTF-8\'\'' . rawurlencode($name);
+    }
+    header('Content-Type: ' . array_search($ext, PROOF_TYPES + DELIVERABLE_TYPES, true));
     header('Content-Length: ' . filesize($full));
-    header('Content-Disposition: inline; filename="' . basename($full) . '"');
+    header('Content-Disposition: ' . $disposition);
     header('X-Content-Type-Options: nosniff');
     header('Cache-Control: private, no-store');
     readfile($full);
     exit;
+}
+
+// Hasil desain: file kerja (AI/PSD/Figma dll.) dikirim di dalam ZIP.
+const DELIVERABLE_TYPES  = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf', 'application/zip' => 'zip', 'video/mp4' => 'mp4'];
+const DELIVERABLE_MAX_MB = 25;
+
+function store_deliverable(?array $file): array
+{
+    return store_upload($file, ROOT_PATH . '/storage', 'deliverables', DELIVERABLE_TYPES, DELIVERABLE_MAX_MB);
+}
+
+/** Nama file kiriman pengguna yang aman untuk disimpan & ditampilkan. */
+function clean_file_name(string $name): string
+{
+    $name = preg_replace('/[^\pL\pN ._()-]+/u', '_', basename(str_replace('\\', '/', $name)));
+    return mb_substr(trim($name, ' .'), 0, 150) ?: 'file';
+}
+
+/** File hasil desain sebuah pesanan, terbaru dulu. */
+function order_files(int $orderId): array
+{
+    $stmt = db()->prepare('
+        SELECT f.*, u.name AS uploader_name FROM order_files f
+        LEFT JOIN users u ON u.id = f.uploaded_by
+        WHERE f.order_id = ? ORDER BY f.created_at DESC, f.id DESC
+    ');
+    $stmt->execute([$orderId]);
+    return $stmt->fetchAll();
 }

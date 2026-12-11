@@ -67,6 +67,13 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
   <div class="brief"><?= !empty($order['brief']) ? e($order['brief']) : '—' ?></div>
 </div>
 
+<?php if ($status === 'completed'): ?>
+<div class="card">
+  <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>
+  <?php $emptyText = 'File hasil sedang disiapkan tim kami.'; require VIEW_PATH . '/partials/order-files.php'; ?>
+</div>
+<?php endif; ?>
+
 <?php if (!empty($order['payment_id'])): ?>
 <div class="card">
   <div class="card-head"><h2><?= $isPaid ? 'Invoice' : 'Tagihan' ?></h2></div>

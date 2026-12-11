@@ -217,6 +217,7 @@ class AdminController
         $designers = $this->userModel->findByRole('designer');
         $managers = $this->userModel->findByRole('manager');
 
+        $files = order_files($id);
         $title = 'Edit Pesanan #' . e($order['order_code']);
         require VIEW_PATH . '/admin/order-edit.php';
     }

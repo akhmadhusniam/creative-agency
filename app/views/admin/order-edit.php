@@ -101,6 +101,11 @@ require VIEW_PATH . '/partials/admin-nav.php'; // flash 'error' ditampilkan shel
       </div></div>
     </form>
   </div>
+
+  <div class="card order-card">
+    <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>
+    <?php $emptyText = 'Designer belum mengunggah file hasil.'; require VIEW_PATH . '/partials/order-files.php'; ?>
+  </div>
 </div></main>
 
 </body>
