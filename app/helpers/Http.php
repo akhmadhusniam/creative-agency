@@ -277,3 +277,15 @@ function order_files(int $orderId): array
     $stmt->execute([$orderId]);
     return $stmt->fetchAll();
 }
+
+/** Komentar sebuah pesanan, urut waktu (terlama dulu, seperti percakapan). */
+function order_comments(int $orderId): array
+{
+    $stmt = db()->prepare('
+        SELECT c.*, u.name AS author_name, u.role AS author_role, u.avatar AS author_avatar
+        FROM order_comments c LEFT JOIN users u ON u.id = c.user_id
+        WHERE c.order_id = ? ORDER BY c.created_at, c.id
+    ');
+    $stmt->execute([$orderId]);
+    return $stmt->fetchAll();
+}

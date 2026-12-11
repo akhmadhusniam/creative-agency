@@ -148,6 +148,7 @@ $routes = [
         '/dashboard/profile'  => ['ClientController', 'updateProfile'],
         '/dashboard/orders/{id}/proof' => ['ClientController', 'uploadProof'],
         '/dashboard/orders/{id}/review' => ['ClientController', 'reviewResult'],
+        '/orders/{id}/comments'        => ['CommentController', 'store'],
     ],
 ];
 

@@ -91,6 +91,7 @@ class DesignerController
         }
 
         $files = order_files($id);
+        $comments = order_comments($id);
         $title = 'Pesanan #' . e($order['order_code']);
         require VIEW_PATH . '/designer/order-detail.php';
     }

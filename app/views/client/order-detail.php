@@ -101,6 +101,8 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 </div>
 <?php endif; ?>
 
+<?php require VIEW_PATH . '/partials/order-comments.php'; ?>
+
 <?php if (!empty($order['payment_id'])): ?>
 <div class="card">
   <div class="card-head"><h2><?= $isPaid ? 'Invoice' : 'Tagihan' ?></h2></div>

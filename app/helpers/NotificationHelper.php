@@ -92,7 +92,7 @@ class NotificationHelper
                 'client'   => APP_URL . '/dashboard/orders/' . $id,
                 'designer' => APP_URL . '/designer/orders/' . $id,
                 'manager'  => APP_URL . '/manager/orders/' . $id . '/edit',
-                'admin', 'owner' => APP_URL . '/admin/orders',
+                'admin', 'owner' => APP_URL . '/admin/orders/' . $id . '/edit',
                 default    => APP_URL,
             },
             'payment' => match ($userRole) {

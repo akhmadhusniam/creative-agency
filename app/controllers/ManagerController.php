@@ -163,6 +163,7 @@ class ManagerController
         $managers = $this->userModel->findByRole('manager');
 
         $files = order_files($id);
+        $comments = order_comments($id);
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/manager/order-edit.php';
     }

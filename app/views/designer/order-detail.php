@@ -58,6 +58,8 @@ $info = [
   <?php endif; ?>
 </div>
 
+<?php require VIEW_PATH . '/partials/order-comments.php'; ?>
+
 <div class="card">
   <div class="card-head"><h2>Langkah berikutnya</h2></div>
   <div class="step-actions">

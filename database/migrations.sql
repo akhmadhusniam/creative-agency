@@ -181,6 +181,18 @@ CREATE TABLE IF NOT EXISTS order_files (
     CONSTRAINT fk_order_files_user FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- Diskusi per pesanan antara klien dan tim.
+CREATE TABLE IF NOT EXISTS order_comments (
+    id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    order_id    INT UNSIGNED NOT NULL,
+    user_id     INT UNSIGNED DEFAULT NULL,
+    body        TEXT NOT NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_order_comments_order (order_id, created_at),
+    CONSTRAINT fk_order_comments_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+    CONSTRAINT fk_order_comments_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
 -- ============================================================
 --  Status: Ready untuk Phase 1 & 2
 --  Jalankan script ini di MySQL untuk setup database

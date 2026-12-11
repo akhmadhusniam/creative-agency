@@ -64,6 +64,7 @@ class ClientController
         Session::requirePermission('view_own_orders');
         $order = $this->ownOrder($id);
         $files = in_array($order['status'], CLIENT_FILE_STATUSES, true) ? order_files($id) : [];
+        $comments = order_comments($id);
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/client/order-detail.php';
     }

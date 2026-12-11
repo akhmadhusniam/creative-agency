@@ -38,6 +38,8 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
 
 <?php require VIEW_PATH . '/partials/revision-note.php'; ?>
 
+<?php require VIEW_PATH . '/partials/order-comments.php'; ?>
+
 <?php if ($order['status'] === 'in_progress'): ?>
   <div class="card">
     <div class="card-head"><h2>Tinjau hasil</h2></div>
