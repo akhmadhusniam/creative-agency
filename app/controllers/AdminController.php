@@ -519,6 +519,55 @@ class AdminController
         redirect(APP_URL . '/admin/portfolio');
     }
 
+    /** Testimoni: ulasan klien + contoh. Izin konten publik sama dengan portfolio. */
+    public function testimonials(): void
+    {
+        Session::requirePermission('manage_portfolio');
+        $testimonials = $this->db->query('
+            SELECT t.*, o.order_code FROM testimonials t
+            LEFT JOIN orders o ON o.id = t.order_id
+            ORDER BY t.is_featured = 0 AND t.is_sample = 0 DESC, t.created_at DESC
+        ')->fetchAll();
+
+        $title = 'Testimoni';
+        require VIEW_PATH . '/admin/testimonials.php';
+    }
+
+    public function toggleTestimonial(int $id): void
+    {
+        Session::requirePermission('manage_portfolio');
+        verifyCsrf();
+        $back = APP_URL . '/admin/testimonials';
+
+        // Tampil hanya bila klien mengizinkan; penjaga ada di WHERE supaya tidak bisa dilewati.
+        $stmt = $this->db->prepare('UPDATE testimonials SET is_featured = 1 - is_featured WHERE id = ? AND (consent_public = 1 OR is_featured = 1)');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() !== 1) {
+            Session::flash('error', 'Ulasan ini tidak bisa ditampilkan: klien tidak mengizinkan publikasi.');
+            redirect($back);
+        }
+        $featured = (int) $this->db->query('SELECT is_featured FROM testimonials WHERE id = ' . $id)->fetchColumn();
+        logAudit('testimonial', $id, 'toggle_featured', ['is_featured' => $featured]);
+
+        Session::flash('success', $featured ? 'Testimoni ditampilkan di beranda.' : 'Testimoni disembunyikan dari beranda.');
+        redirect($back);
+    }
+
+    public function deleteTestimonial(int $id): void
+    {
+        Session::requirePermission('manage_portfolio');
+        verifyCsrf();
+        $stmt = $this->db->prepare('SELECT client_name, rating, order_id FROM testimonials WHERE id = ?');
+        $stmt->execute([$id]);
+        $existing = $stmt->fetch();
+        if ($existing) {
+            $this->db->prepare('DELETE FROM testimonials WHERE id = ?')->execute([$id]);
+            logAudit('testimonial', $id, 'delete', [], $existing);
+        }
+        Session::flash('success', 'Testimoni dihapus.');
+        redirect(APP_URL . '/admin/testimonials');
+    }
+
     /**
      * Toggle status publikasi portfolio
      */

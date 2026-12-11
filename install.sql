@@ -164,6 +164,13 @@ CREATE TABLE testimonials (
     created_at  DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
+-- Ulasan klien per pesanan (maks. satu per pesanan); hanya yang diizinkan klien boleh tampil publik.
+ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS order_id INT UNSIGNED DEFAULT NULL AFTER user_id;
+ALTER TABLE testimonials ADD COLUMN IF NOT EXISTS consent_public TINYINT(1) NOT NULL DEFAULT 1 AFTER is_sample;
+DROP INDEX IF EXISTS uq_testimonials_order ON testimonials;
+CREATE UNIQUE INDEX uq_testimonials_order ON testimonials(order_id);
+ALTER TABLE testimonials DROP FOREIGN KEY IF EXISTS fk_testimonials_order;
+ALTER TABLE testimonials ADD CONSTRAINT fk_testimonials_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE SET NULL;
 
 -- -------------------------------------------------------
 -- 9. MESSAGES / CONTACT FORM

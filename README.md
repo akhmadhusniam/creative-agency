@@ -202,7 +202,8 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Serah terima hasil desain: designer unggah file (JPG/PNG/WEBP/PDF/ZIP/MP4, maks. 25 MB), manager/admin meninjau, klien unduh setelah selesai — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Persetujuan klien: hasil yang lolos review manager masuk status "Menunggu persetujuan klien"; klien menyetujui (→ selesai) atau minta revisi dengan catatan, dibatasi `max_revisions` — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Diskusi per pesanan: klien, designer, manager, dan admin berkomentar di halaman pesanan; peserta lain dapat notifikasi — DB lama: jalankan ulang `database/migrations.sql`
-- [ ] Ganti konten contoh dengan portfolio & testimoni asli
+- [x] Testimoni dari klien: ulasan + rating setelah pesanan selesai (dengan izin publikasi), admin memilih yang tampil di beranda lewat `/admin/testimonials` — DB lama: jalankan ulang `database/migrations.sql`
+- [ ] Ganti konten contoh dengan portfolio asli (testimoni asli kini datang dari ulasan klien)
 
 ---
 

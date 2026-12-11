@@ -65,6 +65,12 @@ class ClientController
         $order = $this->ownOrder($id);
         $files = in_array($order['status'], CLIENT_FILE_STATUSES, true) ? order_files($id) : [];
         $comments = order_comments($id);
+        $testimonial = null;
+        if ($order['status'] === 'completed') {
+            $t = $this->db->prepare('SELECT * FROM testimonials WHERE order_id = ?');
+            $t->execute([$id]);
+            $testimonial = $t->fetch() ?: null;
+        }
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/client/order-detail.php';
     }
@@ -106,6 +112,51 @@ class ClientController
         $this->notifyTeam($order, 'Klien minta revisi', "Klien minta revisi order {$code}: " . mb_strimwidth($note, 0, 120, '…'));
 
         Session::flash('success', 'Permintaan revisi terkirim. Desainer akan mengerjakannya kembali.');
+        redirect($back);
+    }
+
+    /** Ulasan klien untuk pesanan yang selesai — satu per pesanan, ditinjau admin sebelum tampil. */
+    public function submitTestimonial(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        verifyCsrf();
+        $order = $this->ownOrder($id);
+        $back  = APP_URL . '/dashboard/orders/' . $id . '#ulasan';
+
+        $rating  = filter_var($_POST['rating'] ?? '', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 5]]);
+        $content = trim((string) ($_POST['content'] ?? ''));
+        $titleIn = trim((string) ($_POST['client_title'] ?? ''));
+        $error = match (true) {
+            $order['status'] !== 'completed'                          => 'Ulasan bisa diberikan setelah pesanan selesai.',
+            $rating === false                                         => 'Pilih rating 1 sampai 5 bintang.',
+            mb_strlen($content) < 20 || mb_strlen($content) > 1000    => 'Tulis ulasan 20–1000 karakter.',
+            mb_strlen($titleIn) > 100                                 => 'Jabatan/perusahaan maksimal 100 karakter.',
+            default                                                   => null,
+        };
+        if ($error !== null) {
+            Session::flash('error', $error);
+            redirect($back);
+        }
+
+        try {
+            $this->db->prepare('
+                INSERT INTO testimonials (user_id, order_id, client_name, client_title, content, rating, is_featured, is_sample, consent_public)
+                VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)
+            ')->execute([Session::userId(), $id, $order['client_name'], $titleIn ?: null, $content, $rating, empty($_POST['consent_public']) ? 0 : 1]);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '23000') { // 23000 = unique order_id: ulasan untuk pesanan ini sudah ada
+                throw $e;
+            }
+            Session::flash('error', 'Anda sudah memberi ulasan untuk pesanan ini.');
+            redirect($back);
+        }
+        $testimonialId = (int) $this->db->lastInsertId();
+
+        foreach ($this->db->query('SELECT id FROM users WHERE role IN ("admin", "owner") AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN) as $adminId) {
+            NotificationHelper::notify((int) $adminId, 'Ulasan baru', "{$order['client_name']} memberi {$rating}★ untuk order {$order['order_code']}.", 'system', 'testimonial', $testimonialId);
+        }
+
+        Session::flash('success', 'Terima kasih atas ulasannya!');
         redirect($back);
     }
 

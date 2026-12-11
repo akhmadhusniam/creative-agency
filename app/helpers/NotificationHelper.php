@@ -95,6 +95,7 @@ class NotificationHelper
                 'admin', 'owner' => APP_URL . '/admin/orders/' . $id . '/edit',
                 default    => APP_URL,
             },
+            'testimonial' => APP_URL . '/admin/testimonials',
             'payment' => match ($userRole) {
                 'finance', 'admin', 'owner' => APP_URL . '/finance/payments',
                 default => APP_URL . '/dashboard',

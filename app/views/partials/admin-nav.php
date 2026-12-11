@@ -11,6 +11,7 @@ $adminNav = $adminNav ?? [ // view role lain (mis. designer) bisa mengirim menu 
     'orders'    => ['Pesanan',    APP_URL . '/admin/orders',    '▤'],
     'services'  => ['Layanan',    APP_URL . '/admin/services',  '◈'],
     'portfolio' => ['Portfolio',  APP_URL . '/admin/portfolio', '✦'],
+    'testimonials' => ['Testimoni', APP_URL . '/admin/testimonials', '❝'],
     'messages'  => ['Pesan Masuk', APP_URL . '/admin/messages', '✉'],
     'users'     => ['Staf',       APP_URL . '/admin/users',     '◉'],
     'settings'  => ['Pengaturan', APP_URL . '/admin/settings',  '⚙'],

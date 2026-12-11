@@ -43,6 +43,19 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .revision-form label span{font-weight:400;color:var(--muted)}
 .revision-form textarea{width:100%;font:inherit;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px}
 .revision-form .btn{justify-self:start}
+.testi-form{display:grid;gap:.5rem}
+.testi-form>label{font-weight:600}
+.testi-form textarea,.testi-form input:not([type]){width:100%;font:inherit;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px}
+.testi-form .inline{display:flex;gap:.5rem;align-items:center;font-weight:400;font-size:.88rem}
+.testi-form .btn{justify-self:start;margin-top:.3rem}
+/* Bintang dari kanan ke kiri supaya ~ bisa mewarnai bintang di "kiri" yang terpilih/dihover */
+.rating{border:0;display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:.15rem;margin-bottom:.4rem}
+.rating legend{font-weight:600;margin-bottom:.3rem;float:left;width:100%}
+.rating input{position:absolute;opacity:0;width:1px;height:1px}
+.rating label{font-size:1.9rem;line-height:1;color:var(--line);cursor:pointer}
+.rating input:checked~label,.rating label:hover,.rating label:hover~label{color:#B7791F}
+.rating input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.stars-lg{font-size:1.4rem;color:#B7791F;margin-bottom:.5rem}
 @media(max-width:560px){.steps{grid-template-columns:1fr 1fr}}
 </style>
 
@@ -97,6 +110,34 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
         <p>Jatah revisi sudah habis. Untuk revisi tambahan, <a href="<?= e(site_wa_url('Halo, saya ingin revisi tambahan untuk pesanan ' . $order['order_code'] . '.')) ?>" target="_blank" rel="noopener">hubungi kami via WhatsApp</a>.</p>
       <?php endif; ?>
     </div>
+  <?php endif; ?>
+</div>
+<?php endif; ?>
+
+<?php if ($status === 'completed'): ?>
+<div class="card" id="ulasan">
+  <div class="card-head"><h2>Ulasan Anda</h2></div>
+  <?php if ($testimonial): ?>
+    <p class="stars-lg" aria-label="Rating <?= (int) $testimonial['rating'] ?> dari 5"><?= str_repeat('★', (int) $testimonial['rating']) . str_repeat('☆', 5 - (int) $testimonial['rating']) ?></p>
+    <div class="brief"><?= e($testimonial['content']) ?></div>
+    <p class="meta" style="margin-top:.6rem">Terima kasih! <?= $testimonial['consent_public'] ? 'Ulasan ini mungkin kami tampilkan di website setelah ditinjau.' : 'Ulasan ini hanya untuk tim kami dan tidak ditampilkan publik.' ?></p>
+  <?php else: ?>
+    <form method="POST" action="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/testimonial" class="testi-form">
+      <?= csrfField() ?>
+      <fieldset class="rating">
+        <legend>Seberapa puas Anda dengan hasilnya?</legend>
+        <?php for ($r = 5; $r >= 1; $r--): ?>
+          <input type="radio" id="rating-<?= $r ?>" name="rating" value="<?= $r ?>" required>
+          <label for="rating-<?= $r ?>" title="<?= $r ?> dari 5"><span class="sr-only"><?= $r ?> bintang</span>★</label>
+        <?php endfor; ?>
+      </fieldset>
+      <label for="t-content">Ulasan</label>
+      <textarea id="t-content" name="content" rows="4" minlength="20" maxlength="1000" required placeholder="Ceritakan pengalaman Anda bekerja dengan kami."></textarea>
+      <label for="t-title">Jabatan / perusahaan <span class="meta">(opsional)</span></label>
+      <input id="t-title" name="client_title" maxlength="100" placeholder="Contoh: Owner, Kopi Senja">
+      <label class="inline"><input type="checkbox" name="consent_public" value="1" checked> Boleh ditampilkan di website BTMD beserta nama saya</label>
+      <button type="submit" class="btn btn-accent">Kirim ulasan</button>
+    </form>
   <?php endif; ?>
 </div>
 <?php endif; ?>
