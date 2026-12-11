@@ -5,10 +5,10 @@
 //  Satu-satunya sumber aturan "status X boleh pindah ke Y oleh siapa".
 //  Controller tidak lagi menulis kolom status sendiri-sendiri:
 //
-//      pending ──confirm_payment──▶ confirmed ──start_work──▶ in_progress ──approve──▶ completed
-//                                                  ▲                │
-//                                      start_work  └── revision ◀───┘ request_revision
-//      (pending | confirmed | in_progress | revision) ──cancel──▶ cancelled
+//      pending ─confirm_payment▶ confirmed ─start_work▶ in_progress ─send_to_client▶ client_review ─complete▶ completed
+//      in_progress   ─request_revision (manager)▶ revision ─start_work▶ in_progress
+//      client_review ─client_revision (klien)▶    revision
+//      (semua status kecuali completed/cancelled) ─cancel▶ cancelled
 //
 //  completed & cancelled adalah status akhir. Setiap perpindahan ditulis
 //  dengan penjaga "WHERE status = <status asal>", jadi dua orang yang
@@ -22,8 +22,11 @@ final class OrderState
         'confirm_payment'  => [['pending'],                                    'confirmed',   ['finance', 'admin', 'owner']],
         'start_work'       => [['confirmed', 'revision'],                      'in_progress', ['designer', 'manager', 'admin', 'owner']],
         'request_revision' => [['in_progress'],                                'revision',    ['manager', 'admin', 'owner']],
-        'approve'          => [['in_progress'],                                'completed',   ['manager', 'admin', 'owner']],
-        'cancel'           => [['pending', 'confirmed', 'in_progress', 'revision'], 'cancelled', ['manager', 'admin', 'owner']],
+        'send_to_client'   => [['in_progress'],                                'client_review', ['manager', 'admin', 'owner']],
+        // Klien menyetujui; staf boleh menyelesaikan bila persetujuan klien datang lewat WhatsApp.
+        'complete'         => [['client_review'],                              'completed',   ['client', 'manager', 'admin', 'owner']],
+        'client_revision'  => [['client_review'],                              'revision',    ['client']],
+        'cancel'           => [['pending', 'confirmed', 'in_progress', 'revision', 'client_review'], 'cancelled', ['manager', 'admin', 'owner']],
     ];
 
     /**
@@ -33,8 +36,8 @@ final class OrderState
      */
     private const FORM_EVENTS = [
         'manager' => ['start_work', 'request_revision', 'cancel'],
-        'admin'   => ['start_work', 'request_revision', 'approve', 'cancel'],
-        'owner'   => ['start_work', 'request_revision', 'approve', 'cancel'],
+        'admin'   => ['start_work', 'request_revision', 'send_to_client', 'complete', 'cancel'],
+        'owner'   => ['start_work', 'request_revision', 'send_to_client', 'complete', 'cancel'],
     ];
 
     /** Event yang memindahkan $from ke $to, atau null bila tidak ada jalurnya. */
@@ -96,7 +99,8 @@ final class OrderState
         return match (true) {
             self::nextStates($from) === [] => "Pesanan berstatus \"$fromLabel\" sudah final dan tidak bisa diubah lagi.",
             $to === 'confirmed'            => '"Siap dikerjakan" hanya bisa diatur finance setelah pembayaran dikonfirmasi.',
-            $to === 'completed'            => '"Selesai" hanya lewat tombol Setujui setelah hasil ditinjau.',
+            $to === 'completed'            => '"Selesai" diberikan setelah klien menyetujui hasil.',
+            $to === 'client_review'        => 'Kirim ke klien lewat tombol Setujui setelah hasil ditinjau.',
             default                        => "Status tidak bisa dipindah dari \"$fromLabel\" ke \"$toLabel\".",
         };
     }

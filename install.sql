@@ -327,6 +327,9 @@ ALTER TABLE orders ADD COLUMN IF NOT EXISTS priority ENUM('low','medium','high',
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS deadline_date DATE DEFAULT NULL AFTER priority;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS revision_count TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER deadline_date;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS max_revisions TINYINT UNSIGNED NOT NULL DEFAULT 2 AFTER revision_count;
+-- Klien meninjau hasil sebelum selesai; catatan revisi terakhir dari klien.
+ALTER TABLE orders MODIFY status ENUM('pending','confirmed','in_progress','revision','client_review','completed','cancelled') NOT NULL DEFAULT 'pending';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS revision_note TEXT DEFAULT NULL AFTER max_revisions;
 
 -- Foreign keys untuk assigned_to dan manager_id
 ALTER TABLE orders DROP FOREIGN KEY IF EXISTS fk_orders_assigned_to;

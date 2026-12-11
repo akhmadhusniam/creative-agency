@@ -30,7 +30,7 @@ $steps = [
     ['Brief & konsultasi', 'Anda', null, 'Anda mengisi brief dan menjelaskan kebutuhan. Kami menghubungi Anda dalam target ≤24 jam untuk klarifikasi dan penawaran tertulis.'],
     ['Pembayaran', 'Anda → finance', ['pending'], 'Pembayaran penuh di awal sesuai penawaran, lalu dikonfirmasi tim finance sebelum pengerjaan dimulai.'],
     ['Pengerjaan', 'Tim kami', ['confirmed', 'in_progress'], ($days ? "±{$days} hari kerja. " : '') . 'Status pesanan bisa Anda pantau di dashboard; update progres dikirim lewat WhatsApp.'],
-    ['Presentasi & revisi', 'Bersama', ['revision'], 'Hasil dipresentasikan, lalu direvisi sesuai jumlah dan ketentuan paket. Perubahan di luar brief dihitung sebagai lingkup tambahan.'],
+    ['Presentasi & revisi', 'Bersama', ['client_review', 'revision'], 'Hasil dikirim ke dashboard Anda untuk disetujui atau diminta revisi, sesuai jumlah revisi paket. Perubahan di luar brief dihitung sebagai lingkup tambahan.'],
     ['Serah terima', 'Tim kami', ['completed'], 'Setelah hasil disetujui, file final diserahkan dalam format yang disepakati di penawaran.'],
 ];
 

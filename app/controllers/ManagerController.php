@@ -235,7 +235,9 @@ class ManagerController
     }
 
     /**
-     * Setujui hasil (-> selesai) atau minta revisi. Hanya untuk pesanan yang sedang dikerjakan.
+     * approve: hasil lolos review → dikirim ke klien untuk disetujui.
+     * reject: kembalikan ke designer untuk revisi internal.
+     * complete: tandai selesai bila klien menyetujui di luar sistem (mis. WhatsApp).
      */
     public function approveOrder(int $id): void
     {
@@ -243,14 +245,26 @@ class ManagerController
         verifyCsrf();
         $back = APP_URL . '/manager/orders/' . $id . '/edit';
 
-        $action = $_POST['action'] ?? '';
-        if (!in_array($action, ['approve', 'reject'], true)) {
+        // aksi => [event, judul+pesan untuk klien, judul+pesan untuk designer, flash, error bila status tidak cocok]
+        $actions = [
+            'approve'  => ['send_to_client', ['Hasil siap ditinjau', 'Hasil order %s siap. Setujui atau minta revisi di halaman pesanan Anda.'],
+                           ['Lolos review', 'Order %s lolos review manager, menunggu persetujuan klien.'],
+                           'Hasil dikirim ke klien untuk disetujui.', 'Hanya pesanan berstatus "Dikerjakan" yang bisa dikirim ke klien.'],
+            'reject'   => ['request_revision', ['Order direvisi', 'Order %s perlu revisi. Tim kami sedang mengerjakannya kembali.'],
+                           ['Perlu revisi', 'Manager meminta revisi untuk order %s.'],
+                           'Pesanan dikembalikan ke designer untuk revisi.', 'Hanya pesanan berstatus "Dikerjakan" yang bisa dikembalikan untuk revisi.'],
+            'complete' => ['complete', ['Order selesai', 'Order %s selesai. File hasil bisa diunduh di halaman pesanan Anda.'],
+                           ['Order selesai', 'Order %s ditandai selesai.'],
+                           'Pesanan ditandai selesai.', 'Hanya pesanan yang menunggu persetujuan klien yang bisa ditandai selesai.'],
+        ];
+        $action = $actions[$_POST['action'] ?? ''] ?? null;
+        if ($action === null) {
             Session::flash('error', 'Aksi tidak valid.');
             redirect($back);
         }
-        $event = $action === 'approve' ? 'approve' : 'request_revision';
+        [$event, $toClient, $toDesigner, $success, $error] = $action;
         if (OrderState::apply($this->db, $id, $event, Session::userRole()) === null) {
-            Session::flash('error', 'Hanya pesanan berstatus "Dikerjakan" yang bisa disetujui atau dikembalikan untuk revisi.');
+            Session::flash('error', $error);
             redirect($back);
         }
 
@@ -259,28 +273,12 @@ class ManagerController
         $orderRow = $orderRow->fetch();
 
         $code = $orderRow['order_code'];
-        NotificationHelper::notify(
-            (int) $orderRow['user_id'],
-            $action === 'approve' ? 'Order selesai' : 'Order direvisi',
-            $action === 'approve'
-                ? "Order {$code} selesai. File hasil bisa diunduh di halaman pesanan Anda."
-                : "Order {$code} perlu revisi. Tim kami sedang mengerjakannya kembali.",
-            'approval',
-            'order',
-            $id
-        );
+        NotificationHelper::notify((int) $orderRow['user_id'], $toClient[0], sprintf($toClient[1], $code), 'approval', 'order', $id);
         if ($orderRow['assigned_to']) {
-            NotificationHelper::notify(
-                (int) $orderRow['assigned_to'],
-                $action === 'approve' ? 'Hasil disetujui' : 'Perlu revisi',
-                $action === 'approve' ? "Order {$code} disetujui manager." : "Manager meminta revisi untuk order {$code}.",
-                'approval',
-                'order',
-                $id
-            );
+            NotificationHelper::notify((int) $orderRow['assigned_to'], $toDesigner[0], sprintf($toDesigner[1], $code), 'approval', 'order', $id);
         }
 
-        Session::flash('success', $action === 'approve' ? 'Pesanan disetujui sebagai selesai.' : 'Pesanan dikembalikan ke designer untuk revisi.');
+        Session::flash('success', $success);
         redirect($back);
     }
 

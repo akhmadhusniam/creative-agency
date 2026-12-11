@@ -263,6 +263,9 @@ function clean_file_name(string $name): string
     return mb_substr(trim($name, ' .'), 0, 150) ?: 'file';
 }
 
+// Klien melihat file hasil sejak hasil dikirim untuk ditinjau.
+const CLIENT_FILE_STATUSES = ['client_review', 'completed'];
+
 /** File hasil desain sebuah pesanan, terbaru dulu. */
 function order_files(int $orderId): array
 {

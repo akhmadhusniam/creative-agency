@@ -10,7 +10,7 @@ require VIEW_PATH . '/client/_shell.php';
 $status = $order['status'];
 $isPaid = ($order['payment_status'] ?? '') === 'paid';
 // Revisi dihitung sebagai tahap "Dikerjakan" — pesanan kembali ke desainer.
-$steps = ['pending' => 'Pembayaran', 'confirmed' => 'Dikonfirmasi', 'in_progress' => 'Dikerjakan', 'completed' => 'Selesai'];
+$steps = ['pending' => 'Pembayaran', 'confirmed' => 'Dikonfirmasi', 'in_progress' => 'Dikerjakan', 'client_review' => 'Tinjau hasil', 'completed' => 'Selesai'];
 $reached = array_search($status === 'revision' ? 'in_progress' : $status, array_keys($steps), true);
 
 $info = [
@@ -28,7 +28,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .info dt{font-size:.72rem;color:var(--muted);margin-bottom:.15rem}
 .info dd{font-weight:600;font-size:.9rem;overflow-wrap:anywhere}
 .brief{white-space:pre-wrap;line-height:1.75;font-size:.9rem;background:var(--cream-2);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;list-style:none;counter-reset:s}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;padding-top:.7rem;border-top:3px solid var(--line);font-size:.85rem;color:var(--muted)}
 .steps li::before{content:counter(s,decimal-leading-zero) ' ';font-family:var(--fm);font-size:.7rem}
 .steps li.done{border-color:var(--accent);color:inherit;font-weight:600}
@@ -36,6 +36,13 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .proof-form{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--line);display:grid;gap:.6rem}
 .proof-form label{font-weight:600}
 .proof-form p{font-size:.85rem;color:var(--muted)}
+.review-actions{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--line);display:grid;gap:1rem}
+.review-actions p{font-size:.85rem;color:var(--muted)}
+.revision-form{display:grid;gap:.5rem}
+.revision-form label{font-weight:600}
+.revision-form label span{font-weight:400;color:var(--muted)}
+.revision-form textarea{width:100%;font:inherit;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px}
+.revision-form .btn{justify-self:start}
 @media(max-width:560px){.steps{grid-template-columns:1fr 1fr}}
 </style>
 
@@ -50,6 +57,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
       <?php endforeach; ?>
     </ol>
     <?php if ($status === 'revision'): ?><p style="margin-top:.8rem;font-size:.85rem">Sedang direvisi oleh desainer.</p><?php endif; ?>
+    <?php if ($status === 'client_review'): ?><p style="margin-top:.8rem;font-size:.85rem"><a href="#tinjau">Hasil sudah siap — tinjau dan beri persetujuan di bawah.</a></p><?php endif; ?>
   <?php endif; ?>
 </div>
 
@@ -67,10 +75,29 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
   <div class="brief"><?= !empty($order['brief']) ? e($order['brief']) : '—' ?></div>
 </div>
 
-<?php if ($status === 'completed'): ?>
-<div class="card">
-  <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>
+<?php if (in_array($status, CLIENT_FILE_STATUSES, true)): $revisionsLeft = (int) $order['max_revisions'] - (int) $order['revision_count']; ?>
+<div class="card"<?= $status === 'client_review' ? ' id="tinjau"' : '' ?>>
+  <div class="card-head"><h2><?= $status === 'client_review' ? 'Tinjau hasil' : 'File hasil' ?></h2><span class="num"><?= count($files) ?> file</span></div>
   <?php $emptyText = 'File hasil sedang disiapkan tim kami.'; require VIEW_PATH . '/partials/order-files.php'; ?>
+  <?php if ($status === 'client_review'): ?>
+    <div class="review-actions">
+      <p>Unduh dan periksa hasilnya. Setujui bila sudah sesuai brief, atau minta revisi dengan catatan yang jelas.</p>
+      <form method="POST" action="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/review" onsubmit="return confirm('Setujui hasil dan selesaikan pesanan?')">
+        <?= csrfField() ?><input type="hidden" name="action" value="approve">
+        <button type="submit" class="btn btn-accent">Setujui hasil</button>
+      </form>
+      <?php if ($revisionsLeft > 0): ?>
+        <form method="POST" action="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/review" class="revision-form">
+          <?= csrfField() ?><input type="hidden" name="action" value="revision">
+          <label for="note">Minta revisi <span>(sisa <?= $revisionsLeft ?> dari <?= (int) $order['max_revisions'] ?>)</span></label>
+          <textarea id="note" name="note" rows="4" minlength="10" maxlength="2000" required placeholder="Contoh: warna logo lebih gelap, ganti font judul, perbesar teks di halaman 2."></textarea>
+          <button type="submit" class="btn btn-ghost">Kirim permintaan revisi</button>
+        </form>
+      <?php else: ?>
+        <p>Jatah revisi sudah habis. Untuk revisi tambahan, <a href="<?= e(site_wa_url('Halo, saya ingin revisi tambahan untuk pesanan ' . $order['order_code'] . '.')) ?>" target="_blank" rel="noopener">hubungi kami via WhatsApp</a>.</p>
+      <?php endif; ?>
+    </div>
+  <?php endif; ?>
 </div>
 <?php endif; ?>
 

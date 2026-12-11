@@ -129,6 +129,7 @@ img{max-width:100%;display:block}
 .badge-confirmed{background:#EAF2FF;border-color:#B9D0F5;color:#1E3F7A}
 .badge-in_progress{background:#F1ECFF;border-color:#CDBEF5;color:#4B2A9A}
 .badge-revision{background:#FFEFF3;border-color:#F3BCCB;color:#8A1C3B}
+.badge-client_review{background:#E8F6F3;border-color:#A9DCCF;color:#0E5A49}
 .badge-failed,.badge-high,.badge-urgent{background:#FDF0EF;border-color:#F3C0BC;color:#7A1C14}
 
 /* ── Strip statistik (nomor indeks otomatis) ─────────── */

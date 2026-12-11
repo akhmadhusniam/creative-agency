@@ -9,7 +9,7 @@ $maxMonthly = $monthlyRevenue ? max(array_column($monthlyRevenue, 'total')) : 0;
 $maxStatus  = $statusDistribution ? max(array_column($statusDistribution, 'total')) : 0;
 $statusColors = [
     'pending' => '#B7791F', 'confirmed' => '#2B6CC8', 'in_progress' => '#6B46C1',
-    'revision' => '#B83260', 'completed' => '#2F7A1F', 'cancelled' => '#8A968F',
+    'revision' => '#B83260', 'client_review' => '#0E7A63', 'completed' => '#2F7A1F', 'cancelled' => '#8A968F',
 ];
 ?>
 <style>

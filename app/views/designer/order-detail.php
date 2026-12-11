@@ -39,6 +39,8 @@ $info = [
   <div class="brief"><?= !empty($order['brief']) ? e($order['brief']) : '—' ?></div>
 </div>
 
+<?php require VIEW_PATH . '/partials/revision-note.php'; ?>
+
 <div class="card">
   <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>
   <?php
@@ -71,6 +73,8 @@ $info = [
         <button type="submit" class="btn btn-accent">Selesai — minta review manager</button>
       </form>
       <p>Manager akan menyetujui hasil atau meminta revisi.</p>
+    <?php elseif ($order['status'] === 'client_review'): ?>
+      <p>Hasil lolos review manager dan sedang ditinjau klien. Bila klien minta revisi, catatannya muncul di halaman ini.</p>
     <?php elseif ($order['status'] === 'pending'): ?>
       <p>Menunggu pembayaran dikonfirmasi finance sebelum pesanan bisa dikerjakan.</p>
     <?php else: ?>

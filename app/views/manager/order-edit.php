@@ -36,18 +36,31 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
   <?php $emptyText = 'Designer belum mengunggah file hasil.'; require VIEW_PATH . '/partials/order-files.php'; ?>
 </div>
 
+<?php require VIEW_PATH . '/partials/revision-note.php'; ?>
+
 <?php if ($order['status'] === 'in_progress'): ?>
   <div class="card">
     <div class="card-head"><h2>Tinjau hasil</h2></div>
     <div class="review">
-      <p>Setujui bila hasil sudah sesuai brief — klien dan designer akan diberi tahu.</p>
+      <p>Setujui bila hasil sudah sesuai brief — hasil dikirim ke klien untuk disetujui atau diminta revisi.</p>
       <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="approve">
-        <button type="submit" class="btn btn-accent">Setujui — tandai selesai</button>
+        <button type="submit" class="btn btn-accent">Setujui — kirim ke klien</button>
       </form>
       <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="reject">
         <button type="submit" class="btn btn-danger">Minta revisi</button>
+      </form>
+    </div>
+  </div>
+<?php elseif ($order['status'] === 'client_review'): ?>
+  <div class="card">
+    <div class="card-head"><h2>Menunggu persetujuan klien</h2></div>
+    <div class="review">
+      <p>Klien sedang meninjau hasil. Bila klien sudah menyetujui lewat WhatsApp atau telepon, tandai selesai di sini.</p>
+      <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
+        <?= csrfField() ?><input type="hidden" name="action" value="complete">
+        <button type="submit" class="btn btn-primary">Tandai selesai</button>
       </form>
     </div>
   </div>

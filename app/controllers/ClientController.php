@@ -63,9 +63,61 @@ class ClientController
     {
         Session::requirePermission('view_own_orders');
         $order = $this->ownOrder($id);
-        $files = $order['status'] === 'completed' ? order_files($id) : [];
+        $files = in_array($order['status'], CLIENT_FILE_STATUSES, true) ? order_files($id) : [];
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/client/order-detail.php';
+    }
+
+    /** Klien menyetujui hasil (→ selesai) atau minta revisi dengan catatan, dalam batas jatah revisi. */
+    public function reviewResult(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        verifyCsrf();
+        $order = $this->ownOrder($id);
+        $back  = APP_URL . '/dashboard/orders/' . $id;
+        $code  = $order['order_code'];
+
+        if (($_POST['action'] ?? '') === 'approve') {
+            if (OrderState::apply($this->db, $id, 'complete', 'client') === null) {
+                Session::flash('error', 'Pesanan ini tidak sedang menunggu persetujuan Anda.');
+                redirect($back);
+            }
+            $this->notifyTeam($order, 'Klien menyetujui hasil', "Klien menyetujui hasil order {$code}. Pesanan selesai.");
+            Session::flash('success', 'Terima kasih! Pesanan selesai, file hasil bisa diunduh kapan saja.');
+            redirect($back);
+        }
+
+        $note = trim((string) ($_POST['note'] ?? ''));
+        if (mb_strlen($note) < 10 || mb_strlen($note) > 2000) {
+            Session::flash('error', 'Jelaskan bagian yang perlu direvisi (10–2000 karakter).');
+            redirect($back);
+        }
+        if ((int) $order['revision_count'] >= (int) $order['max_revisions']) {
+            Session::flash('error', 'Jatah revisi untuk pesanan ini sudah habis. Hubungi kami untuk revisi tambahan.');
+            redirect($back);
+        }
+        // apply() hanya berhasil sekali per putaran, jadi klik ganda tidak menambah hitungan revisi dua kali.
+        if (OrderState::apply($this->db, $id, 'client_revision', 'client') === null) {
+            Session::flash('error', 'Pesanan ini tidak sedang menunggu persetujuan Anda.');
+            redirect($back);
+        }
+        $this->db->prepare('UPDATE orders SET revision_count = revision_count + 1, revision_note = ? WHERE id = ?')->execute([$note, $id]);
+        $this->notifyTeam($order, 'Klien minta revisi', "Klien minta revisi order {$code}: " . mb_strimwidth($note, 0, 120, '…'));
+
+        Session::flash('success', 'Permintaan revisi terkirim. Desainer akan mengerjakannya kembali.');
+        redirect($back);
+    }
+
+    /** Beri tahu designer dan manager pesanan (atau semua manager bila belum ditentukan). */
+    private function notifyTeam(array $order, string $title, string $message): void
+    {
+        $ids = array_filter([(int) $order['assigned_to'], (int) $order['manager_id']]);
+        if (!$order['manager_id']) {
+            $ids = array_merge($ids, $this->db->query('SELECT id FROM users WHERE role = "manager" AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN));
+        }
+        foreach (array_unique(array_map('intval', $ids)) as $userId) {
+            NotificationHelper::notify($userId, $title, $message, 'approval', 'order', (int) $order['id']);
+        }
     }
 
     public function invoice(int $id): void

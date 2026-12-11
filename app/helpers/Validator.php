@@ -84,13 +84,14 @@ function formatRupiah(float $amount): string
     return 'Rp ' . number_format($amount, 0, ',', '.');
 }
 
-const ORDER_STATUSES   = ['pending', 'confirmed', 'in_progress', 'revision', 'completed', 'cancelled'];
+const ORDER_STATUSES   = ['pending', 'confirmed', 'in_progress', 'revision', 'client_review', 'completed', 'cancelled'];
 const ORDER_PRIORITIES = ['low', 'medium', 'high', 'urgent'];
 const ORDER_STATUS_LABELS = [
     'pending'     => 'Menunggu pembayaran',
     'confirmed'   => 'Siap dikerjakan',
     'in_progress' => 'Dikerjakan',
     'revision'    => 'Revisi',
+    'client_review' => 'Menunggu persetujuan klien',
     'completed'   => 'Selesai',
     'cancelled'   => 'Dibatalkan',
 ];

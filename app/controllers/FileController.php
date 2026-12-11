@@ -1,7 +1,7 @@
 <?php
 // ============================================================
 //  app/controllers/FileController.php — unduh file hasil desain
-//  Satu tempat aturan akses: klien hanya pesanan miliknya yang sudah selesai;
+//  Satu tempat aturan akses: klien hanya pesanan miliknya yang hasilnya sudah dikirim (CLIENT_FILE_STATUSES);
 //  staf mengikuti RolePermission::canAccessOrder (designer hanya pesanan tugasnya).
 // ============================================================
 
@@ -25,7 +25,7 @@ class FileController
         $file = $stmt->fetch();
 
         $allowed = $file && (Session::userRole() === 'client'
-            ? (int) $file['user_id'] === Session::userId() && $file['status'] === 'completed'
+            ? (int) $file['user_id'] === Session::userId() && in_array($file['status'], CLIENT_FILE_STATUSES, true)
             : RolePermission::canAccessOrder((int) $file['order_id']));
         if (!$allowed) {
             abort(404, 'File tidak ditemukan.'); // 404, bukan 403: jangan bocorkan bahwa file ada
