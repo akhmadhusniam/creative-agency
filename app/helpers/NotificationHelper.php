@@ -31,6 +31,17 @@ class NotificationHelper
                 'related_type'  => $relatedType,
                 'related_id'    => $relatedId,
             ]);
+
+            // Klien jarang membuka dashboard → salinan lewat email. Staf cukup in-app (lonceng).
+            $user = db()->prepare('SELECT name, email, role, is_active FROM users WHERE id = ?');
+            $user->execute([$userId]);
+            $user = $user->fetch();
+            if ($user && $user['role'] === 'client' && $user['is_active']) {
+                require_once ROOT_PATH . '/app/helpers/MailHelper.php';
+                // shortcut: dikirim langsung di request (SMTP ±1–2 dtk per email); pindah ke antrean + cron bila volume naik.
+                MailHelper::sendNotification($user['email'], $user['name'], $title, (string) $message,
+                    self::linkFor(['related_entity_type' => $relatedType, 'related_entity_id' => $relatedId], 'client'));
+            }
         } catch (\Throwable $e) {
             // Jangan sampai kegagalan notifikasi menggagalkan alur utama (checkout, assign, dll)
             error_log('[NotificationHelper] notify gagal: ' . $e->getMessage());

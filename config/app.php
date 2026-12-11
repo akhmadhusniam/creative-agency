@@ -50,6 +50,12 @@ define('ALLOWED_IMAGES',   ['jpg','jpeg','png','webp','gif']);
 // Mail
 define('MAIL_FROM',      getenv('MAIL_FROM')      ?: 'no-reply@' . parse_url(APP_URL, PHP_URL_HOST));
 define('MAIL_FROM_NAME', getenv('MAIL_FROM_NAME') ?: APP_NAME);
+// SMTP opsional: SMTP_HOST kosong = pakai mail() bawaan PHP. SMTP_SECURE: tls (port 587) | ssl (465) | none (hanya untuk uji lokal).
+define('SMTP_HOST',   getenv('SMTP_HOST') ?: '');
+define('SMTP_PORT',   (int) (getenv('SMTP_PORT') ?: 587));
+define('SMTP_USER',   getenv('SMTP_USER') ?: '');
+define('SMTP_PASS',   getenv('SMTP_PASS') ?: '');
+define('SMTP_SECURE', getenv('SMTP_SECURE') ?: 'tls');
 
 // Error reporting
 if (APP_DEBUG) {

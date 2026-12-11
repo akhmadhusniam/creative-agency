@@ -53,29 +53,114 @@ class MailHelper
     }
 
     /**
-     * Kirim email mentah (HTML) via PHP native mail().
-     * Ganti isi method ini jika ingin pindah ke PHPMailer/SMTP.
+     * Salinan notifikasi in-app untuk klien (status pesanan, hasil siap, komentar, pembayaran).
+     */
+    public static function sendNotification(string $toEmail, string $toName, string $title, string $message, string $link): bool
+    {
+        $body = self::layout(
+            e($title),
+            'Halo ' . e($toName) . ',<br><br>' . nl2br(e($message)),
+            e($link),
+            'Lihat di dashboard',
+            'Email ini dikirim otomatis karena ada pembaruan pada akun Anda di ' . e(APP_NAME) . '.'
+        );
+        return self::send($toEmail, $toName, $title . ' — ' . APP_NAME, $body);
+    }
+
+    /**
+     * Kirim email HTML: lewat SMTP bila SMTP_HOST diisi, selain itu mail() bawaan PHP.
      */
     private static function send(string $toEmail, string $toName, string $subject, string $htmlBody): bool
     {
-        $fromEmail = defined('MAIL_FROM') ? MAIL_FROM : 'no-reply@' . parse_url(APP_URL, PHP_URL_HOST);
-        $fromName  = defined('MAIL_FROM_NAME') ? MAIL_FROM_NAME : APP_NAME;
+        // Alamat dari DB/form masuk ke header & perintah SMTP — tolak yang tidak valid (mencegah injeksi CRLF).
+        if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+        $fromEmail = MAIL_FROM;
 
-        $headers  = "MIME-Version: 1.0\r\n";
-        $headers .= "Content-Type: text/html; charset=UTF-8\r\n";
-        $headers .= "From: " . self::encodeHeader($fromName) . " <{$fromEmail}>\r\n";
-        $headers .= "Reply-To: {$fromEmail}\r\n";
-
+        $headers = [
+            'MIME-Version: 1.0',
+            'Content-Type: text/html; charset=UTF-8',
+            'Content-Transfer-Encoding: base64',
+            'From: ' . self::encodeHeader(MAIL_FROM_NAME) . " <{$fromEmail}>",
+            "Reply-To: {$fromEmail}",
+        ];
         $encodedSubject = self::encodeHeader($subject);
+        $encodedBody    = chunk_split(base64_encode($htmlBody)); // base64: aman dari batas panjang baris & titik di awal baris SMTP
 
-        // Di local development, mail() sering tidak terkonfigurasi (tidak ada MTA).
-        // Supaya alurnya tetap bisa diuji tanpa server mail, log ke file saat APP_DEBUG aktif.
+        // Di local development, log ke file supaya isi email bisa dicek tanpa mail server.
         if (APP_DEBUG) {
             self::logToFile($toEmail, $subject, $htmlBody);
         }
 
-        // Tetap panggil mail() agar di server produksi (dengan sendmail/MTA aktif) email benar-benar terkirim.
-        return @mail($toEmail, $encodedSubject, $htmlBody, $headers);
+        if (SMTP_HOST !== '') {
+            $message = implode("\r\n", array_merge([
+                'Date: ' . date('r'),
+                'To: ' . self::encodeHeader($toName) . " <{$toEmail}>",
+                "Subject: {$encodedSubject}",
+                'Message-ID: <' . bin2hex(random_bytes(12)) . '@' . (parse_url(APP_URL, PHP_URL_HOST) ?: 'localhost') . '>',
+            ], $headers)) . "\r\n\r\n" . $encodedBody;
+            return self::smtpSend($fromEmail, $toEmail, $message);
+        }
+
+        return @mail($toEmail, $encodedSubject, $encodedBody, implode("\r\n", $headers));
+    }
+
+    /**
+     * Klien SMTP minimal: SSL langsung (465) atau STARTTLS (587), AUTH LOGIN, satu penerima.
+     */
+    private static function smtpSend(string $from, string $to, string $message): bool
+    {
+        $secure = strtolower(SMTP_SECURE);
+        $remote = ($secure === 'ssl' ? 'ssl://' : 'tcp://') . SMTP_HOST . ':' . SMTP_PORT;
+        $fp = @stream_socket_client($remote, $errno, $errstr, 10);
+        if (!$fp) {
+            error_log("[MailHelper] SMTP tidak terhubung ke {$remote}: {$errstr}");
+            return false;
+        }
+        stream_set_timeout($fp, 15);
+        $host = parse_url(APP_URL, PHP_URL_HOST) ?: 'localhost';
+
+        // Satu langkah = kirim perintah (null = baca sapaan awal), cek kode balasan. $label saja yang
+        // masuk log, supaya username/password (base64) tidak pernah tercatat.
+        $step = static function (string $label, ?string $cmd, array $expect) use ($fp): bool {
+            if ($cmd !== null) {
+                fwrite($fp, $cmd . "\r\n");
+            }
+            $reply = '';
+            while (($line = fgets($fp, 515)) !== false) {
+                $reply .= $line;
+                if (strlen($line) < 4 || $line[3] === ' ') { // baris terakhir balasan multi-baris: "250 ..." bukan "250-..."
+                    break;
+                }
+            }
+            if (!in_array((int) substr($reply, 0, 3), $expect, true)) {
+                error_log("[MailHelper] SMTP gagal pada {$label}: " . trim($reply));
+                return false;
+            }
+            return true;
+        };
+
+        $ok = $step('sapaan', null, [220]) && $step('EHLO', "EHLO {$host}", [250]);
+        if ($ok && $secure === 'tls') {
+            $ok = $step('STARTTLS', 'STARTTLS', [220])
+                && stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT)
+                && $step('EHLO', "EHLO {$host}", [250]);
+        }
+        if ($ok && SMTP_USER !== '') {
+            $ok = $step('AUTH', 'AUTH LOGIN', [334])
+                && $step('AUTH user', base64_encode(SMTP_USER), [334])
+                && $step('AUTH password', base64_encode(SMTP_PASS), [235]);
+        }
+        $ok = $ok
+            && $step('MAIL FROM', "MAIL FROM:<{$from}>", [250])
+            && $step('RCPT TO', "RCPT TO:<{$to}>", [250, 251])
+            && $step('DATA', 'DATA', [354])
+            && $step('isi pesan', $message . "\r\n.", [250]);
+
+        @fwrite($fp, "QUIT\r\n");
+        fclose($fp);
+        return $ok;
     }
 
     private static function encodeHeader(string $text): string

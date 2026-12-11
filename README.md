@@ -68,6 +68,14 @@ DB_PASS=
 MAIL_FROM=no-reply@domainanda.com
 MAIL_FROM_NAME=BTMD
 
+# SMTP (disarankan di VPS). Kosong = mail() bawaan PHP, yang sering tidak sampai.
+# Contoh Brevo: SMTP_HOST=smtp-relay.brevo.com, SMTP_PORT=587, SMTP_SECURE=tls
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+SMTP_SECURE=tls
+
 # 2FA saat login: 0 = mati (sementara), 1 = aktif (wajib untuk owner/admin)
 TWOFA_ENABLED=0
 ```
@@ -196,8 +204,8 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [ ] Halaman detail layanan + form order
 - [ ] Checkout & payment gateway online (kode lama Midtrans/Xendit sudah dihapus, masih ada di riwayat git)
 - [ ] Panel admin (CRUD layanan, kelola pesanan)
-- [ ] Email notifikasi (PHPMailer)
-- [ ] Reset password via email
+- [x] Email notifikasi: setiap notifikasi untuk klien ikut dikirim ke email; kirim lewat SMTP bila `SMTP_HOST` diisi di `.env` (tanpa itu memakai `mail()`)
+- [x] Reset password via email
 - [x] Halaman profil klien dengan upload avatar (JPG/PNG/WEBP, maks. 2 MB, tampil di sidebar)
 - [x] Serah terima hasil desain: designer unggah file (JPG/PNG/WEBP/PDF/ZIP/MP4, maks. 25 MB), manager/admin meninjau, klien unduh setelah selesai — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Persetujuan klien: hasil yang lolos review manager masuk status "Menunggu persetujuan klien"; klien menyetujui (→ selesai) atau minta revisi dengan catatan, dibatasi `max_revisions` — DB lama: jalankan ulang `database/migrations.sql`
