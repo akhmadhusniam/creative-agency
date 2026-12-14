@@ -60,6 +60,7 @@ class NotificationController
     {
         verifyCsrf();
         NotificationHelper::markAllRead(Session::userId());
-        redirect($_SERVER['HTTP_REFERER'] ?? APP_URL . '/notifications');
+        $back = $_SERVER['HTTP_REFERER'] ?? '';
+        redirect(str_starts_with($back, rtrim(APP_URL, '/') . '/') ? $back : APP_URL . '/notifications');
     }
 }
