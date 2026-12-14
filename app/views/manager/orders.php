@@ -45,7 +45,7 @@ $today = date('Y-m-d');
               <td><?= $o['designer_name'] ? e($o['designer_name']) : '<span class="late">Belum di-assign</span>' ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
               <td><span class="badge badge-<?= e($o['priority']) ?>"><?= e(ORDER_PRIORITY_LABELS[$o['priority']] ?? $o['priority']) ?></span></td>
-              <td class="<?= $late ? 'late' : '' ?>"><?= !empty($o['deadline_date']) ? date('d M Y', strtotime($o['deadline_date'])) . ($late ? ' · terlambat' : '') : '—' ?></td>
+              <td class="<?= $late ? 'late' : '' ?>"><?= !empty($o['deadline_date']) ? tgl('d M Y', $o['deadline_date']) . ($late ? ' · terlambat' : '') : '—' ?></td>
               <td><a href="<?= APP_URL ?>/manager/orders/<?= (int) $o['id'] ?>/edit" class="btn btn-sm">Buka</a></td>
             </tr>
           <?php endforeach; ?>

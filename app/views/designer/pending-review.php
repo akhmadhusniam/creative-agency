@@ -23,7 +23,7 @@ require VIEW_PATH . '/designer/_shell.php';
               <td><?= e($o['client_name']) ?></td>
               <td><?= e($o['service_name']) ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
-              <td class="num"><?= date('d M Y H:i', strtotime($o['updated_at'])) ?></td>
+              <td class="num"><?= tgl('d M Y H:i', $o['updated_at']) ?></td>
               <td><a href="<?= APP_URL ?>/designer/orders/<?= (int) $o['id'] ?>" class="btn btn-sm">Buka</a></td>
             </tr>
           <?php endforeach; ?>

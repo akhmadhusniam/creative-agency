@@ -3,7 +3,7 @@
 $activeAdmin  = 'messages';
 $pageTitle    = $message['name'];
 $pageKicker   = 'Pesan masuk';
-$pageSubtitle = 'Diterima ' . date('d M Y, H:i', strtotime($message['created_at']));
+$pageSubtitle = 'Diterima ' . tgl('d M Y, H:i', $message['created_at']);
 $pageActions  = '<a href="' . APP_URL . '/admin/messages" class="btn">← Pesan Masuk</a>';
 require VIEW_PATH . '/partials/admin-nav.php';
 ?>

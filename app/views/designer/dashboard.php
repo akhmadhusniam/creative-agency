@@ -36,7 +36,7 @@ require VIEW_PATH . '/designer/_shell.php';
               <td><span class="badge badge-<?= e($o['priority']) ?>"><?= e(ORDER_PRIORITY_LABELS[$o['priority']] ?? $o['priority']) ?></span></td>
               <td>
                 <?php if (!empty($o['deadline_date'])): ?>
-                  <span class="<?= $isOverdue($o) ? 'late' : '' ?>"><?= date('d M Y', strtotime($o['deadline_date'])) ?><?= $isOverdue($o) ? ' · terlambat' : '' ?></span>
+                  <span class="<?= $isOverdue($o) ? 'late' : '' ?>"><?= tgl('d M Y', $o['deadline_date']) ?><?= $isOverdue($o) ? ' · terlambat' : '' ?></span>
                 <?php else: ?>
                   <span class="num">—</span>
                 <?php endif; ?>

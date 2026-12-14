@@ -31,7 +31,7 @@ $staffTotal = array_sum(array_map(static fn($r) => (int) $r['count'], $staffStat
               <td><?= e($o['service_name']) ?></td>
               <td><?= $o['designer_name'] ? e($o['designer_name']) : '<span class="num">—</span>' ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
-              <td class="num"><?= date('d M Y', strtotime($o['created_at'])) ?></td>
+              <td class="num"><?= tgl('d M Y', $o['created_at']) ?></td>
               <td><a href="<?= APP_URL ?>/admin/orders/<?= (int) $o['id'] ?>/edit" class="btn btn-sm">Buka</a></td>
             </tr>
           <?php endforeach; ?>

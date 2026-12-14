@@ -41,7 +41,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
           </div>
           <div class="msg-subject"><?= e($m['subject'] ?? mb_strimwidth($m['body'], 0, 80, '…')) ?></div>
         </div>
-        <span class="msg-time"><?= date('d M Y, H:i', strtotime($m['created_at'])) ?></span>
+        <span class="msg-time"><?= tgl('d M Y, H:i', $m['created_at']) ?></span>
       </a>
     <?php endforeach; ?>
     <?php if (empty($messages)): ?>

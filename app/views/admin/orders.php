@@ -23,7 +23,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
               <td><?= e($o['service_name']) ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
               <td><?= formatRupiah((float) $o['total']) ?></td>
-              <td class="num"><?= date('d M Y', strtotime($o['created_at'])) ?></td>
+              <td class="num"><?= tgl('d M Y', $o['created_at']) ?></td>
               <td><a class="btn btn-sm" href="<?= APP_URL ?>/admin/orders/<?= (int) $o['id'] ?>/edit">Edit →</a></td>
             </tr>
           <?php endforeach; ?>

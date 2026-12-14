@@ -58,8 +58,8 @@ $studio = site_setting('site_name', 'BTMD');
             <div class="meta">
                 <strong><?= $isPaid ? 'INVOICE ' . e($payment['invoice_number']) : 'TAGIHAN' ?></strong>
                 Order: <?= e($payment['order_code']) ?><br>
-                Tanggal tagihan: <?= date('d M Y', strtotime($payment['created_at'])) ?>
-                <?php if ($isPaid && $payment['paid_date']): ?><br>Tanggal lunas: <?= date('d M Y', strtotime($payment['paid_date'])) ?><?php endif; ?>
+                Tanggal tagihan: <?= tgl('d M Y', $payment['created_at']) ?>
+                <?php if ($isPaid && $payment['paid_date']): ?><br>Tanggal lunas: <?= tgl('d M Y', $payment['paid_date']) ?><?php endif; ?>
                 <div>
                     <?php $st = $payment['status']; ?>
                     <span class="status-tag <?= $isPaid ? 'status-paid' : ($st === 'pending' ? 'status-pending' : 'status-other') ?>">
