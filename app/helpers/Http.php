@@ -154,6 +154,36 @@ function csrf_expired(): never
     redirect($back);
 }
 
+/**
+ * Batasi percobaan: true bila $key sudah mencapai $max kali dalam $windowSec detik di $bucket.
+ * Bila belum, percobaan ini dicatat. Key disimpan sebagai hash (IP/email tidak tersimpan mentah).
+ */
+function rate_limited(string $bucket, string $key, int $max, int $windowSec): bool
+{
+    $hash = hash('sha256', strtolower(trim($key)));
+    try {
+        $count = db()->prepare('SELECT COUNT(*) FROM rate_limits WHERE bucket = ? AND key_hash = ? AND created_at > NOW() - INTERVAL ? SECOND');
+        $count->execute([$bucket, $hash, $windowSec]);
+        if ((int) $count->fetchColumn() >= $max) {
+            return true;
+        }
+        db()->prepare('INSERT INTO rate_limits (bucket, key_hash) VALUES (?, ?)')->execute([$bucket, $hash]);
+        if (random_int(1, 100) === 1) { // bersihkan baris lama sesekali; jendela terpanjang 1 jam
+            db()->exec('DELETE FROM rate_limits WHERE created_at < NOW() - INTERVAL 1 DAY');
+        }
+    } catch (PDOException $e) {
+        // Tabel belum dimigrasi: jangan kunci semua orang, cukup catat.
+        error_log('rate_limited: ' . $e->getMessage());
+    }
+    return false;
+}
+
+// shortcut: REMOTE_ADDR saja (X-Forwarded-For bisa dipalsukan); di balik reverse proxy aktifkan mod_remoteip.
+function client_ip(): string
+{
+    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+}
+
 // Tipe file diambil dari isi file (finfo), bukan dari nama/ekstensi kiriman pengguna.
 const PROOF_TYPES  = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf'];
 const AVATAR_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];

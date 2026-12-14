@@ -61,6 +61,12 @@ class AuthController
             redirect(APP_URL . '/register');
         }
 
+        if (rate_limited('register_ip', client_ip(), 5, 3600)) {
+            Session::flash('error', 'Terlalu banyak pendaftaran dari jaringan Anda. Coba lagi dalam 1 jam.');
+            Session::flash('old', array_diff_key($_POST, ['password' => 1, 'password_confirm' => 1]));
+            redirect(APP_URL . '/register');
+        }
+
         $token = bin2hex(random_bytes(32));
         $userId = $this->userModel->create([
             'name'         => trim($_POST['name']),
@@ -109,6 +115,13 @@ class AuthController
 
         if (empty($email) || empty($password)) {
             Session::flash('error', 'Email dan password wajib diisi.');
+            Session::flash('old', ['email' => $email]);
+            redirect(APP_URL . '/login');
+        }
+
+        // Kunci per akun di bawah tidak menahan tebakan ke banyak akun dari satu IP.
+        if (rate_limited('login_ip', client_ip(), 30, 900)) {
+            Session::flash('error', 'Terlalu banyak percobaan masuk dari jaringan Anda. Coba lagi dalam 15 menit.');
             Session::flash('old', ['email' => $email]);
             redirect(APP_URL . '/login');
         }
@@ -488,7 +501,10 @@ class AuthController
         // Selalu tampilkan pesan sukses (security: jangan bocorkan apakah email terdaftar)
         Session::flash('success', 'Jika email terdaftar, link reset password telah dikirim.');
 
-        if ($user) {
+        // Batas per IP dan per email mencegah spam email reset ke alamat orang lain.
+        $limited = rate_limited('forgot_ip', client_ip(), 5, 3600) || rate_limited('forgot_email', $email, 3, 3600);
+
+        if ($user && !$limited) {
             $token   = bin2hex(random_bytes(32));
             $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
             $this->userModel->setResetToken($user['id'], $token, $expires);

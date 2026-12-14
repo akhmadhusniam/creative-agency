@@ -200,6 +200,16 @@ CREATE TABLE IF NOT EXISTS order_comments (
     CONSTRAINT fk_order_comments_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+-- Batas percobaan (login, lupa password, registrasi, kontak). key_hash = SHA-256 IP/email.
+CREATE TABLE IF NOT EXISTS rate_limits (
+    id          BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    bucket      VARCHAR(30) NOT NULL,
+    key_hash    CHAR(64) NOT NULL,
+    created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_rate_limits_lookup (bucket, key_hash, created_at),
+    INDEX idx_rate_limits_created (created_at)
+) ENGINE=InnoDB;
+
 -- ============================================================
 --  Status: Ready untuk Phase 1 & 2
 --  Jalankan script ini di MySQL untuk setup database

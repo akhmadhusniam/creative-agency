@@ -29,6 +29,7 @@ input.error{border-color:#f87171;}
 .auth-footer a{color:var(--ink);font-weight:500;text-decoration:underline;}
 .alert{padding:.8rem 1rem;border-radius:6px;font-size:.875rem;margin-bottom:1.25rem;}
 .alert-success{background:#d1fae5;color:#065f46;border:1px solid #a7f3d0;}
+.alert-error{background:#FDECEC;color:#B42318;border:1px solid #F6C6C6;}
 .password-hints{font-size:.72rem;color:var(--muted);margin-top:.3rem;}
 @media(max-width:480px){.form-row{grid-template-columns:1fr;}}
 </style>
@@ -43,6 +44,10 @@ input.error{border-color:#f87171;}
 
     <?php if ($ok = Session::getFlash('success')): ?>
       <div class="alert alert-success"><?= e($ok) ?></div>
+    <?php endif; ?>
+
+    <?php if ($err = Session::getFlash('error')): ?>
+      <div class="alert alert-error" role="alert"><?= e($err) ?></div>
     <?php endif; ?>
 
     <?php $errors = Session::getFlash('errors', []); $old = Session::getFlash('old', []); ?>

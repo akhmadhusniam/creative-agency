@@ -391,6 +391,12 @@ class PageController
             redirect($returnUrl . '#form-konsultasi');
         }
 
+        if (rate_limited('contact_ip', client_ip(), 5, 3600)) {
+            Session::flash('error', 'Terlalu banyak pesan dari jaringan Anda. Coba lagi dalam 1 jam, atau hubungi kami lewat WhatsApp.');
+            Session::flash('old', $_POST);
+            redirect($returnUrl . '#form-konsultasi');
+        }
+
         $payload = [
             'user_id'      => Session::userId(),
             'inquiry_type' => $inquiryType,
