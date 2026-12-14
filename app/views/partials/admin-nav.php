@@ -6,6 +6,14 @@
 // ============================================================
 $activeAdmin = $activeAdmin ?? '';
 $pageTitle   = $pageTitle ?? ($title ?? 'Admin');
+if (Session::userRole() === 'cs') { // customer service memakai halaman admin dengan menu terbatas
+    $shellLabel = 'Customer Service';
+    $adminNav ??= [
+        'messages' => ['Pesan Masuk',  APP_URL . '/admin/messages',      '✉'],
+        'orders'   => ['Pesanan',      APP_URL . '/admin/orders',        '▤'],
+        'notif'    => ['Notifikasi',   APP_URL . '/notifications',       '●'],
+    ];
+}
 $adminNav = $adminNav ?? [ // view role lain (mis. designer) bisa mengirim menu sendiri
     'dashboard' => ['Dashboard',  APP_URL . '/admin',           '▦'],
     'orders'    => ['Pesanan',    APP_URL . '/admin/orders',    '▤'],

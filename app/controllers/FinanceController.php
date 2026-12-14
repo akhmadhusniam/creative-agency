@@ -19,7 +19,8 @@ class FinanceController
         $this->db = db();
         Session::start();
         // Finance, admin, dan owner semua boleh akses (owner/admin inherit permission finance)
-        Session::requireRole(['finance', 'admin', 'owner']);
+        // cs hanya lolos ke invoice(); tiap method tetap memeriksa permission-nya sendiri.
+        Session::requireRole(['finance', 'admin', 'owner', 'cs']);
     }
 
     /**
@@ -221,7 +222,7 @@ class FinanceController
      */
     public function invoice(int $id): void
     {
-        Session::requirePermission('generate_invoices');
+        Session::requirePermission('view_invoices');
         $stmt = $this->db->prepare('
             SELECT p.*, o.order_code, o.brief, o.total AS order_total,
                    u.name AS client_name, u.email AS client_email, u.phone AS client_phone,

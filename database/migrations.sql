@@ -9,6 +9,8 @@
 -- 1. Perluas tabel users dengan kolom RBAC
 -- Pastikan kolom role memakai ENUM terbaru (schema lama mungkin hanya 'client','admin')
 ALTER TABLE users MODIFY COLUMN role ENUM('client','designer','manager','finance','admin','owner') NOT NULL DEFAULT 'client';
+-- Role customer service (cs): pesan masuk, buat pesanan, lihat pesanan & invoice.
+ALTER TABLE users MODIFY COLUMN role ENUM('client','designer','manager','finance','cs','admin','owner') NOT NULL DEFAULT 'client';
 ALTER TABLE users ADD COLUMN IF NOT EXISTS department VARCHAR(50) DEFAULT NULL AFTER role;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active TINYINT(1) NOT NULL DEFAULT 1 AFTER department;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS hire_date DATE DEFAULT NULL AFTER is_active;

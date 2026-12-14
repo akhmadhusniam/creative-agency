@@ -51,6 +51,15 @@ check(!RolePermission::can('manage_users', $as('manager')), 'manager tidak kelol
 check(!RolePermission::can('approve_payments', $as('designer')), 'designer tidak approve pembayaran');
 check(!RolePermission::can('view_all_orders', $as('client')), 'klien tidak lihat semua pesanan');
 check(!RolePermission::can('manage_users', $as('hacker')), 'role tak dikenal ditolak');
+// Customer service: pesan masuk, buat & lihat pesanan, lihat invoice — tidak mengubah pesanan/pembayaran/staf.
+foreach (['handle_messages', 'view_orders', 'create_orders', 'view_invoices'] as $p) {
+    check(RolePermission::can($p, $as('cs')), "cs boleh $p");
+}
+foreach (['manage_orders', 'approve_payments', 'view_all_payments', 'manage_users', 'manage_settings', 'view_all_dashboards', 'generate_invoices'] as $p) {
+    check(!RolePermission::can($p, $as('cs')), "cs tidak boleh $p");
+}
+check(RolePermission::can('handle_messages', $as('admin')) && RolePermission::can('view_invoices', $as('admin')), 'admin tetap bisa pesan masuk & invoice');
+check(!RolePermission::can('handle_messages', $as('manager')), 'manager tidak membuka pesan masuk');
 
 // --- State machine status pesanan (OrderState) ---
 foreach (OrderState::EVENTS as $event => [$sources, $target]) {
@@ -104,6 +113,7 @@ check(staffChangeError('admin', 9, $des, 'admin', 0) !== null, 'admin tidak bisa
 check(staffChangeError('admin', 9, $adm, null, 0) !== null, 'admin tidak bisa menonaktifkan admin lain');
 check(staffChangeError('admin', 9, $own, 'owner', 0) !== null, 'admin tidak bisa mengubah owner');
 check(staffChangeError('owner', 1, $des, 'admin', 0) === null, 'owner bisa mengangkat admin');
+check(staffChangeError('admin', 9, $des, 'cs', 0) === null, 'admin bisa memindah staf ke customer service');
 check(staffChangeError('owner', 1, $own, 'admin', 0) !== null, 'owner tidak bisa menurunkan role sendiri');
 check(staffChangeError('owner', 1, $own, null, 0) !== null, 'tidak bisa menonaktifkan akun sendiri');
 check(staffChangeError('owner', 1, $des, null, 3) !== null, 'designer dengan pesanan aktif tidak bisa dinonaktifkan');

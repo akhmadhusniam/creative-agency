@@ -14,6 +14,7 @@ class RolePermission
         'designer'  => 'Designer/Staff',
         'manager'   => 'Project Manager',
         'finance'   => 'Finance',
+        'cs'        => 'Customer Service',
         'admin'     => 'Admin',
         'owner'     => 'Owner',
     ];
@@ -48,14 +49,26 @@ class RolePermission
             'view_all_payments' => true,
             'approve_payments' => true,
             'generate_invoices' => true,
+            'view_invoices' => true,
             'view_financial_reports' => true,
             'record_transactions' => true,
+        ],
+        // Customer service: menindaklanjuti pesan masuk, membuat pesanan dari konsultasi,
+        // melihat pesanan & status bayar (tanpa mengubah), dan menjawab klien di diskusi pesanan.
+        'cs' => [
+            'handle_messages' => true,
+            'view_orders' => true,
+            'create_orders' => true,
+            'view_invoices' => true,
         ],
         'admin' => [
             'manage_users' => true,
             'manage_services' => true,
             'manage_portfolio' => true,
             'manage_orders' => true,
+            'view_orders' => true,
+            'create_orders' => true,
+            'handle_messages' => true,
             'manage_payments' => true,
             'manage_settings' => true,
             'view_all_dashboards' => true,
@@ -74,6 +87,7 @@ class RolePermission
         'admin' => ['manager', 'finance'],
         'manager' => ['designer'],
         'finance' => [],
+        'cs' => [],
         'designer' => [],
         'client' => [],
     ];
@@ -126,8 +140,8 @@ class RolePermission
             return false;
         }
 
-        // Owner, admin, manager dapat akses semua order
-        if (in_array($user['role'], ['owner', 'admin', 'manager'])) {
+        // Owner, admin, manager, customer service dapat akses semua order
+        if (in_array($user['role'], ['owner', 'admin', 'manager', 'cs'])) {
             return true;
         }
 
@@ -180,6 +194,7 @@ class RolePermission
             'designer' => APP_URL . '/designer/dashboard',
             'manager'  => APP_URL . '/manager/dashboard',
             'finance'  => APP_URL . '/finance/dashboard',
+            'cs'       => APP_URL . '/admin/messages',
             'admin'    => APP_URL . '/admin/dashboard',
             'owner'    => APP_URL . '/admin/dashboard',
             default    => APP_URL . '/dashboard',

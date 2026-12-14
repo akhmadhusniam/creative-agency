@@ -1,6 +1,6 @@
 # BTMD — Website Jasa Desain Profesional
 
-Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, autentikasi klien, dan portal staff (designer, manager, finance, admin). Pemesanan lewat form kontak/WhatsApp; pembayaran dicatat & dikonfirmasi manual oleh finance.
+Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, autentikasi klien, dan portal staff (designer, manager, finance, customer service, admin). Pemesanan lewat form kontak/WhatsApp; pembayaran dicatat & dikonfirmasi manual oleh finance.
 
 ---
 
@@ -151,7 +151,7 @@ yang salah 5 kali berturut-turut mengunci akun selama 15 menit.
 mysql -u root -p creative_agency < database/seed_dev_staff.sql
 ```
 
-Membuat designer `rizki@`, manager `sinta@`, finance `budi@` (domain `creativeagency.id`) dan
+Membuat designer `rizki@`, manager `sinta@`, finance `budi@`, customer service `citra@` (domain `creativeagency.id`) dan
 memberi admin password `Admin@1234`. **Jangan dijalankan di production** — password ini publik.
 
 ---
@@ -170,7 +170,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
   dipaksa melakukan enrolment: scan QR (Google Authenticator / Authy / Microsoft
   Authenticator) atau masukkan secret manual, lalu simpan 8 **kode pemulihan**
   sekali pakai.
-- Role lain (`designer`, `manager`, `finance`) dapat mengaktifkan 2FA secara
+- Role lain (`designer`, `manager`, `finance`, `cs`) dapat mengaktifkan 2FA secara
   sukarela di **`/admin/2fa/settings`**.
 - Saat login, kode TOTP diisi di `/admin/2fa`; kolom yang sama menerima kode
   pemulihan (format `XXXX-XXXX`, sekali pakai).
@@ -211,6 +211,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Persetujuan klien: hasil yang lolos review manager masuk status "Menunggu persetujuan klien"; klien menyetujui (→ selesai) atau minta revisi dengan catatan, dibatasi `max_revisions` — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Diskusi per pesanan: klien, designer, manager, dan admin berkomentar di halaman pesanan; peserta lain dapat notifikasi — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Testimoni dari klien: ulasan + rating setelah pesanan selesai (dengan izin publikasi), admin memilih yang tampil di beranda lewat `/admin/testimonials` — DB lama: jalankan ulang `database/migrations.sql`
+- [x] Role customer service (`cs`): Pesan Masuk (dapat notifikasi tiap pesan kontak baru), buat pesanan dari konsultasi, lihat pesanan + status bayar + invoice (hanya baca), balas di diskusi pesanan; tidak bisa mengubah pesanan, pembayaran, staf, atau pengaturan — DB lama: jalankan baris `ALTER TABLE users ... 'cs' ...` (dekat awal `database/migrations.sql`)
 - [ ] Ganti konten contoh dengan portfolio asli (testimoni asli kini datang dari ulasan klien)
 
 ---

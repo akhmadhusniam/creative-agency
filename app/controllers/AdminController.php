@@ -22,7 +22,8 @@ class AdminController
         $this->db = db();
         $this->userModel = new User();
         Session::start();
-        Session::requireAdmin();
+        // cs ikut masuk; tiap method memeriksa permission-nya sendiri (lihat RolePermission).
+        Session::requireRole(['admin', 'owner', 'cs']);
     }
 
     /**
@@ -63,7 +64,7 @@ class AdminController
         $staffStats = $this->db->query('
             SELECT role, COUNT(*) AS count
             FROM users
-            WHERE role IN ("designer", "manager", "finance", "admin", "owner")
+            WHERE role IN ("designer", "manager", "finance", "cs", "admin", "owner")
             AND is_active = 1
             GROUP BY role
         ')->fetchAll();
@@ -77,11 +78,12 @@ class AdminController
      */
     public function orders(): void
     {
-        Session::requirePermission('manage_orders');
+        Session::requirePermission('view_orders');
         $orders = $this->db->query('
             SELECT o.*, u.name AS client_name, s.name AS service_name, 
                    d.name AS designer_name, m.name AS manager_name,
-                   COUNT(DISTINCT p.id) AS payment_count
+                   COUNT(DISTINCT p.id) AS payment_count,
+                   (SELECT p2.status FROM payments p2 WHERE p2.order_id = o.id ORDER BY p2.id DESC LIMIT 1) AS payment_status
             FROM orders o
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
@@ -101,7 +103,7 @@ class AdminController
      */
     public function createOrder(): void
     {
-        Session::requirePermission('manage_orders');
+        Session::requirePermission('create_orders');
         $services  = $this->db->query('SELECT id, name, price FROM services WHERE is_active = 1 ORDER BY sort_order, name')->fetchAll();
         $designers = $this->userModel->findByRole('designer');
         $managers  = $this->userModel->findByRole('manager');
@@ -115,7 +117,7 @@ class AdminController
      */
     public function storeOrder(): void
     {
-        Session::requirePermission('manage_orders');
+        Session::requirePermission('create_orders');
         verifyCsrf();
 
         $in = array_map(static fn($v) => is_string($v) ? trim($v) : '', $_POST);
@@ -195,10 +197,13 @@ class AdminController
      */
     public function editOrder(int $id): void
     {
-        Session::requirePermission('manage_orders');
+        Session::requirePermission('view_orders'); // tanpa manage_orders halaman ini hanya-baca
         $order = $this->db->prepare('
             SELECT o.*, u.name AS client_name, s.name AS service_name,
-                   d.name AS designer_name, m.name AS manager_name
+                   d.name AS designer_name, m.name AS manager_name,
+                   (SELECT p.id FROM payments p WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS payment_id,
+                   (SELECT p.status FROM payments p WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS payment_status,
+                   (SELECT p.paid_date FROM payments p WHERE p.order_id = o.id ORDER BY p.id DESC LIMIT 1) AS paid_date
             FROM orders o
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
@@ -219,7 +224,7 @@ class AdminController
 
         $files = order_files($id);
         $comments = order_comments($id);
-        $title = 'Edit Pesanan #' . e($order['order_code']);
+        $title = (RolePermission::can('manage_orders') ? 'Edit Pesanan #' : 'Pesanan #') . e($order['order_code']);
         require VIEW_PATH . '/admin/order-edit.php';
     }
 
@@ -757,7 +762,7 @@ class AdminController
                        AND o.status NOT IN ('completed', 'cancelled')) AS active_orders
             FROM users u
             WHERE u.role IN ($roles)
-            ORDER BY u.is_active DESC, FIELD(u.role, 'owner', 'admin', 'manager', 'finance', 'designer'), u.name
+            ORDER BY u.is_active DESC, FIELD(u.role, 'owner', 'admin', 'manager', 'finance', 'cs', 'designer'), u.name
         ")->fetchAll();
 
         $title = 'Staf';
@@ -1033,7 +1038,7 @@ class AdminController
      */
     public function messages(): void
     {
-        Session::requirePermission('manage_users');
+        Session::requirePermission('handle_messages');
         $typeFilter = $_GET['type'] ?? '';
         $statusFilter = $_GET['status'] ?? '';
 
@@ -1067,7 +1072,7 @@ class AdminController
      */
     public function viewMessage(int $id): void
     {
-        Session::requirePermission('manage_users');
+        Session::requirePermission('handle_messages');
         $stmt = $this->db->prepare('SELECT * FROM messages WHERE id = ?');
         $stmt->execute([$id]);
         $message = $stmt->fetch();

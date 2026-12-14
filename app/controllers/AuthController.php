@@ -14,7 +14,7 @@ require_once ROOT_PATH . '/app/helpers/RecoveryCodes.php';
 class AuthController
 {
     /** Role staff (non-klien) — dipakai untuk opt-in 2FA & pengalihan dashboard */
-    private const STAFF_ROLES = ['designer', 'manager', 'finance', 'admin', 'owner'];
+    private const STAFF_ROLES = ['designer', 'manager', 'finance', 'cs', 'admin', 'owner'];
 
     /** Role yang WAJIB mengaktifkan 2FA */
     private const MANDATORY_2FA_ROLES = ['admin', 'owner'];

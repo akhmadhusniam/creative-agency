@@ -136,7 +136,7 @@ function paymentApprovalError(array $in, string $today): ?string
     return null;
 }
 
-const STAFF_ROLES = ['designer', 'manager', 'finance', 'admin', 'owner'];
+const STAFF_ROLES = ['designer', 'manager', 'finance', 'cs', 'admin', 'owner'];
 
 /**
  * Aturan kelola akun staf (ganti role / nonaktifkan / buat / link atur password).

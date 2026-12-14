@@ -7,6 +7,7 @@ require_once ROOT_PATH . '/config/database.php';
 require_once ROOT_PATH . '/app/helpers/Session.php';
 require_once ROOT_PATH . '/app/helpers/Validator.php';
 require_once ROOT_PATH . '/app/helpers/Site.php';
+require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
 
 class PageController
 {
@@ -421,6 +422,13 @@ class PageController
                 'subject' => $payload['subject'] ?? $payload['inquiry_type'],
                 'body'    => $payload['body'],
             ]);
+        }
+
+        // Customer service menindaklanjuti pesan masuk: beri tahu lewat lonceng.
+        $messageId = (int) $this->db->lastInsertId();
+        $about = $payload['subject'] ?? $payload['inquiry_type'];
+        foreach ($this->db->query('SELECT id FROM users WHERE role = "cs" AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN) as $csId) {
+            NotificationHelper::notify((int) $csId, 'Pesan masuk baru', "{$payload['name']}: " . mb_strimwidth($about, 0, 80, '…'), 'system', 'message', $messageId);
         }
 
         $submittedService = null;

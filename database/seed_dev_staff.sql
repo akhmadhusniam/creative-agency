@@ -15,5 +15,7 @@ VALUES
     ('Sinta Manager', 'sinta@creativeagency.id', '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
      '081234567891', 'manager', 'Operations', 1, 1, '2024-01-10'),
     ('Budi Finance', 'budi@creativeagency.id', '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
-     '081234567892', 'finance', 'Finance', 1, 1, '2024-01-12')
+     '081234567892', 'finance', 'Finance', 1, 1, '2024-01-12'),
+    ('Citra CS', 'citra@creativeagency.id', '$2y$12$OLt9agt/M62hGkJS.KtHXekCsJkAF8MbKGJE.ufgOuhEJRctnxLte',
+     '081234567893', 'cs', 'Customer Service', 1, 1, '2024-02-01')
 ON DUPLICATE KEY UPDATE role = VALUES(role), department = VALUES(department), is_active = 1;

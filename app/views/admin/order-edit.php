@@ -11,8 +11,10 @@ $pageTitle    = $title;
 $pageKicker   = 'Pesanan ' . ($order['order_code'] ?? '');
 $pageActions  = '<a href="' . APP_URL . '/admin/orders" class="btn">← Semua Pesanan</a>';
 require VIEW_PATH . '/partials/admin-nav.php'; // flash 'error' ditampilkan shell
+$canEdit = RolePermission::can('manage_orders'); // tanpanya (mis. customer service) halaman hanya-baca
+$deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date']) : '—';
 ?>
-<style>.order-card{max-width:900px}.order-card .form-section:first-of-type{border-top:0;margin-top:0;padding-top:0}.order-card .form-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.order-card .error-list{list-style:none}</style>
+<style>.order-card{max-width:900px}.order-card + .order-card{margin-top:1.25rem}.order-card .form-section:first-of-type{border-top:0;margin-top:0;padding-top:0}.order-card .form-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}.order-card .error-list{list-style:none}</style>
 
 <?php if (!empty($errors)): ?>
   <div class="alert alert-error">
@@ -28,7 +30,26 @@ require VIEW_PATH . '/partials/admin-nav.php'; // flash 'error' ditampilkan shel
       <div class="info-item"><strong>Layanan</strong><?= e($order['service_name']) ?></div>
       <div class="info-item"><strong>Total</strong><?= formatRupiah((float) $order['total']) ?></div>
       <div class="info-item"><strong>Dibuat</strong><?= tgl('d M Y', $order['created_at']) ?></div>
+      <div class="info-item"><strong>Pembayaran</strong><?= $order['payment_status'] ? e(PAYMENT_STATUS_LABELS[$order['payment_status']] ?? $order['payment_status']) . ($order['paid_date'] ? ' · ' . tgl('d M Y', $order['paid_date']) : '') : '—' ?>
+        <?php if ($order['payment_id'] && RolePermission::can('view_invoices')): ?><br><a href="<?= APP_URL ?>/finance/invoice/<?= (int) $order['payment_id'] ?>" target="_blank" rel="noopener"><?= $order['payment_status'] === 'paid' ? 'Invoice' : 'Tagihan' ?> ↗</a><?php endif; ?></div>
     </div>
+
+    <?php if (!$canEdit): ?>
+    <div class="form-section">
+      <h3>Assignment & Status</h3>
+      <div class="info-grid">
+        <div class="info-item"><strong>Designer</strong><?= e($order['designer_name'] ?? 'Belum di-assign') ?></div>
+        <div class="info-item"><strong>Manager</strong><?= e($order['manager_name'] ?? '—') ?></div>
+        <div class="info-item"><strong>Prioritas</strong><?= e(ucfirst($order['priority'])) ?></div>
+        <div class="info-item"><strong>Deadline</strong><?= $deadline ?></div>
+        <div class="info-item"><strong>Status</strong><span class="badge badge-<?= e($order['status']) ?>"><?= e(ORDER_STATUS_LABELS[$order['status']] ?? $order['status']) ?></span></div>
+      </div>
+    </div>
+    <div class="form-section">
+      <h3>Brief Klien</h3>
+      <div class="field"><textarea readonly><?= e($order['brief'] ?? '') ?></textarea></div>
+    </div>
+    <?php else: ?>
 
     <form method="POST" action="<?= APP_URL ?>/admin/orders/<?= (int) $order['id'] ?>/update" data-async>
       <?= csrfField() ?>
@@ -100,6 +121,7 @@ require VIEW_PATH . '/partials/admin-nav.php'; // flash 'error' ditampilkan shel
         <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
       </div></div>
     </form>
+    <?php endif; ?>
   </div>
 
   <div class="card order-card">

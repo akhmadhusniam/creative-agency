@@ -103,10 +103,11 @@ class NotificationHelper
                 'client'   => APP_URL . '/dashboard/orders/' . $id,
                 'designer' => APP_URL . '/designer/orders/' . $id,
                 'manager'  => APP_URL . '/manager/orders/' . $id . '/edit',
-                'admin', 'owner' => APP_URL . '/admin/orders/' . $id . '/edit',
+                'admin', 'owner', 'cs' => APP_URL . '/admin/orders/' . $id . '/edit',
                 default    => APP_URL,
             },
             'testimonial' => APP_URL . '/admin/testimonials',
+            'message' => APP_URL . '/admin/messages/' . $id,
             'payment' => match ($userRole) {
                 'finance', 'admin', 'owner' => APP_URL . '/finance/payments',
                 default => APP_URL . '/dashboard',
