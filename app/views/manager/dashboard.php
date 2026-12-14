@@ -21,7 +21,7 @@ $load = static fn(int $n): array => $n > 5 ? ['Penuh', 'high'] : ($n > 3 ? ['Sib
     <b><?= count($overdueOrders) ?> pesanan lewat deadline:</b>
     <ul>
       <?php foreach ($overdueOrders as $o): ?>
-        <li><a href="<?= APP_URL ?>/manager/orders/<?= (int) $o['id'] ?>/edit"><b><?= e($o['order_code']) ?></b></a> — <?= e($o['client_name']) ?>, <?= e($o['designer_name'] ?? 'belum di-assign') ?>, deadline <?= date('d M Y', strtotime($o['deadline_date'])) ?></li>
+        <li><a href="<?= APP_URL ?>/manager/orders/<?= (int) $o['id'] ?>/edit"><b><?= e($o['order_code']) ?></b></a> — <?= e($o['client_name']) ?>, <?= e($o['designer_name'] ?? 'belum di-assign') ?>, deadline <?= tgl('d M Y', $o['deadline_date']) ?></li>
       <?php endforeach; ?>
     </ul>
   </div>

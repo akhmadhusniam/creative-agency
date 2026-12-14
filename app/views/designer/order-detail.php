@@ -12,7 +12,7 @@ $info = [
     'Layanan'    => $order['service_name'],
     'Manager'    => $order['manager_name'] ?? '—',
     'Prioritas'  => ORDER_PRIORITY_LABELS[$order['priority']] ?? $order['priority'],
-    'Deadline'   => !empty($order['deadline_date']) ? date('d M Y', strtotime($order['deadline_date'])) : '—',
+    'Deadline'   => !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date']) : '—',
     'Pembayaran' => ($order['payment_status'] ?? '') === 'paid' ? 'Lunas' : 'Belum dikonfirmasi',
 ];
 ?>

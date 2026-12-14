@@ -22,7 +22,7 @@ $maxMonthly = $monthlyRevenue ? max(array_column($monthlyRevenue, 'total')) : 0;
     <div class="empty"><h3>Belum ada pembayaran lunas</h3></div>
   <?php else: foreach ($monthlyRevenue as $row): $pct = $maxMonthly > 0 ? max(6, $row['total'] / $maxMonthly * 100) : 0; ?>
     <div class="bar-row">
-      <div class="bar-label"><?= date('M Y', strtotime($row['month'] . '-01')) ?></div>
+      <div class="bar-label"><?= tgl('M Y', $row['month'] . '-01') ?></div>
       <div class="bar-track">
         <div class="bar-fill" style="width:<?= $pct ?>%"></div>
         <div class="bar-amount"><?= formatRupiah((float) $row['total']) ?> · <?= (int) $row['count'] ?> transaksi</div>

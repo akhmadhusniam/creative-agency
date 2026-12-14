@@ -55,7 +55,7 @@ $recentNotifications = $recentNotifications ?? [];
           <button type="submit" class="notif-item <?= !$n['is_read'] ? 'unread' : '' ?>" style="width:100%;text-align:left;border:none;background:none;cursor:pointer;font-family:inherit;">
             <div class="notif-title"><?= e($n['title']) ?></div>
             <?php if ($n['message']): ?><div class="notif-msg"><?= e(mb_strimwidth($n['message'], 0, 90, '…')) ?></div><?php endif; ?>
-            <div class="notif-time"><?= date('d M, H:i', strtotime($n['created_at'])) ?></div>
+            <div class="notif-time"><?= tgl('d M, H:i', $n['created_at']) ?></div>
           </button>
         </form>
       <?php endforeach; ?>

@@ -41,7 +41,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
       <tbody>
         <?php foreach ($logs as $log): ?>
           <tr>
-            <td class="num"><?= date('d M Y, H:i', strtotime($log['created_at'])) ?></td>
+            <td class="num"><?= tgl('d M Y, H:i', $log['created_at']) ?></td>
             <td><?= e($log['user_name']) ?><br><span style="color:var(--muted);font-size:.75rem;"><?= e(ucfirst($log['user_role'])) ?></span></td>
             <td><?= e(ucfirst($log['entity_type'])) ?> #<?= (int) $log['entity_id'] ?></td>
             <td><span class="tag tag-<?= e($log['action']) ?>"><?= e($log['action']) ?></span></td>

@@ -27,7 +27,7 @@ require VIEW_PATH . '/partials/admin-nav.php'; // flash 'error' ditampilkan shel
       <div class="info-item"><strong>Klien</strong><?= e($order['client_name']) ?></div>
       <div class="info-item"><strong>Layanan</strong><?= e($order['service_name']) ?></div>
       <div class="info-item"><strong>Total</strong><?= formatRupiah((float) $order['total']) ?></div>
-      <div class="info-item"><strong>Dibuat</strong><?= date('d M Y', strtotime($order['created_at'])) ?></div>
+      <div class="info-item"><strong>Dibuat</strong><?= tgl('d M Y', $order['created_at']) ?></div>
     </div>
 
     <form method="POST" action="<?= APP_URL ?>/admin/orders/<?= (int) $order['id'] ?>/update" data-async>

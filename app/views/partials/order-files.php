@@ -18,7 +18,7 @@ $canDelete ??= false;
       <li>
         <a class="name" href="<?= APP_URL ?>/files/<?= (int) $f['id'] ?>">⤓ <?= e($f['original_name']) ?></a>
         <span class="meta"><?= $kb >= 1024 ? number_format($kb / 1024, 1, ',', '.') . ' MB' : max(1, (int) round($kb)) . ' KB' ?>
-          · <?= date('d M Y H:i', strtotime($f['created_at'])) ?><?= !empty($f['uploader_name']) ? ' · ' . e($f['uploader_name']) : '' ?></span>
+          · <?= tgl('d M Y H:i', $f['created_at']) ?><?= !empty($f['uploader_name']) ? ' · ' . e($f['uploader_name']) : '' ?></span>
         <?php if ($canDelete): ?>
           <form method="POST" action="<?= APP_URL ?>/designer/files/<?= (int) $f['id'] ?>/delete" onsubmit="return confirm('Hapus file ini?')">
             <?= csrfField() ?>

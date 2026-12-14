@@ -17,9 +17,9 @@ $info = [
     'Layanan'    => $order['service_name'],
     'Total'      => formatRupiah((float) $order['total']),
     'Pembayaran' => $order['payment_status'] ? (PAYMENT_STATUS_LABELS[$order['payment_status']] ?? $order['payment_status']) : '—',
-    'Deadline'   => !empty($order['deadline_date']) ? date('d M Y', strtotime($order['deadline_date'])) : '—',
+    'Deadline'   => !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date']) : '—',
     'Revisi'     => (int) $order['revision_count'] . ' dari ' . (int) $order['max_revisions'],
-    'Dipesan'    => date('d M Y', strtotime($order['created_at'])),
+    'Dipesan'    => tgl('d M Y', $order['created_at']),
 ];
 $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']} sebesar " . formatRupiah((float) $order['total']) . '.';
 ?>
@@ -158,7 +158,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
       <?= csrfField() ?>
       <label for="proof"><?= empty($order['proof_path']) ? 'Unggah bukti transfer' : 'Ganti bukti transfer' ?></label>
       <?php if (!empty($order['proof_uploaded_at'])): ?>
-        <p>Bukti diunggah <?= date('d M Y H:i', strtotime($order['proof_uploaded_at'])) ?>, menunggu konfirmasi finance.</p>
+        <p>Bukti diunggah <?= tgl('d M Y H:i', $order['proof_uploaded_at']) ?>, menunggu konfirmasi finance.</p>
       <?php endif; ?>
       <div class="pay-actions">
         <input type="file" id="proof" name="proof" accept="image/jpeg,image/png,image/webp,application/pdf" required>

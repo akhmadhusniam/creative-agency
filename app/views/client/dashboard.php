@@ -42,7 +42,7 @@ foreach ($orders as $o) {
               <td><?= e($o['service_name'] ?? '-') ?></td>
               <td><?= formatRupiah((float) $o['total']) ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
-              <td class="num"><?= date('d M Y', strtotime($o['created_at'])) ?></td>
+              <td class="num"><?= tgl('d M Y', $o['created_at']) ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>

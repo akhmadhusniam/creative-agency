@@ -79,6 +79,12 @@ function e(string $str): string
     return htmlspecialchars($str, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** date() dengan singkatan bulan Indonesia; $when berupa string tanggal/waktu dari DB. */
+function tgl(string $format, string $when): string
+{
+    return strtr(date($format, strtotime($when)), ['May' => 'Mei', 'Aug' => 'Agu', 'Oct' => 'Okt', 'Dec' => 'Des']);
+}
+
 function formatRupiah(float $amount): string
 {
     return 'Rp ' . number_format($amount, 0, ',', '.');

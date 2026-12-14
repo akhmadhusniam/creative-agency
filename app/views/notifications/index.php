@@ -20,7 +20,7 @@ require VIEW_PATH . ($roleShell ? "/$roleShell/_shell.php" : '/partials/admin-na
           <span class="n-title" style="display:block"><?= e($n['title']) ?></span>
           <?php if ($n['message']): ?><span class="n-msg" style="display:block"><?= e($n['message']) ?></span><?php endif; ?>
         </span>
-        <span class="n-time"><?= date('d M Y, H:i', strtotime($n['created_at'])) ?></span>
+        <span class="n-time"><?= tgl('d M Y, H:i', $n['created_at']) ?></span>
       </button>
     </form>
   <?php endforeach; ?>

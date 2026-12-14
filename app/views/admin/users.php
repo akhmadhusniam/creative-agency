@@ -48,7 +48,7 @@ $me      = (int) Session::userId();
               <td><?= (int) $u['active_orders'] ?: '—' ?></td>
               <td><?= $privileged ? ($u['has_2fa'] ? '<span class="badge badge-paid">Aktif</span>' : '<span class="badge badge-pending">Belum</span>') : '—' ?></td>
               <td><span class="badge badge-<?= $u['is_active'] ? 'live' : 'draft' ?>"><?= $u['is_active'] ? 'Aktif' : 'Nonaktif' ?></span></td>
-              <td><?= $u['hire_date'] ? date('d M Y', strtotime($u['hire_date'])) : '—' ?></td>
+              <td><?= $u['hire_date'] ? tgl('d M Y', $u['hire_date']) : '—' ?></td>
               <td>
                 <?php if ($canManage): ?>
                   <div class="acts">

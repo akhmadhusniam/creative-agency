@@ -40,11 +40,11 @@ $today = date('Y-m-d');
       <div class="bill" id="pay-<?= $pid ?>">
         <div>
           <h3><?= e($p['order_code']) ?></h3>
-          <div class="meta"><?= e($p['client_name']) ?> · <?= e($p['service_name']) ?><br>Tagihan dibuat <?= date('d M Y', strtotime($p['created_at'])) ?></div>
+          <div class="meta"><?= e($p['client_name']) ?> · <?= e($p['service_name']) ?><br>Tagihan dibuat <?= tgl('d M Y', $p['created_at']) ?></div>
           <div class="amount"><?= formatRupiah((float) $p['amount']) ?></div>
           <a href="<?= APP_URL ?>/finance/invoice/<?= $pid ?>" target="_blank" class="meta">Lihat tagihan ↗</a>
           <?php if (!empty($p['proof_path'])): ?>
-            <br><a href="<?= APP_URL ?>/finance/payments/<?= $pid ?>/proof" target="_blank" rel="noopener" class="meta"><b>Bukti transfer klien ↗</b> · <?= date('d M Y H:i', strtotime($p['proof_uploaded_at'])) ?></a>
+            <br><a href="<?= APP_URL ?>/finance/payments/<?= $pid ?>/proof" target="_blank" rel="noopener" class="meta"><b>Bukti transfer klien ↗</b> · <?= tgl('d M Y H:i', $p['proof_uploaded_at']) ?></a>
           <?php else: ?>
             <br><span class="meta">Belum ada bukti transfer dari klien.</span>
           <?php endif; ?>
@@ -102,7 +102,7 @@ $today = date('Y-m-d');
               <td><?= e($p['payment_method'] ?: '—') ?></td>
               <td><span class="badge badge-<?= e($p['status']) ?>"><?= e(PAYMENT_STATUS_LABELS[$p['status']] ?? $p['status']) ?></span></td>
               <td><span class="badge badge-<?= e($p['order_status']) ?>"><?= e(ORDER_STATUS_LABELS[$p['order_status']] ?? $p['order_status']) ?></span></td>
-              <td><?= date('d M Y', strtotime($p['paid_date'] ?? $p['created_at'])) ?></td>
+              <td><?= tgl('d M Y', $p['paid_date'] ?? $p['created_at']) ?></td>
               <td>
                 <?php if ($p['status'] === 'pending'): ?>
                   <a href="#pay-<?= (int) $p['id'] ?>" class="btn btn-sm btn-primary">Proses</a>

@@ -27,7 +27,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
                 <b><?= e($t['client_name']) ?></b>
                 <?php if (!empty($t['client_title'])): ?><br><small><?= e($t['client_title']) ?></small><?php endif; ?>
                 <?php if (!empty($t['order_code'])): ?><br><a class="num" href="<?= APP_URL ?>/admin/orders/<?= (int) $t['order_id'] ?>/edit"><?= e($t['order_code']) ?></a><?php endif; ?>
-                <br><small class="num"><?= date('d M Y', strtotime($t['created_at'])) ?></small>
+                <br><small class="num"><?= tgl('d M Y', $t['created_at']) ?></small>
               </td>
               <td>
                 <div class="stars" aria-label="Rating <?= (int) $t['rating'] ?> dari 5"><?= str_repeat('★', (int) $t['rating']) . str_repeat('☆', 5 - (int) $t['rating']) ?></div>

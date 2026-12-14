@@ -29,7 +29,7 @@ require VIEW_PATH . '/client/_shell.php';
               <td><?= formatRupiah((float) ($o['total'] ?? 0)) ?></td>
               <td><?= $pay !== '' ? '<span class="badge badge-' . e($pay) . '">' . e($pay === 'paid' ? 'Lunas' : $pay) . '</span>' : '<span class="num">—</span>' ?></td>
               <td><span class="badge badge-<?= e($o['status'] ?? 'pending') ?>"><?= e(ORDER_STATUS_LABELS[$o['status'] ?? 'pending'] ?? ($o['status'] ?? '-')) ?></span></td>
-              <td class="num"><?= date('d M Y', strtotime($o['created_at'] ?? 'now')) ?></td>
+              <td class="num"><?= tgl('d M Y', $o['created_at'] ?? 'now') ?></td>
             </tr>
           <?php endforeach; ?>
         </tbody>
