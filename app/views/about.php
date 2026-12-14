@@ -265,7 +265,7 @@ $stats = array_merge(
   </div>
 </section>
 
-<?php require VIEW_PATH . '/partials/footer.php'; ?>
+<?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>
 <?php require VIEW_PATH . '/partials/nav-script.php'; ?>
 </body>

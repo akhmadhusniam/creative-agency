@@ -243,7 +243,7 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
   </div>
 </section>
 
-<?php require VIEW_PATH . '/partials/footer.php'; ?>
+<?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 
 <script>
 // ── Filter ───────────────────────────────────────────────

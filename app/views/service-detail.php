@@ -145,6 +145,7 @@ $chapters['faq'] = 'FAQ';
 .sd-bar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(244,242,234,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sd-bar .wrap{display:flex;align-items:center;gap:1.5rem}
 .sd-bar ol{display:flex;list-style:none;overflow-x:auto;scrollbar-width:none;flex:1}
+.sd-bar nav{flex:1;min-width:0}
 .sd-bar ol::-webkit-scrollbar{display:none}
 .sd-bar ol a{display:flex;gap:.45rem;align-items:baseline;padding:1rem .9rem;white-space:nowrap;font-size:.84rem;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .sd-bar li:first-child a{padding-left:0}
