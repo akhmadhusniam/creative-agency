@@ -322,7 +322,7 @@ $others = array_slice($related, 1);
   <?php endif; ?>
 </main>
 
-<?php require VIEW_PATH . '/partials/footer.php'; ?>
+<?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 
 <script>
 // Sorot bab yang sedang dibaca di navigasi samping
