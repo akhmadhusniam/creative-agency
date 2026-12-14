@@ -71,8 +71,10 @@ function abort(int $status, string $message = '', string $detail = ''): never
     [$heading, $defaultMessage] = http_error_copy($status);
     $message = $message !== '' ? $message : $defaultMessage;
 
+    // Apache mengubah kode non-standar 419 menjadi 500; kirim 403 di HTTP, 419 tetap di halaman/JSON.
+    $wire = $status === 419 ? 403 : $status;
     if (!headers_sent()) {
-        http_response_code($status);
+        http_response_code($wire);
         header('X-Request-Id: ' . request_id());
         header('Cache-Control: no-store');
     }
@@ -82,7 +84,7 @@ function abort(int $status, string $message = '', string $detail = ''): never
             'status'     => $status,
             'message'    => $message,
             'request_id' => request_id(),
-        ]], $status);
+        ]], $wire);
     }
 
     $detail = APP_DEBUG ? $detail : '';
