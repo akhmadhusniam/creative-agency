@@ -24,7 +24,8 @@ $studio = site_setting('site_name', 'BTMD');
         .parties { display: flex; justify-content: space-between; margin-bottom: 2rem; gap: 2rem; }
         .parties div { flex: 1; }
         .parties h3 { font-size: 0.75rem; text-transform: uppercase; color: #999; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
-        .parties p { font-size: 0.9rem; line-height: 1.5; }
+        .parties p { font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
+        @media (max-width: 560px) { .invoice-head, .parties { flex-direction: column; gap: 1rem; } .invoice-head .meta { text-align: left; } }
 
         table.items { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
         table.items th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: #999; padding: 0.6rem 0; border-bottom: 2px solid #0C3B2B; }
@@ -50,11 +51,11 @@ $studio = site_setting('site_name', 'BTMD');
 </head>
 <body>
 
-    <div class="print-btn"><button onclick="window.print()">🖨 Cetak / Simpan sebagai PDF</button></div>
+    <div class="print-btn"><button onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
 
     <div class="invoice-box">
         <div class="invoice-head">
-            <div class="brand"><?= e($studio) ?><span style="color:#C8412B;">.</span></div>
+            <div class="brand"><?= e($studio) ?><span style="color:#1A7F57;">.</span></div>
             <div class="meta">
                 <strong><?= $isPaid ? 'INVOICE ' . e($payment['invoice_number']) : 'TAGIHAN' ?></strong>
                 Order: <?= e($payment['order_code']) ?><br>

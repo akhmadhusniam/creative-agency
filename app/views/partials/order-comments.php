@@ -3,6 +3,7 @@
 // Variabel: $order (butuh id), $comments (order_comments())
 $myId = Session::userId();
 ?>
+<div class="card" id="komentar">
 <style>
 .thread{list-style:none;display:grid;gap:.8rem;margin-bottom:1rem}
 .thread li{display:flex;gap:.7rem;align-items:flex-start}
@@ -16,7 +17,6 @@ $myId = Session::userId();
 .comment-form textarea{width:100%;font:inherit;padding:.7rem .8rem;border:1px solid var(--line);border-radius:8px}
 .comment-form .btn{justify-self:start}
 </style>
-<div class="card" id="komentar">
   <div class="card-head"><h2>Diskusi</h2><span class="num"><?= count($comments) ?> komentar</span></div>
   <?php if (!$comments): ?>
     <p class="meta" style="margin-bottom:1rem">Belum ada komentar. Tulis pertanyaan atau masukan tentang pesanan ini di sini.</p>
@@ -33,7 +33,7 @@ $myId = Session::userId();
             <span class="av" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($name, 0, 1))) ?></span>
           <?php endif; ?>
           <div class="bubble">
-            <div class="who"><b><?= e($name) ?></b><?= $roleLabel !== '' ? ' · ' . e($roleLabel) : '' ?> · <time datetime="<?= e(date('c', strtotime($c['created_at']))) ?>"><?= date('d M Y H:i', strtotime($c['created_at'])) ?></time></div>
+            <div class="who"><b><?= e($name) ?></b><?= $roleLabel !== '' ? ' · ' . e($roleLabel) : '' ?> · <time datetime="<?= e(date('c', strtotime($c['created_at']))) ?>"><?= tgl('d M Y H:i', $c['created_at']) ?></time></div>
             <div class="body"><?= e($c['body']) ?></div>
           </div>
         </li>

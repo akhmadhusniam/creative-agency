@@ -30,6 +30,7 @@ $me      = (int) Session::userId();
 <?php endif; ?>
 
 <div class="card">
+  <div class="card-head"><h2>Daftar staf</h2><span class="num"><?= count($users) ?> akun</span></div>
   <?php if (!$users): ?>
     <div class="empty"><h3>Belum ada staf</h3></div>
   <?php else: ?>
