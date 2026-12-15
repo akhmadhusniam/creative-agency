@@ -57,9 +57,7 @@ body::after{content:'';position:fixed;inset:0;z-index:998;pointer-events:none;op
 .nav-logo small{margin-left:.8rem;padding-left:.8rem;border-left:1px solid rgba(255,255,255,.15);font-family:var(--fm);font-size:.6rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:#6F8878;align-self:center}
 .nav-links{display:flex;gap:.2rem;list-style:none;padding:.3rem;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(255,255,255,.03)}
 .nav-links a{display:flex;align-items:center;gap:.5rem;padding:.5rem .9rem;border-radius:8px;font-size:.88rem;font-weight:500;color:#C7D4CB;transition:background .2s,color .2s}
-.nav-links a i{font-style:normal;font-family:var(--fm);font-size:.6rem;color:#5E7A6A;transition:color .2s}
 .nav-links a:hover{color:#fff;background:rgba(255,255,255,.06)}
-.nav-links a:hover i,.nav-links a.active i{color:var(--accent)}
 .nav-links a.active{color:#fff;background:rgba(157,245,180,.12);box-shadow:inset 0 0 0 1px rgba(157,245,180,.25)}
 .roll{display:inline-block;height:1.25em;line-height:1.25em;overflow:hidden}
 .roll b{display:block;font-weight:inherit;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
@@ -241,7 +239,6 @@ body.hero-cta-inview .mobile-cta-bar{transform:translateY(110%);opacity:0;pointe
   .nav.mobile-open .nav-links li:nth-child(2){animation-delay:.05s}.nav.mobile-open .nav-links li:nth-child(3){animation-delay:.1s}.nav.mobile-open .nav-links li:nth-child(4){animation-delay:.15s}
   .nav.mobile-open .nav-links a{align-items:baseline;gap:1rem;padding:1.1rem 0;border-radius:0;background:none;box-shadow:none;font-family:var(--fh);font-size:2.1rem;font-weight:600;letter-spacing:-.015em;color:#fff}
   .nav.mobile-open .nav-links a.active{color:var(--accent)}
-  .nav.mobile-open .nav-links a i{font-size:.7rem}
   .nav.mobile-open .roll{height:auto;overflow:visible}
   .nav.mobile-open .roll b::after{display:none}
   .nav.mobile-open .nav-right{justify-self:stretch;display:flex;flex-wrap:wrap;position:fixed;left:0;right:0;bottom:0;z-index:191;gap:.75rem;padding:1.1rem clamp(1rem,4vw,3rem) calc(1.1rem + env(safe-area-inset-bottom));background:var(--ink);border-top:1px solid rgba(255,255,255,.08);animation:fadeIn .5s ease .2s both}
