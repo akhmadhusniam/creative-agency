@@ -179,6 +179,52 @@ function staffFieldsError(array $in): ?string
     return null;
 }
 
+const SERVICE_PRICE_TYPES = ['fixed' => 'Harga tetap', 'starting_from' => 'Mulai dari', 'custom' => 'Sesuai brief (tanpa harga)'];
+
+/** Isian "termasuk dalam paket": satu baris = satu fitur, baris kosong dibuang. */
+function serviceFeatures(string $text): array
+{
+    return array_values(array_filter(array_map('trim', explode("\n", $text)), static fn(string $line): bool => $line !== ''));
+}
+
+/** Validasi form paket layanan (nilai sudah di-trim). Mengembalikan pesan error pertama, atau null. */
+function serviceFieldsError(array $in): ?string
+{
+    $name = $in['name'] ?? '';
+    if ($name === '' || mb_strlen($name) > 120) {
+        return 'Nama paket wajib diisi (maks. 120 karakter).';
+    }
+    $desc = $in['short_desc'] ?? '';
+    if ($desc === '' || mb_strlen($desc) > 255) {
+        return 'Deskripsi singkat wajib diisi (maks. 255 karakter).';
+    }
+    $type = $in['price_type'] ?? '';
+    if (!isset(SERVICE_PRICE_TYPES[$type])) {
+        return 'Jenis harga tidak valid.';
+    }
+    // ctype_digit, bukan is_numeric: "750.000" akan terbaca 750 rupiah.
+    $price = $in['price'] ?? '';
+    if ($type !== 'custom' && (!ctype_digit($price) || (int) $price < 1 || (int) $price >= 1e10)) {
+        return 'Harga harus angka bulat lebih dari 0, tanpa titik atau koma.';
+    }
+    $days = $in['delivery_days'] ?? '';
+    if ($days !== '' && (!ctype_digit($days) || (int) $days < 1 || (int) $days > 255)) {
+        return 'Waktu pengerjaan harus 1 sampai 255 hari, atau kosongkan.';
+    }
+    $sort = $in['sort_order'] ?? '';
+    if ($sort !== '' && (!ctype_digit($sort) || (int) $sort > 255)) {
+        return 'Urutan tampil harus 0 sampai 255.';
+    }
+    $features = serviceFeatures($in['features'] ?? '');
+    if (!$features) {
+        return 'Isi minimal satu hal yang termasuk dalam paket.';
+    }
+    if (max(array_map('mb_strlen', $features)) > 150) {
+        return 'Tiap baris isi paket maksimal 150 karakter.';
+    }
+    return null;
+}
+
 /**
  * Validasi form ubah pesanan (dipakai admin & manager).
  * Mengembalikan pesan error pertama, atau null bila valid. Butuh model User.

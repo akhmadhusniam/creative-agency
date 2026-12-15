@@ -201,9 +201,9 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 
 ## Roadmap Selanjutnya
 
-- [ ] Halaman detail layanan + form order
+- [x] Halaman detail layanan (`/services/{slug}`); pemesanan lewat form kontak/WhatsApp
 - [ ] Checkout & payment gateway online (kode lama Midtrans/Xendit sudah dihapus, masih ada di riwayat git)
-- [ ] Panel admin (CRUD layanan, kelola pesanan)
+- [x] Panel admin: kelola pesanan dan paket layanan (`/admin/services`: tambah, ubah harga & isi paket, aktif/nonaktif; slug tetap setelah dibuat). Paket baru memakai teks umum untuk "Cocok jika / Anda siapkan / Tidak termasuk" sampai profilnya ditambahkan di `site_service_profile()`
 - [x] Email notifikasi: setiap notifikasi untuk klien ikut dikirim ke email; kirim lewat SMTP bila `SMTP_HOST` diisi di `.env` (tanpa itu memakai `mail()`)
 - [x] Reset password via email
 - [x] Halaman profil klien dengan upload avatar (JPG/PNG/WEBP, maks. 2 MB, tampil di sidebar)

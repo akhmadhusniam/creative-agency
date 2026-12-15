@@ -124,6 +124,19 @@ check(staffChangeError('owner', 1, ['id' => 7, 'role' => 'client', 'name' => 'K'
 check(staffFieldsError(['department' => 'Design', 'hire_date' => '2026-01-31']) === null, 'isian staf valid');
 check(staffFieldsError(['hire_date' => '2026-02-31']) !== null, 'tanggal mulai kerja tidak ada ditolak');
 
+// --- Paket layanan ---
+$svc = ['name' => 'Paket A', 'short_desc' => 'Ringkas', 'price_type' => 'fixed', 'price' => '750000', 'delivery_days' => '', 'sort_order' => '', 'features' => "Logo\r\n\r\n Revisi 2x "];
+check(serviceFieldsError($svc) === null, 'paket valid diterima');
+check(serviceFeatures($svc['features']) === ['Logo', 'Revisi 2x'], 'fitur per baris, baris kosong dibuang');
+foreach (['750.000', '-1', '0', '', '10000000000'] as $bad) {
+    check(serviceFieldsError(['price' => $bad] + $svc) !== null, "harga ditolak: '$bad'");
+}
+check(serviceFieldsError(['price_type' => 'custom', 'price' => ''] + $svc) === null, 'paket sesuai brief tidak butuh harga');
+check(serviceFieldsError(['price_type' => 'gratis'] + $svc) !== null, 'jenis harga di luar daftar ditolak');
+check(serviceFieldsError(['delivery_days' => '256'] + $svc) !== null && serviceFieldsError(['sort_order' => '256'] + $svc) !== null, 'angka di luar batas kolom ditolak');
+check(serviceFieldsError(['features' => " \n "] + $svc) !== null && serviceFieldsError(['features' => str_repeat('x', 151)] + $svc) !== null, 'isi paket kosong atau terlalu panjang ditolak');
+check(!RolePermission::can('manage_services', $as('cs')) && !RolePermission::can('manage_services', $as('manager')), 'hanya admin/owner mengelola layanan');
+
 // --- File privat (bukti transfer, hasil desain): hanya nama buatan sistem di folder yang dikenal ---
 define('ROOT_PATH', sys_get_temp_dir() . '/btmd-selfcheck-' . bin2hex(random_bytes(4)));
 require $root . '/app/helpers/Http.php';

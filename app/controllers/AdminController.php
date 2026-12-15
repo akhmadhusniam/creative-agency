@@ -300,6 +300,132 @@ class AdminController
         require VIEW_PATH . '/admin/services.php';
     }
 
+    /** Form tambah paket layanan */
+    public function createService(): void
+    {
+        Session::requirePermission('manage_services');
+        $service    = null;
+        $categories = $this->db->query('SELECT id, name FROM service_categories ORDER BY sort_order, name')->fetchAll();
+        $title      = 'Tambah Layanan';
+        require VIEW_PATH . '/admin/service-form.php';
+    }
+
+    /** Form edit paket layanan */
+    public function editService(int $id): void
+    {
+        Session::requirePermission('manage_services');
+        $service = $this->findService($id);
+        $stmt = $this->db->prepare('SELECT feature FROM service_features WHERE service_id = ? ORDER BY id');
+        $stmt->execute([$id]);
+        $service['features'] = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        // Yang tampil di form = yang tampil di halaman publik (termasuk fitur bawaan dari profil paket).
+        $service['features'] = implode("\n", site_service_features($service));
+
+        $categories = $this->db->query('SELECT id, name FROM service_categories ORDER BY sort_order, name')->fetchAll();
+        $title      = 'Edit Layanan';
+        require VIEW_PATH . '/admin/service-form.php';
+    }
+
+    public function storeService(): void
+    {
+        Session::requirePermission('manage_services');
+        verifyCsrf();
+        $this->saveService(null, APP_URL . '/admin/services/create');
+    }
+
+    public function updateService(int $id): void
+    {
+        Session::requirePermission('manage_services');
+        verifyCsrf();
+        $this->saveService($this->findService($id), APP_URL . '/admin/services/' . $id . '/edit');
+    }
+
+    /** Tampilkan / sembunyikan paket. Tidak ada hapus: pesanan lama merujuk ke paketnya. */
+    public function toggleService(int $id): void
+    {
+        Session::requirePermission('manage_services');
+        verifyCsrf();
+        $service = $this->findService($id);
+        $next = $service['is_active'] ? 0 : 1;
+        $this->db->prepare('UPDATE services SET is_active = ? WHERE id = ?')->execute([$next, $id]);
+        logAudit('service', $id, 'toggle_active', ['is_active' => $next], ['is_active' => (int) $service['is_active']]);
+
+        Session::flash('success', $service['name'] . ($next ? ' ditampilkan di halaman publik.' : ' disembunyikan dari halaman publik. Pesanan yang sudah ada tidak berubah.'));
+        redirect(APP_URL . '/admin/services');
+    }
+
+    private function findService(int $id): array
+    {
+        $stmt = $this->db->prepare('SELECT * FROM services WHERE id = ?');
+        $stmt->execute([$id]);
+        $service = $stmt->fetch();
+        if (!$service) {
+            Session::flash('error', 'Layanan tidak ditemukan.');
+            redirect(APP_URL . '/admin/services');
+        }
+        return $service;
+    }
+
+    /** Validasi lalu simpan paket beserta isinya; $existing null = paket baru. */
+    private function saveService(?array $existing, string $formUrl): never
+    {
+        $in = array_map(static fn($v) => is_string($v) ? trim($v) : '', $_POST);
+        $error = serviceFieldsError($in);
+        if (!$error) {
+            $cat = $this->db->prepare('SELECT id FROM service_categories WHERE id = ?');
+            $cat->execute([(int) ($in['category_id'] ?? 0)]);
+            $error = $cat->fetchColumn() ? null : 'Pilih kategori.';
+        }
+        if ($error) {
+            Session::flash('error', $error);
+            Session::flash('old', $in);
+            redirect($formUrl);
+        }
+
+        $data = [
+            'category_id'   => (int) $in['category_id'],
+            'name'          => $in['name'],
+            'short_desc'    => $in['short_desc'],
+            'price'         => $in['price_type'] === 'custom' ? 0 : (int) $in['price'],
+            'price_type'    => $in['price_type'],
+            'delivery_days' => (int) ($in['delivery_days'] ?? 0) ?: null,
+            'sort_order'    => (int) ($in['sort_order'] ?? 0),
+            'is_active'     => empty($in['is_active']) ? 0 : 1,
+        ];
+
+        $this->db->beginTransaction();
+        try {
+            if ($existing) {
+                // Slug tidak pernah berubah: dipakai tautan publik, site_service_profile(), dan pricing_stage*.sql.
+                $id = (int) $existing['id'];
+                $this->db->prepare('
+                    UPDATE services SET category_id = :category_id, name = :name, short_desc = :short_desc, price = :price,
+                        price_type = :price_type, delivery_days = :delivery_days, sort_order = :sort_order, is_active = :is_active
+                    WHERE id = :id
+                ')->execute($data + ['id' => $id]);
+                $this->db->prepare('DELETE FROM service_features WHERE service_id = ?')->execute([$id]);
+            } else {
+                $this->db->prepare('
+                    INSERT INTO services (category_id, name, slug, short_desc, price, price_type, delivery_days, sort_order, is_active)
+                    VALUES (:category_id, :name, :slug, :short_desc, :price, :price_type, :delivery_days, :sort_order, :is_active)
+                ')->execute($data + ['slug' => $this->uniqueSlug('services', $in['name'])]);
+                $id = (int) $this->db->lastInsertId();
+            }
+            $insert = $this->db->prepare('INSERT INTO service_features (service_id, feature) VALUES (?, ?)');
+            foreach (serviceFeatures($in['features']) as $feature) {
+                $insert->execute([$id, $feature]);
+            }
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
+
+        logAudit('service', $id, $existing ? 'update' : 'create', $data, $existing ? array_intersect_key($existing, $data) : null);
+        Session::flash('success', $existing ? 'Perubahan layanan disimpan.' : 'Layanan ditambahkan.');
+        redirect(APP_URL . '/admin/services');
+    }
+
     /**
      * Kelola Portfolio
      */
@@ -642,7 +768,7 @@ class AdminController
 
         $title = trim((string) $_POST['title']);
         $slugInput = trim((string) ($_POST['slug'] ?? ''));
-        $slug = $this->uniquePortfolioSlug($slugInput !== '' ? $slugInput : $title, $ignoreId);
+        $slug = $this->uniqueSlug('portfolio', $slugInput !== '' ? $slugInput : $title, $ignoreId);
 
         return [
             'category_id'      => $categoryId,
@@ -667,19 +793,19 @@ class AdminController
     }
 
     /**
-     * Buat slug unik dari judul/input, dengan suffix angka bila bentrok.
+     * Buat slug unik dari judul/input, dengan suffix angka bila bentrok. $table selalu literal dari kode.
      */
-    private function uniquePortfolioSlug(string $source, int $ignoreId = 0): string
+    private function uniqueSlug(string $table, string $source, int $ignoreId = 0): string
     {
         $slug = strtolower(trim((string) preg_replace('/[^a-z0-9]+/i', '-', $source), '-'));
         if ($slug === '') {
-            $slug = 'portfolio';
+            $slug = $table;
         }
         $slug = substr($slug, 0, 100);
 
         $base = $slug;
         $n = 2;
-        $stmt = $this->db->prepare('SELECT COUNT(*) FROM portfolio WHERE slug = ? AND id <> ?');
+        $stmt = $this->db->prepare("SELECT COUNT(*) FROM $table WHERE slug = ? AND id <> ?");
 
         do {
             $stmt->execute([$slug, $ignoreId]);
