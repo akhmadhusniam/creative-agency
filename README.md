@@ -30,7 +30,8 @@ creative-agency/
 ├── database/
 │   ├── migrations.sql      # ALTER + tabel audit_logs/notifications + kolom portfolio
 │   ├── seed_dev_staff.sql  # Akun staff contoh, KHUSUS development
-│   └── seed_sample_content.sql  # 3 portfolio + 3 testimoni contoh (is_sample = 1)
+│   ├── seed_sample_content.sql  # 3 portfolio + 3 testimoni contoh (is_sample = 1)
+│   └── seed_portfolio.sql  # 3 portfolio asli, masuk sebagai draft (gambar di public/uploads/portfolio/)
 ├── public/                 # Document root (satu-satunya folder publik)
 │   ├── index.php           # Front controller & router
 │   ├── .htaccess

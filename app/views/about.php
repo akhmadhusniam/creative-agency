@@ -26,7 +26,7 @@ $milestones = [
 ];
 $industries = ['F&B','Beauty & Skincare','Technology','Property','FMCG','Retail','Healthcare','Education','Professional Services','Hospitality','Fashion','Community'];
 $stats = array_merge(
-  $realProjects > 0 ? [[(string) $realProjects, 'Proyek klien terpublikasi']] : [],
+  $realProjects > 0 ? [[(string) $realProjects, 'Proyek terpublikasi']] : [],
   [
     [(string) $publicStats['categories'], 'Kategori layanan'],
     [(string) $publicStats['services'], 'Paket layanan'],

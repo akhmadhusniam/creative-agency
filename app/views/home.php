@@ -235,7 +235,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
       </div>
       <dl class="hero-stats">
         <?php if ($realProjects > 0): ?>
-          <div><dt class="stat-num"><?= $realProjects ?></dt><dd class="stat-lbl">Proyek klien terpublikasi</dd></div>
+          <div><dt class="stat-num"><?= $realProjects ?></dt><dd class="stat-lbl">Proyek terpublikasi</dd></div>
         <?php else: ?>
           <div><dt class="stat-num"><?= (int) $publicStats['categories'] ?></dt><dd class="stat-lbl">Kategori layanan</dd></div>
         <?php endif; ?>

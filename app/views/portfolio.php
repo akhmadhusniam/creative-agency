@@ -150,7 +150,7 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
       <span>Konsultasi awal<b>Gratis</b></span>
     </div>
     <h1>Karya dengan <span class="serif">cerita di baliknya.</span></h1>
-    <p>Tiap studi kasus mencatat masalah klien, apa yang kami kerjakan, dan hasilnya.</p>
+    <p>Tiap studi kasus mencatat masalahnya, apa yang kami kerjakan, dan hasilnya.</p>
     <?php if ($portfolioSampleCount): ?>
       <div class="pf-note">Label “Sampel” = konten contoh, bukan proyek klien asli</div>
     <?php endif; ?>
