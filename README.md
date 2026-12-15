@@ -1,6 +1,6 @@
 # BTMD — Website Jasa Desain Profesional
 
-Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, autentikasi klien, dan portal staff (designer, manager, finance, customer service, admin). Pemesanan lewat form kontak/WhatsApp; pembayaran dicatat & dikonfirmasi manual oleh finance.
+Aplikasi web jasa desain profesional berbasis PHP + MariaDB dengan sistem order, autentikasi klien, dan portal staff (designer, manager, finance, customer service, admin). Pemesanan lewat form kontak/WhatsApp; pembayaran dicatat & dikonfirmasi manual oleh finance.
 
 ---
 
@@ -9,7 +9,7 @@ Aplikasi web jasa desain profesional berbasis PHP + MySQL dengan sistem order, a
 | Layer       | Teknologi                          |
 |-------------|-------------------------------------|
 | Backend     | PHP 8.1+ (no framework, MVC manual) |
-| Database    | MySQL 8.x                           |
+| Database    | MariaDB 10.4+ (bukan MySQL: skrip SQL memakai sintaks khusus MariaDB) |
 | Frontend    | HTML5, CSS3, Vanilla JS              |
 | Web Server  | Apache 2.4 + mod_rewrite             |
 
