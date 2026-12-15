@@ -37,6 +37,7 @@ $studio = site_setting('site_name', 'BTMD');
         .total-row .total-label { font-size: 0.85rem; color: #666; }
         .total-row .total-amount { font-size: 1.6rem; font-weight: 800; }
 
+        .pay-to { font-size: 0.9rem; color: #1a1a1a; margin-bottom: 1rem; }
         .footnote { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #eee; font-size: 0.78rem; color: #999; line-height: 1.6; }
 
         .print-btn { display: block; max-width: 720px; margin: 0 auto 1rem; text-align: right; }
@@ -126,6 +127,9 @@ $studio = site_setting('site_name', 'BTMD');
             <?php if ($isPaid): ?>
                 Terima kasih. Invoice ini dibuat otomatis oleh sistem dan sah tanpa tanda tangan.
             <?php else: ?>
+                <?php if ($payment['status'] === 'pending' && site_setting('payment_info') !== ''): ?>
+                    <p class="pay-to"><strong>Transfer ke:</strong><br><?= nl2br(e(site_setting('payment_info'))) ?><br>Berita transfer: <?= e($payment['order_code']) ?></p>
+                <?php endif; ?>
                 Setelah melakukan pembayaran, kirim bukti transfer ke <?= e(site_setting('site_email')) ?> atau WhatsApp <?= e(site_setting('site_phone')) ?>.
             <?php endif; ?>
             Pertanyaan terkait pembayaran: <?= e(site_setting('site_email')) ?>.

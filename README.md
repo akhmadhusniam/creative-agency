@@ -212,6 +212,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Diskusi per pesanan: klien, designer, manager, dan admin berkomentar di halaman pesanan; peserta lain dapat notifikasi — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Testimoni dari klien: ulasan + rating setelah pesanan selesai (dengan izin publikasi), admin memilih yang tampil di beranda lewat `/admin/testimonials` — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Role customer service (`cs`): Pesan Masuk (dapat notifikasi tiap pesan kontak baru), buat pesanan dari konsultasi, lihat pesanan + status bayar + invoice (hanya baca), balas di diskusi pesanan; tidak bisa mengubah pesanan, pembayaran, staf, atau pengaturan — DB lama: jalankan baris `ALTER TABLE users ... 'cs' ...` (dekat awal `database/migrations.sql`)
+- [x] Alur pesan → pesanan → bayar: tombol "Buat pesanan" di Pesan Masuk mengisi form otomatis, klien dapat email berisi tagihan dan cara masuk, rekening tujuan diatur di `/admin/settings` (perubahannya tercatat di Audit Log)
 - [ ] Ganti konten contoh dengan portfolio asli (testimoni asli kini datang dari ulasan klien)
 
 ---

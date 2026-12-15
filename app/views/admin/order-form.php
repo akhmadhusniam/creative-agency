@@ -1,7 +1,7 @@
 <?php
 // app/views/admin/order-form.php — buat pesanan baru (setelah konsultasi)
 $old = Session::getFlash('old') ?? [];
-$v = static fn(string $key, string $default = ''): string => (string) ($old[$key] ?? $default);
+$v = static fn(string $key, string $default = ''): string => (string) ($old[$key] ?? $prefill[$key] ?? $default);
 
 $activeAdmin  = 'orders';
 $pageTitle    = 'Buat Pesanan';
@@ -44,7 +44,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
       </div>
       <div class="field">
         <label for="total">Total harga (Rp) <span class="req">*</span></label>
-        <input id="total" name="total" type="number" min="1" step="1000" required value="<?= e($v('total')) ?>">
+        <input id="total" name="total" type="number" min="1" step="1" required value="<?= e($v('total')) ?>">
         <span class="hint">Terisi dari harga paket; ubah sesuai penawaran final.</span>
       </div>
       <div class="field">

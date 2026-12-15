@@ -32,8 +32,11 @@ require VIEW_PATH . '/partials/admin-nav.php';
     <div class="body-text"><?= e($message['body']) ?></div>
 
     <div class="actions">
+      <?php if (RolePermission::can('create_orders')): ?>
+        <a href="<?= APP_URL ?>/admin/orders/create?message=<?= (int) $message['id'] ?>" class="btn btn-accent">Buat pesanan</a>
+      <?php endif; ?>
       <?php if (!empty($message['phone'])): ?>
-        <a href="https://wa.me/<?= e(preg_replace('/\D+/', '', $message['phone'])) ?>" class="btn btn-wa" target="_blank" rel="noopener">💬 Balas via WhatsApp</a>
+        <a href="https://wa.me/<?= e(wa_number($message['phone'])) ?>" class="btn btn-wa" target="_blank" rel="noopener">💬 Balas via WhatsApp</a>
       <?php endif; ?>
       <a href="mailto:<?= e($message['email']) ?>" class="btn btn-primary">✉ Balas via Email</a>
     </div>

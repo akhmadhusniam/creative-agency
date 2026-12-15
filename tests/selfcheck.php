@@ -162,6 +162,12 @@ check(clean_file_name('a"b<c>.png') === 'a_b_c_.png', 'tanda kutip & tag diganti
 check(clean_file_name('...') === 'file' && clean_file_name('') === 'file', 'nama kosong jadi "file"');
 check(mb_strlen(clean_file_name(str_repeat('x', 300) . '.zip')) === 150, 'nama dipotong 150 karakter');
 
+// --- Nomor WhatsApp untuk wa.me ---
+require $root . '/app/helpers/Site.php';
+foreach (['0812-3456-7890', '+62 812 3456 7890', '6281234567890'] as $phone) {
+    check(wa_number($phone) === '6281234567890', "nomor WA dinormalkan: $phone");
+}
+
 // --- Tanggal: bulan berbahasa Indonesia ---
 check(tgl('d M Y', '2026-12-14 10:00:00') === '14 Des 2026', 'tgl Desember');
 check(tgl('M Y', '2026-05-01') === 'Mei 2026' && tgl('M', '2026-08-01') === 'Agu' && tgl('M', '2026-10-01') === 'Okt', 'tgl Mei/Agu/Okt');

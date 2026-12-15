@@ -108,6 +108,21 @@ class AdminController
         $designers = $this->userModel->findByRole('designer');
         $managers  = $this->userModel->findByRole('manager');
 
+        // ?message={id}: isi awal form dari pesan masuk, supaya data klien tidak diketik ulang.
+        $prefill = [];
+        if (!empty($_GET['message']) && RolePermission::can('handle_messages')) {
+            $stmt = $this->db->prepare('SELECT * FROM messages WHERE id = ?');
+            $stmt->execute([(int) $_GET['message']]);
+            if ($m = $stmt->fetch()) {
+                $about = array_filter(['Layanan' => $m['subject'], 'Perusahaan' => $m['company'], 'Budget' => $m['budget']]);
+                $lines = array_map(static fn($label, $value) => "$label: $value", array_keys($about), $about);
+                $prefill = [
+                    'client_name' => $m['name'], 'client_email' => $m['email'], 'client_phone' => $m['phone'],
+                    'brief' => ($lines ? implode("\n", $lines) . "\n\n" : '') . $m['body'],
+                ];
+            }
+        }
+
         $title = 'Buat Pesanan';
         require VIEW_PATH . '/admin/order-form.php';
     }
@@ -186,6 +201,13 @@ class AdminController
                 NotificationHelper::notify((int) $in[$field], $heading, "Order {$orderCode} menunggu konfirmasi pembayaran.", 'order', 'order', $orderId);
             }
         }
+        // Akun tanpa password ('!') belum pernah masuk: jelaskan cara membuat password-nya.
+        $howTo = !$client || $client['password'] === '!'
+            ? "\n\nAkun Anda sudah kami buatkan dengan email {$email}. Untuk masuk pertama kali, buka halaman Login, pilih \"Lupa password\", lalu buat password lewat link yang dikirim ke email ini."
+            : '';
+        NotificationHelper::notify($clientId, 'Pesanan dan tagihan Anda sudah dibuat',
+            "Pesanan {$orderCode} sebesar " . formatRupiah((float) $total) . ' menunggu pembayaran. Cara pembayaran dan unggah bukti transfer ada di halaman pesanan.' . $howTo,
+            'order', 'order', $orderId);
         logAudit('order', $orderId, 'create', ['order_code' => $orderCode, 'client_id' => $clientId, 'total' => $total]);
 
         Session::flash('success', "Pesanan {$orderCode} dibuat. Tagihan menunggu konfirmasi finance.");
@@ -1091,8 +1113,9 @@ class AdminController
         $allowedKeys = [
             'site_name', 'site_tagline', 'site_email', 'site_phone', 'site_whatsapp',
             'site_address', 'site_hours_office', 'site_hours_wa', 'site_maps_query',
-            'site_meeting_url', 'site_instagram', 'site_linkedin',
+            'site_meeting_url', 'site_instagram', 'site_linkedin', 'payment_info',
         ];
+        $oldPaymentInfo = site_setting('payment_info');
 
         $stmt = $this->db->prepare('
             INSERT INTO settings (`key`, `value`) VALUES (:key, :value)
@@ -1109,6 +1132,11 @@ class AdminController
 
         if (function_exists('logAudit')) {
             logAudit('settings', 0, 'update', ['keys' => $allowedKeys]);
+            // Rekening tujuan diganti = uang klien pindah arah; nilai lama & baru harus bisa dilacak.
+            $newPaymentInfo = trim($_POST['payment_info'] ?? $oldPaymentInfo);
+            if ($newPaymentInfo !== $oldPaymentInfo) {
+                logAudit('settings', 0, 'update_payment_info', ['payment_info' => $newPaymentInfo], ['payment_info' => $oldPaymentInfo]);
+            }
         }
 
         Session::flash('success', 'Pengaturan berhasil disimpan.');

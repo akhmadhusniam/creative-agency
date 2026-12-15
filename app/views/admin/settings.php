@@ -49,6 +49,15 @@ require VIEW_PATH . '/partials/admin-nav.php';
     </div>
 
     <div class="card">
+      <div class="card-head"><h2>Pembayaran</h2></div>
+      <div class="field">
+        <label for="payment_info">Rekening tujuan transfer</label>
+        <textarea id="payment_info" name="payment_info" rows="4" maxlength="1000" placeholder="Nama bank, nomor rekening, dan atas nama. Satu baris per rekening."><?= e($settings['payment_info']) ?></textarea>
+        <span class="hint">Hanya tampil di tagihan dan halaman pesanan klien, tidak di situs publik. Selama kosong, klien diminta menanyakan rekening lewat WhatsApp.</span>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-head"><h2>Jam Operasional</h2></div>
       <div class="form-grid">
         <div class="field">

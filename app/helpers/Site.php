@@ -23,6 +23,7 @@ function site_settings(): array
         'site_meeting_url'  => '',
         'site_instagram'    => '',
         'site_linkedin'     => '',
+        'payment_info'      => '', // rekening tujuan transfer; hanya tampil di tagihan & detail pesanan klien
         'pricing_intro'     => '0', // '1' = tampilkan label "Harga perkenalan" (diatur lewat database/pricing_stage*.sql)
     ];
 
@@ -39,14 +40,17 @@ function site_settings(): array
         // tabel settings belum ada — pakai default
     }
 
-    $wa = preg_replace('/\D+/', '', $defaults['site_whatsapp'] ?: $defaults['site_phone']);
-    if (str_starts_with($wa, '0')) {
-        $wa = '62' . substr($wa, 1);
-    }
-    $defaults['site_whatsapp'] = $wa;
+    $defaults['site_whatsapp'] = wa_number($defaults['site_whatsapp'] ?: $defaults['site_phone']);
 
     $cache = $defaults;
     return $cache;
+}
+
+/** Nomor untuk wa.me: hanya angka, awalan 0 diganti kode negara 62. */
+function wa_number(string $phone): string
+{
+    $digits = preg_replace('/\D+/', '', $phone);
+    return str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits;
 }
 
 /** Label di atas harga paket, mis. "Harga perkenalan · Mulai dari". */

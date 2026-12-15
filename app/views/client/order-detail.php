@@ -33,6 +33,8 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .steps li::before{content:counter(s,decimal-leading-zero) ' ';font-family:var(--fm);font-size:.7rem}
 .steps li.done{border-color:var(--accent);color:inherit;font-weight:600}
 .pay-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+.pay-to{margin-top:1.2rem;display:grid;gap:.6rem}
+.pay-to p{font-size:.85rem;color:var(--muted)}
 .proof-form{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--line);display:grid;gap:.6rem}
 .proof-form label{font-weight:600}
 .proof-form p{font-size:.85rem;color:var(--muted)}
@@ -154,6 +156,15 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
     <?php endif; ?>
   </div>
   <?php if (($order['payment_status'] ?? '') === 'pending' && $status !== 'cancelled'): ?>
+    <div class="pay-to">
+      <b>Transfer <?= formatRupiah((float) $order['payment_amount']) ?> ke:</b>
+      <?php if (site_setting('payment_info') !== ''): ?>
+        <div class="brief"><?= e(site_setting('payment_info')) ?></div>
+        <p>Tulis <?= e($order['order_code']) ?> di berita transfer, lalu unggah buktinya di bawah.</p>
+      <?php else: ?>
+        <p>Minta nomor rekening resmi lewat <a href="<?= e(site_wa_url("Halo, saya ingin membayar pesanan {$order['order_code']}. Mohon info nomor rekeningnya.")) ?>" target="_blank" rel="noopener">WhatsApp kami</a>, lalu unggah bukti transfernya di bawah.</p>
+      <?php endif; ?>
+    </div>
     <form method="POST" action="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/proof" enctype="multipart/form-data" class="proof-form">
       <?= csrfField() ?>
       <label for="proof"><?= empty($order['proof_path']) ? 'Unggah bukti transfer' : 'Ganti bukti transfer' ?></label>
