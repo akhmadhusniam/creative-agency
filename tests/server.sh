@@ -67,8 +67,10 @@ for p in / /services /portfolio /about /contact /privacy /login /register /sitem
 done
 same "$(code "https://$D/tidak-ada")" "404 " "halaman 404"
 same "$(sudo stat -c '%a %G' .env)" "640 www-data" ".env tertutup"
-sudo -u www-data test ! -w app/controllers && ok "web server tidak bisa mengubah kode"
-sudo ufw status | grep -q 'Apache Full' && ok "firewall menyala"
+sudo -u www-data test ! -w app/controllers
+ok "web server tidak bisa mengubah kode"
+sudo ufw status | grep 'Apache Full' > "$LOG"
+ok "firewall menyala"
 
 php bin/owner.php "bos@$D" "Bos" > "$LOG"
 same "$(code "$(grep -o 'https://.*' "$LOG")")" "200 " "link password owner terbuka"
