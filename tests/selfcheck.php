@@ -33,6 +33,15 @@ check(!Totp::verify($secret, Totp::code($secret, intdiv(time(), 30) + 5)), 'kode
 check(!Totp::verify($secret, 'abc123'), 'kode bukan angka ditolak');
 $nowSlice = intdiv(time(), 30);
 check(Totp::matchSlice($secret, Totp::code($secret, $nowSlice - 1)) === $nowSlice - 1, 'matchSlice mengembalikan slice yang cocok');
+// --- Jatah revisi per pesanan ---
+foreach (['0', '2', '20'] as $ok) {
+    check(revisionLimitError($ok, 0) === null, "jatah revisi $ok diterima");
+}
+foreach (['', '-1', '2.5', '21', '99999999999999999999', 'dua', ['2'], null] as $bad) {
+    check(revisionLimitError($bad, 0) !== null, 'jatah revisi ditolak: ' . json_encode($bad));
+}
+check(revisionLimitError('2', 2) === null, 'jatah revisi boleh sama dengan yang terpakai');
+check(revisionLimitError('1', 2) !== null, 'jatah revisi tidak boleh di bawah yang terpakai');
 // --- Recovery code: cocok sekali, lalu hangus ---
 $codes  = RecoveryCodes::generate(3);
 $stored = RecoveryCodes::hash($codes);

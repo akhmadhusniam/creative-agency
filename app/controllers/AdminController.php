@@ -164,7 +164,7 @@ class AdminController
         if (!$svc->fetchColumn()) {
             $fail('Pilih layanan yang aktif.');
         }
-        if ($error = orderUpdateError($in)) {
+        if ($error = orderUpdateError($in) ?? revisionLimitError($in['max_revisions'] ?? '', 0)) {
             $fail($error);
         }
 
@@ -181,11 +181,11 @@ class AdminController
             ]);
             $orderCode = 'ORD-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(3)));
             $this->db->prepare('
-                INSERT INTO orders (order_code, user_id, service_id, brief, subtotal, total, status, priority, deadline_date, assigned_to, manager_id)
-                VALUES (?, ?, ?, ?, ?, ?, "pending", ?, ?, ?, ?)
+                INSERT INTO orders (order_code, user_id, service_id, brief, subtotal, total, status, priority, max_revisions, deadline_date, assigned_to, manager_id)
+                VALUES (?, ?, ?, ?, ?, ?, "pending", ?, ?, ?, ?, ?)
             ')->execute([
                 $orderCode, $clientId, (int) $in['service_id'], $in['brief'] ?? '', $total, $total,
-                $in['priority'], ($in['deadline_date'] ?? '') ?: null, ($in['assigned_to'] ?? '') ?: null, ($in['manager_id'] ?? '') ?: null,
+                $in['priority'], (int) $in['max_revisions'], ($in['deadline_date'] ?? '') ?: null, ($in['assigned_to'] ?? '') ?: null, ($in['manager_id'] ?? '') ?: null,
             ]);
             $orderId = (int) $this->db->lastInsertId();
             $this->db->prepare('INSERT INTO payments (order_id, gateway, amount, status) VALUES (?, "manual", ?, "pending")')
@@ -260,14 +260,16 @@ class AdminController
         verifyCsrf();
 
         $back = APP_URL . '/admin/orders/' . $id . '/edit';
-        $current = $this->db->prepare('SELECT status FROM orders WHERE id = ?');
+        $current = $this->db->prepare('SELECT status, revision_count, max_revisions FROM orders WHERE id = ?');
         $current->execute([$id]);
-        $currentStatus = $current->fetchColumn();
-        if ($currentStatus === false) {
+        $current = $current->fetch();
+        if (!$current) {
             abort(404, 'Pesanan ini tidak ada atau sudah dihapus.');
         }
+        $currentStatus = $current['status'];
 
-        if ($error = orderUpdateError($_POST) ?? OrderState::formError(Session::userRole(), $currentStatus, $_POST['status'])) {
+        if ($error = orderUpdateError($_POST) ?? OrderState::formError(Session::userRole(), $currentStatus, $_POST['status'])
+            ?? revisionLimitError($_POST['max_revisions'] ?? '', (int) $current['revision_count'])) {
             Session::flash('error', $error);
             redirect($back);
         }
@@ -281,6 +283,7 @@ class AdminController
         $updates = [
             'priority' => $priority,
             'status'   => $status,
+            'max_revisions' => (int) $_POST['max_revisions'],
         ];
 
         if ($assigned_to) {
@@ -298,7 +301,7 @@ class AdminController
             redirect($back);
         }
 
-        logAudit('order', $id, 'update', $updates, ['status' => $currentStatus]);
+        logAudit('order', $id, 'update', $updates, ['status' => $currentStatus, 'max_revisions' => (int) $current['max_revisions']]);
 
         Session::flash('success', 'Pesanan berhasil diperbarui.');
         redirect($back);

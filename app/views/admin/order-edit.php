@@ -29,6 +29,7 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
       <div class="info-item"><strong>Klien</strong><?= e($order['client_name']) ?></div>
       <div class="info-item"><strong>Layanan</strong><?= e($order['service_name']) ?></div>
       <div class="info-item"><strong>Total</strong><?= formatRupiah((float) $order['total']) ?></div>
+      <div class="info-item"><strong>Revisi terpakai</strong><?= (int) $order['revision_count'] ?> dari <?= (int) $order['max_revisions'] ?></div>
       <div class="info-item"><strong>Dibuat</strong><?= tgl('d M Y', $order['created_at']) ?></div>
       <div class="info-item"><strong>Pembayaran</strong><?= $order['payment_status'] ? e(PAYMENT_STATUS_LABELS[$order['payment_status']] ?? $order['payment_status']) . ($order['paid_date'] ? ' · ' . tgl('d M Y', $order['paid_date']) : '') : '—' ?>
         <?php if ($order['payment_id'] && RolePermission::can('view_invoices')): ?><br><a href="<?= APP_URL ?>/finance/invoice/<?= (int) $order['payment_id'] ?>" target="_blank" rel="noopener"><?= $order['payment_status'] === 'paid' ? 'Invoice' : 'Tagihan' ?> ↗</a><?php endif; ?></div>
@@ -93,6 +94,11 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
           <div class="field">
             <label for="deadline_date">Deadline</label>
             <input type="date" id="deadline_date" name="deadline_date" value="<?= e(substr($order['deadline_date'] ?? '', 0, 10)) ?>">
+          </div>
+
+          <div class="field">
+            <label for="max_revisions">Jatah revisi</label>
+            <input type="number" id="max_revisions" name="max_revisions" min="<?= (int) $order['revision_count'] ?>" max="<?= REVISIONS_MAX ?>" step="1" required value="<?= (int) $order['max_revisions'] ?>">
           </div>
         </div>
       </div>

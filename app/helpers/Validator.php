@@ -255,6 +255,20 @@ function orderUpdateError(array $in): ?string
     return null;
 }
 
+const REVISIONS_MAX = 20;
+
+/** Validasi jatah revisi pesanan; $used = revisi yang sudah dipakai klien. */
+function revisionLimitError(mixed $limit, int $used): ?string
+{
+    if (!is_string($limit) || !ctype_digit($limit) || (int) $limit > REVISIONS_MAX) {
+        return 'Jatah revisi harus angka 0 sampai ' . REVISIONS_MAX . '.';
+    }
+    if ((int) $limit < $used) {
+        return "Klien sudah memakai {$used} revisi, jadi jatahnya tidak bisa kurang dari itu.";
+    }
+    return null;
+}
+
 function csrfToken(): string
 {
     if (empty($_SESSION['csrf_token'])) {

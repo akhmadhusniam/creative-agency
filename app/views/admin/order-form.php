@@ -59,6 +59,11 @@ require VIEW_PATH . '/partials/admin-nav.php';
           <?php endforeach; ?>
         </select>
       </div>
+      <div class="field">
+        <label for="max_revisions">Jatah revisi <span class="req">*</span></label>
+        <input id="max_revisions" name="max_revisions" type="number" min="0" max="<?= REVISIONS_MAX ?>" step="1" required value="<?= e($v('max_revisions', '2')) ?>">
+        <span class="hint">Samakan dengan penawaran; klien melihat angka ini.</span>
+      </div>
       <div class="field full">
         <label for="brief">Brief</label>
         <textarea id="brief" name="brief" rows="5" placeholder="Tujuan, deliverable, referensi, catatan dari konsultasi…"><?= e($v('brief')) ?></textarea>
