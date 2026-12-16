@@ -75,7 +75,7 @@ same "$(code "$(grep -o 'https://.*' "$LOG")")" "200 " "link password owner terb
 
 # Belum diisi data asli: preflight harus menolak.
 if sudo -u www-data php bin/preflight.php > "$LOG"; then false; else ok "preflight menolak data contoh"; fi
-sed -i 's/^SMTP_HOST=.*/SMTP_HOST=smtp.btmd.test/' .env
+sudo sed -i 's/^SMTP_HOST=.*/SMTP_HOST=smtp.btmd.test/' .env # sudo: sed -i tanpa root mengganti grup www-data
 HASH=$(php -r 'echo password_hash("Rahasia#CI", PASSWORD_BCRYPT);')
 sql "UPDATE users SET password = '$HASH' WHERE role = 'owner';
      UPDATE settings SET value = 'halo@$D' WHERE \`key\` = 'site_email';

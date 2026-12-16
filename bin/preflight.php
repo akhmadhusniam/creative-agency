@@ -31,6 +31,7 @@ function ini_bytes(string $key): int
 }
 
 echo "Konfigurasi (.env)\n";
+must(is_readable(ROOT_PATH . '/.env'), '.env bisa dibaca user ini', 'sudo chown :www-data .env && sudo chmod 640 .env');
 $host = (string) parse_url(APP_URL, PHP_URL_HOST);
 must(APP_ENV === 'production', 'APP_ENV=production', 'isi APP_ENV=production');
 must(str_starts_with(APP_URL, 'https://') && str_contains($host, '.'), 'APP_URL memakai https dan domain', 'isi APP_URL=https://domainanda (tanpa garis miring di akhir)');
