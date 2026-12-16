@@ -260,7 +260,7 @@ class AdminController
         verifyCsrf();
 
         $back = APP_URL . '/admin/orders/' . $id . '/edit';
-        $current = $this->db->prepare('SELECT status, revision_count, max_revisions FROM orders WHERE id = ?');
+        $current = $this->db->prepare('SELECT status, revision_count, max_revisions, user_id, order_code FROM orders WHERE id = ?');
         $current->execute([$id]);
         $current = $current->fetch();
         if (!$current) {
@@ -303,7 +303,17 @@ class AdminController
 
         logAudit('order', $id, 'update', $updates, ['status' => $currentStatus, 'max_revisions' => (int) $current['max_revisions']]);
 
-        Session::flash('success', 'Pesanan berhasil diperbarui.');
+        $success = 'Pesanan berhasil diperbarui.';
+        // Pesanan yang sudah final tidak bisa direvisi lagi, jadi klien tidak perlu dikabari.
+        if ($updates['max_revisions'] > (int) $current['max_revisions'] && OrderState::nextStates($status) !== []) {
+            $left = $updates['max_revisions'] - (int) $current['revision_count'];
+            NotificationHelper::notify((int) $current['user_id'], 'Jatah revisi ditambah',
+                "Jatah revisi pesanan {$current['order_code']} sekarang {$updates['max_revisions']}, tersisa {$left}. Anda bisa meminta revisi di halaman pesanan saat hasilnya siap ditinjau.",
+                'order', 'order', $id);
+            $success .= ' Klien diberi tahu soal tambahan revisi.';
+        }
+
+        Session::flash('success', $success);
         redirect($back);
     }
 
