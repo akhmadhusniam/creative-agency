@@ -209,6 +209,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Reset password via email
 - [x] Halaman profil klien dengan upload avatar (JPG/PNG/WEBP, maks. 2 MB, tampil di sidebar)
 - [x] Serah terima hasil desain: designer unggah file (JPG/PNG/WEBP/PDF/ZIP/MP4, maks. 25 MB), manager/admin meninjau, klien unduh setelah selesai — DB lama: jalankan ulang `database/migrations.sql`
+- [x] Bahan dari klien: klien mengirim logo, foto, atau teks (format & ukuran sama seperti file hasil, maks. 20 file) di halaman pesanan selama pesanan belum selesai; designer dan manager dapat notifikasi
 - [x] Persetujuan klien: hasil yang lolos review manager masuk status "Menunggu persetujuan klien"; klien menyetujui (→ selesai) atau minta revisi dengan catatan, dibatasi `max_revisions` — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Diskusi per pesanan: klien, designer, manager, dan admin berkomentar di halaman pesanan; peserta lain dapat notifikasi — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Testimoni dari klien: ulasan + rating setelah pesanan selesai (dengan izin publikasi), admin memilih yang tampil di beranda lewat `/admin/testimonials` — DB lama: jalankan ulang `database/migrations.sql`

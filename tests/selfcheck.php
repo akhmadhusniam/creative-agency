@@ -154,6 +154,14 @@ foreach ([null, '', 'payment-proofs/../secret.txt', '../storage/secret.txt', 'pa
 array_map('unlink', [ROOT_PATH . '/storage/payment-proofs/20261211-ab12.pdf', ROOT_PATH . '/storage/deliverables/20261211-cd34.zip', ROOT_PATH . '/storage/secret.txt']);
 rmdir(ROOT_PATH . '/storage/payment-proofs'); rmdir(ROOT_PATH . '/storage/deliverables'); rmdir(ROOT_PATH . '/storage'); rmdir(ROOT_PATH);
 
+// --- Unduhan klien: kiriman sendiri kapan saja, hasil desain hanya setelah dikirim untuk ditinjau ---
+$file = ['user_id' => 9, 'uploaded_by' => 2, 'status' => 'in_progress'];
+check(!client_can_download($file, 9), 'hasil yang belum dikirim tidak bisa diunduh klien');
+check(client_can_download(['status' => 'client_review'] + $file, 9), 'hasil yang sudah dikirim bisa diunduh klien');
+check(client_can_download(['uploaded_by' => 9] + $file, 9), 'klien bisa mengunduh bahan kirimannya sendiri');
+check(!client_can_download(['status' => 'completed'] + $file, 8) && !client_can_download(['uploaded_by' => 8] + $file, 8), 'klien lain ditolak');
+check(!client_can_download(['uploaded_by' => null] + $file, 9), 'file tanpa pengunggah bukan bahan klien');
+
 // --- Nama file kiriman pengguna: tanpa folder, tanpa karakter berbahaya ---
 check(clean_file_name('Logo Final (v2).zip') === 'Logo Final (v2).zip', 'nama file wajar dipertahankan');
 check(clean_file_name('../../etc/passwd') === 'passwd', 'folder di nama file dibuang');

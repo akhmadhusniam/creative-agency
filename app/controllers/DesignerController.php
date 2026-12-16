@@ -91,6 +91,7 @@ class DesignerController
         }
 
         $files = order_files($id);
+        $clientFiles = order_files($id, true);
         $comments = order_comments($id);
         $title = 'Pesanan #' . e($order['order_code']);
         require VIEW_PATH . '/designer/order-detail.php';
@@ -180,7 +181,7 @@ class DesignerController
         redirect($back);
     }
 
-    /** Hapus file hasil yang salah unggah — hanya selama pesanan masih dikerjakan. */
+    /** Hapus file hasil yang salah unggah — hanya selama pesanan masih dikerjakan. Bahan dari klien tidak bisa dihapus. */
     public function deleteFile(int $fileId): void
     {
         Session::requirePermission('edit_assigned_orders');
@@ -188,7 +189,7 @@ class DesignerController
         $stmt = $this->db->prepare('
             SELECT f.id, f.path, f.original_name, f.order_id, o.status FROM order_files f
             JOIN orders o ON o.id = f.order_id
-            WHERE f.id = ? AND o.assigned_to = ?
+            WHERE f.id = ? AND o.assigned_to = ? AND NOT (f.uploaded_by <=> o.user_id)
         ');
         $stmt->execute([$fileId, Session::userId()]);
         $file = $stmt->fetch() ?: abort(404, 'File tidak ditemukan.');

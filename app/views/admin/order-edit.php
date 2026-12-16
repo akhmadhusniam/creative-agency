@@ -98,7 +98,7 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
       </div>
 
       <div class="form-section">
-        <h3>Status</h2>
+        <h3>Status</h3>
         <div class="field">
           <label for="status">Status Pesanan</label>
           <select id="status" name="status">
@@ -110,7 +110,7 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
       </div>
 
       <div class="form-section">
-        <h3>Brief Klien</h2>
+        <h3>Brief Klien</h3>
         <div class="field">
           <textarea readonly><?= e($order['brief'] ?? '') ?></textarea>
         </div>
@@ -123,6 +123,8 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
     </form>
     <?php endif; ?>
   </div>
+
+  <div class="order-card"><?php require VIEW_PATH . '/partials/client-files.php'; ?></div>
 
   <div class="card order-card">
     <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>

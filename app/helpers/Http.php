@@ -279,9 +279,10 @@ function send_private_file(?string $path, ?string $downloadName = null): never
     exit;
 }
 
-// Hasil desain: file kerja (AI/PSD/Figma dll.) dikirim di dalam ZIP.
+// Hasil desain dan bahan dari klien: file kerja (AI/PSD/Figma dll.) dikirim di dalam ZIP.
 const DELIVERABLE_TYPES  = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'application/pdf' => 'pdf', 'application/zip' => 'zip', 'video/mp4' => 'mp4'];
 const DELIVERABLE_MAX_MB = 25;
+const CLIENT_FILES_MAX   = 20; // bahan dari klien per pesanan, supaya satu akun tidak bisa memenuhi disk server
 
 function store_deliverable(?array $file): array
 {
@@ -298,15 +299,23 @@ function clean_file_name(string $name): string
 // Klien melihat file hasil sejak hasil dikirim untuk ditinjau.
 const CLIENT_FILE_STATUSES = ['client_review', 'completed'];
 
-/** File hasil desain sebuah pesanan, terbaru dulu. */
-function order_files(int $orderId): array
+/** Klien boleh mengunduh: pesanannya sendiri, dan filenya kiriman sendiri atau hasil yang sudah dikirim untuk ditinjau. */
+function client_can_download(array $file, int $clientId): bool
+{
+    return (int) $file['user_id'] === $clientId
+        && ((int) $file['uploaded_by'] === $clientId || in_array($file['status'], CLIENT_FILE_STATUSES, true));
+}
+
+/** File sebuah pesanan, terbaru dulu: hasil desain, atau bahan dari klien (pengunggahnya pemilik pesanan). */
+function order_files(int $orderId, bool $fromClient = false): array
 {
     $stmt = db()->prepare('
         SELECT f.*, u.name AS uploader_name FROM order_files f
+        JOIN orders o ON o.id = f.order_id
         LEFT JOIN users u ON u.id = f.uploaded_by
-        WHERE f.order_id = ? ORDER BY f.created_at DESC, f.id DESC
+        WHERE f.order_id = ? AND (f.uploaded_by <=> o.user_id) = ? ORDER BY f.created_at DESC, f.id DESC
     ');
-    $stmt->execute([$orderId]);
+    $stmt->execute([$orderId, (int) $fromClient]);
     return $stmt->fetchAll();
 }
 

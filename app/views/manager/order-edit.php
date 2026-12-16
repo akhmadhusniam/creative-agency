@@ -31,6 +31,8 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
   </dl>
 </div>
 
+<?php require VIEW_PATH . '/partials/client-files.php'; ?>
+
 <div class="card">
   <div class="card-head"><h2>File hasil</h2><span class="num"><?= count($files) ?> file</span></div>
   <?php $emptyText = 'Designer belum mengunggah file hasil.'; require VIEW_PATH . '/partials/order-files.php'; ?>

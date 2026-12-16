@@ -39,6 +39,8 @@ $info = [
   <div class="brief"><?= !empty($order['brief']) ? e($order['brief']) : '—' ?></div>
 </div>
 
+<?php require VIEW_PATH . '/partials/client-files.php'; ?>
+
 <?php require VIEW_PATH . '/partials/revision-note.php'; ?>
 
 <div class="card">

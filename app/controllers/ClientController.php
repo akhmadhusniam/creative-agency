@@ -64,6 +64,7 @@ class ClientController
         Session::requirePermission('view_own_orders');
         $order = $this->ownOrder($id);
         $files = in_array($order['status'], CLIENT_FILE_STATUSES, true) ? order_files($id) : [];
+        $clientFiles = order_files($id, true);
         $comments = order_comments($id);
         $testimonial = null;
         if ($order['status'] === 'completed') {
@@ -73,6 +74,38 @@ class ClientController
         }
         $title = 'Pesanan ' . $order['order_code'];
         require VIEW_PATH . '/client/order-detail.php';
+    }
+
+    /** Klien mengirim bahan kerja (logo, foto, teks) selama pesanan belum selesai atau dibatalkan. */
+    public function uploadFile(int $id): void
+    {
+        Session::requirePermission('view_own_orders');
+        verifyCsrf();
+        $order = $this->ownOrder($id);
+        $back  = APP_URL . '/dashboard/orders/' . $id . '#bahan';
+
+        if (OrderState::nextStates($order['status']) === []) {
+            Session::flash('error', 'Pesanan ini sudah ditutup, jadi bahan tidak bisa dikirim lagi.');
+            redirect($back);
+        }
+        if (count(order_files($id, true)) >= CLIENT_FILES_MAX) {
+            Session::flash('error', 'Maksimal ' . CLIENT_FILES_MAX . ' file per pesanan. Hubungi kami bila masih ada bahan lain.');
+            redirect($back);
+        }
+        $upload = store_deliverable($_FILES['file'] ?? null);
+        if ($upload['error'] !== null) {
+            Session::flash('error', $upload['error']);
+            redirect($back);
+        }
+
+        $name = clean_file_name($_FILES['file']['name'] ?? '');
+        $this->db->prepare('INSERT INTO order_files (order_id, uploaded_by, path, original_name, size_bytes) VALUES (?, ?, ?, ?, ?)')
+                 ->execute([$id, Session::userId(), $upload['path'], $name, (int) $_FILES['file']['size']]);
+        logAudit('order', $id, 'upload_client_file', ['file' => $name]);
+        $this->notifyTeam($order, 'Bahan baru dari klien', "{$order['client_name']} mengirim {$name} untuk order {$order['order_code']}.", 'order');
+
+        Session::flash('success', "File {$name} terkirim ke tim kami.");
+        redirect($back);
     }
 
     /** Klien menyetujui hasil (→ selesai) atau minta revisi dengan catatan, dalam batas jatah revisi. */
@@ -161,14 +194,14 @@ class ClientController
     }
 
     /** Beri tahu designer dan manager pesanan (atau semua manager bila belum ditentukan). */
-    private function notifyTeam(array $order, string $title, string $message): void
+    private function notifyTeam(array $order, string $title, string $message, string $type = 'approval'): void
     {
         $ids = array_filter([(int) $order['assigned_to'], (int) $order['manager_id']]);
         if (!$order['manager_id']) {
             $ids = array_merge($ids, $this->db->query('SELECT id FROM users WHERE role = "manager" AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN));
         }
         foreach (array_unique(array_map('intval', $ids)) as $userId) {
-            NotificationHelper::notify($userId, $title, $message, 'approval', 'order', (int) $order['id']);
+            NotificationHelper::notify($userId, $title, $message, $type, 'order', (int) $order['id']);
         }
     }
 

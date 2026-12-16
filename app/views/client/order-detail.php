@@ -90,6 +90,8 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
   <div class="brief"><?= !empty($order['brief']) ? e($order['brief']) : '—' ?></div>
 </div>
 
+<?php $canSend = OrderState::nextStates($status) !== []; if ($canSend || $clientFiles) { require VIEW_PATH . '/partials/client-files.php'; } ?>
+
 <?php if (in_array($status, CLIENT_FILE_STATUSES, true)): $revisionsLeft = (int) $order['max_revisions'] - (int) $order['revision_count']; ?>
 <div class="card"<?= $status === 'client_review' ? ' id="tinjau"' : '' ?>>
   <div class="card-head"><h2><?= $status === 'client_review' ? 'Tinjau hasil' : 'File hasil' ?></h2><span class="num"><?= count($files) ?> file</span></div>

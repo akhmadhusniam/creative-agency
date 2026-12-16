@@ -245,6 +245,7 @@ class AdminController
         $managers = $this->userModel->findByRole('manager');
 
         $files = order_files($id);
+        $clientFiles = order_files($id, true);
         $comments = order_comments($id);
         $title = (RolePermission::can('manage_orders') ? 'Edit Pesanan #' : 'Pesanan #') . e($order['order_code']);
         require VIEW_PATH . '/admin/order-edit.php';
