@@ -81,6 +81,7 @@ must(site_setting('site_whatsapp') !== '6281234567890' && !str_contains(site_set
 must(!str_contains(site_setting('site_address') . site_setting('site_maps_query'), 'Kemang Raya No. 12B'), 'Alamat asli atau kosong', 'masih alamat contoh');
 should(site_setting('payment_info') !== '', 'Rekening tujuan transfer terisi', 'klien akan diminta menanyakannya lewat WhatsApp');
 $stats = site_stats();
+should(!str_contains((string) file_get_contents(VIEW_PATH . '/about.php'), 'Ariel Pratama'), 'Tim & sejarah di /about sudah diganti', 'nama tim, tahun 2019, dan linimasanya bawaan templat; pastikan benar atau ganti di app/views/about.php');
 should($stats['projects'] > 0, 'Ada portfolio yang tayang', 'publikasikan dari /admin/portfolio');
 should($stats['sample_projects'] === 0, 'Tidak ada portfolio contoh yang tayang', $stats['sample_projects'] . ' masih contoh');
 

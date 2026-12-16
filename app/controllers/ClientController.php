@@ -23,6 +23,11 @@ class ClientController
 
     public function dashboard(): void
     {
+        // Menu situs publik menautkan ke /dashboard untuk semua akun; staf diteruskan ke portalnya sendiri.
+        require_once ROOT_PATH . '/app/helpers/RolePermission.php';
+        if (Session::userRole() !== 'client') {
+            redirect(RolePermission::getDashboardUrl((string) Session::userRole()));
+        }
         Session::requirePermission('view_own_orders');
         $userId = Session::userId();
         $orders = $this->db->prepare('

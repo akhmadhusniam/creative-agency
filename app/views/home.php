@@ -14,16 +14,26 @@ $artUrl = fn(?string $cat) => APP_URL . '/assets/illustrations/service-' . ($ser
 $capabilities = site_capabilities();
 
 $hideFooterCta = true; // beranda sudah punya CTA penutup tepat sebelum footer
+
+$seo = [
+    'title'       => 'Desain & Web Development untuk Bisnis yang Ingin Tumbuh',
+    'description' => 'Studio desain dan web development di Indonesia. Kami mengerjakan branding, UI/UX, social media, motion, serta front end dan back end sampai website online.',
+    'canonical'   => APP_URL . '/',
+    'jsonLd'      => [
+        '@context' => 'https://schema.org',
+        '@type'    => 'Organization',
+        'name'     => site_setting('site_name', APP_NAME),
+        'url'      => APP_URL . '/',
+        'logo'     => APP_URL . '/apple-touch-icon.png',
+    ],
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BTMD — Desain & Web Development untuk Bisnis yang Ingin Tumbuh</title>
-<meta name="description" content="Studio desain dan web development di Indonesia. Kami mengerjakan branding, UI/UX, social media, motion, serta front end dan back end sampai website online.">
-<meta property="og:title" content="BTMD — Desain & Web Development">
-<meta property="og:description" content="Studio desain dan web development di Indonesia. Desainer dan developer kami satu tim, dari logo sampai website online.">
+<?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
 /* ── SHARED (beranda) ───────────────────────────────────── */

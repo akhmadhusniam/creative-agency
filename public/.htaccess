@@ -25,10 +25,13 @@ RewriteRule ^(.*)$ index.php [QSA,L]
     Header set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
-# Cache & kompresi aset ilustrasi statis
+# Cache & kompresi gambar statis
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/webp "access plus 30 days"
 </IfModule>
 <IfModule mod_deflate.c>
     AddOutputFilterByType DEFLATE image/svg+xml

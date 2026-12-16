@@ -8,7 +8,7 @@
 //        'description' => 'Ringkasan 140–160 karakter',
 //        'canonical'   => APP_URL . '/portfolio/contoh',
 //        'type'        => 'article',            // opsional
-//        'image'       => APP_URL . '/uploads/portfolio/cover.jpg', // opsional
+//        'image'       => APP_URL . '/uploads/portfolio/cover.jpg', // opsional, bawaan: assets/og-default.png
 //        'noindex'     => false,                // opsional
 //        'jsonLd'      => [...],                // satu objek atau daftar objek
 //    ];
@@ -26,7 +26,7 @@ $fullTitle   = ($pageTitle !== '' && $pageTitle !== $siteName)
 $description = trim((string) ($seo['description'] ?? site_setting('site_tagline')));
 $canonical   = (string) ($seo['canonical'] ?? APP_URL . '/');
 $ogType      = (string) ($seo['type'] ?? 'website');
-$ogImage     = trim((string) ($seo['image'] ?? ''));
+$ogImage     = trim((string) ($seo['image'] ?? '')) ?: APP_URL . '/assets/og-default.png';
 $noindex     = !empty($seo['noindex']);
 $jsonLd      = $seo['jsonLd'] ?? [];
 ?>
@@ -41,16 +41,12 @@ $jsonLd      = $seo['jsonLd'] ?? [];
 <meta property="og:title" content="<?= e($fullTitle) ?>">
 <meta property="og:description" content="<?= e($description) ?>">
 <meta property="og:url" content="<?= e($canonical) ?>">
-<?php if ($ogImage !== ''): ?>
 <meta property="og:image" content="<?= e($ogImage) ?>">
-<?php endif; ?>
 
-<meta name="twitter:card" content="<?= $ogImage !== '' ? 'summary_large_image' : 'summary' ?>">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($fullTitle) ?>">
 <meta name="twitter:description" content="<?= e($description) ?>">
-<?php if ($ogImage !== ''): ?>
 <meta name="twitter:image" content="<?= e($ogImage) ?>">
-<?php endif; ?>
 
 <?php
 if (is_array($jsonLd) && $jsonLd !== []) {

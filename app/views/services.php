@@ -44,17 +44,20 @@ $catalogLd = [
         'itemOffered' => ['@type' => 'Service', 'name' => $s['name'], 'description' => $s['short_desc'], 'category' => $s['category_name']],
     ], $services),
 ];
+$seo = [
+    'title'       => 'Layanan & Harga',
+    'description' => 'Katalog paket branding, UI/UX, web development, dan social media dengan lingkup tertulis: apa yang termasuk, tidak termasuk, harga, dan waktu pengerjaan.',
+    'canonical'   => APP_URL . '/services',
+    'jsonLd'      => $catalogLd,
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Layanan &amp; Harga — <?= e(APP_NAME) ?></title>
-<meta name="description" content="Katalog paket branding, UI/UX, web development, dan social media dengan lingkup tertulis: apa yang termasuk, tidak termasuk, harga, dan waktu pengerjaan.">
-<link rel="canonical" href="<?= APP_URL ?>/services">
+<?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
-<script type="application/ld+json"><?= json_encode($catalogLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <style>
 .wrap{max-width:var(--container);margin:0 auto;padding:0 var(--gap)}
 .mono{font-family:var(--fm);font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase}

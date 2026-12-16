@@ -3,15 +3,18 @@
 // Isinya mengikuti apa yang benar-benar disimpan aplikasi; perbarui bila menambah analitik, payment gateway, dll.
 $mail = site_setting('site_email');
 $mailLink = '<a href="mailto:' . e($mail) . '">' . e($mail) . '</a>';
+$seo = [
+    'title'       => 'Kebijakan Privasi',
+    'description' => 'Data apa yang dikumpulkan BTMD, untuk apa dipakai, siapa yang bisa melihatnya, dan cara meminta salinan atau penghapusannya.',
+    'canonical'   => APP_URL . '/privacy',
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kebijakan Privasi — BTMD</title>
-<meta name="description" content="Data apa yang dikumpulkan BTMD, untuk apa dipakai, siapa yang bisa melihatnya, dan cara meminta salinan atau penghapusannya.">
-<link rel="canonical" href="<?= APP_URL ?>/privacy">
+<?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
 .pv{max-width:760px;margin:0 auto}

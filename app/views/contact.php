@@ -12,17 +12,20 @@ $sAddr  = site_setting('site_address');
 $sHours = site_setting('site_hours_office');
 $sWaHrs = site_setting('site_hours_wa');
 $sMeet  = site_setting('site_meeting_url');
+
+$seo = [
+    'title'       => $isSent ? ($isSentProject ? 'Brief Terkirim' : 'Pesan Terkirim') : ($isProjectContext ? 'Mulai Proyek' : 'Kontak'),
+    'description' => 'Hubungi BTMD untuk konsultasi gratis soal branding, UI/UX, social media, motion, atau web development. Balasan kami targetkan ≤24 jam.',
+    'canonical'   => APP_URL . '/contact',
+    'noindex'     => $isSent,
+];
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title><?= $isSent ? ($isSentProject ? 'Brief Terkirim' : 'Pesan Terkirim') : ($isProjectContext ? 'Mulai Proyek' : 'Kontak') ?> — BTMD</title>
-<meta name="description" content="Hubungi BTMD untuk konsultasi gratis soal branding, UI/UX, social media, motion, atau web development. Balasan kami targetkan ≤24 jam.">
-<link rel="canonical" href="<?= APP_URL ?>/contact">
-<?php if ($isSent): ?><meta name="robots" content="noindex,follow"><?php endif; ?>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
 /* ── Kontak: kanal langsung di kiri, form "dokumen brief" bernomor di kanan ── */

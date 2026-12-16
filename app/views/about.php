@@ -1,4 +1,9 @@
 <?php
+$seo = [
+    'title'       => 'Tentang Kami',
+    'description' => 'BTMD adalah studio desain dan web development di Jakarta, berdiri sejak 2019. Kenali tim, prinsip kerja, dan perjalanan kami.',
+    'canonical'   => APP_URL . '/about',
+];
 $publicStats  = site_stats();
 $realProjects = max(0, (int) $publicStats['projects'] - (int) ($publicStats['sample_projects'] ?? 0));
 $values = [
@@ -39,9 +44,7 @@ $stats = array_merge(
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tentang Kami — BTMD</title>
-<meta name="description" content="BTMD adalah studio desain dan web development di Jakarta, berdiri sejak 2019. Kenali tim, prinsip kerja, dan perjalanan kami.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
 /* ── About: editorial, selaras grid 4 kolom beranda ── */
