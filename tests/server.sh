@@ -62,7 +62,7 @@ same "$(sudo md5sum .env; sql 'SELECT COUNT(*) FROM users')" "$before" "setup-se
 
 same "$(code "http://$D/services")" "301 https://$D/services" "http ke https"
 same "$(code "https://www.$D/about")" "301 https://$D/about" "www ke domain utama"
-for p in / /services /portfolio /about /contact /privacy /login /register /sitemap.xml /robots.txt /favicon.ico /apple-touch-icon.png /assets/og-default.png; do
+for p in / /services /portfolio /about /contact /terms /privacy /login /register /sitemap.xml /robots.txt /favicon.ico /apple-touch-icon.png /assets/og-default.png; do
     same "$(code "https://$D$p")" "200 " "halaman $p"
 done
 same "$(code "https://$D/tidak-ada")" "404 " "halaman 404"

@@ -34,7 +34,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .steps li.done{border-color:var(--accent);color:inherit;font-weight:600}
 .pay-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .pay-to{margin-top:1.2rem;display:grid;gap:.6rem}
-.pay-to p{font-size:.85rem;color:var(--muted)}
+.pay-to p{font-size:.85rem;color:var(--muted)} .pay-to p a,.proof-form p a,.review-actions p a{text-decoration:underline;text-underline-offset:3px}
 .proof-form{margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--line);display:grid;gap:.6rem}
 .proof-form label{font-weight:600}
 .proof-form p{font-size:.85rem;color:var(--muted)}
@@ -159,6 +159,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
   </div>
   <?php if (($order['payment_status'] ?? '') === 'pending' && $status !== 'cancelled'): ?>
     <div class="pay-to">
+      <p>Dengan membayar, Anda menyetujui <a href="<?= APP_URL ?>/terms" target="_blank" rel="noopener">Syarat Layanan</a> kami, termasuk aturan revisi dan pengembalian dana.</p>
       <b>Transfer <?= formatRupiah((float) $order['payment_amount']) ?> ke:</b>
       <?php if (site_setting('payment_info') !== ''): ?>
         <div class="brief"><?= e(site_setting('payment_info')) ?></div>

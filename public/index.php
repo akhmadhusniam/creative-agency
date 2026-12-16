@@ -49,6 +49,7 @@ $routes = [
         '/about'              => ['PageController',   'about'],
         '/contact'            => ['PageController',   'contact'],
         '/privacy'            => ['PageController',   'privacy'],
+        '/terms'              => ['PageController',   'terms'],
 
         // SEO
         '/robots.txt'         => ['PageController',   'robots'],

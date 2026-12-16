@@ -41,6 +41,7 @@ $ftEmail = site_setting('site_email');
           <li><a class="ft-link" href="<?= APP_URL ?>/portfolio">Portfolio</a></li>
           <li><a class="ft-link" href="<?= APP_URL ?>/services">Paket &amp; Harga</a></li>
           <li><a class="ft-link" href="<?= APP_URL ?>/contact">Kontak</a></li>
+          <li><a class="ft-link" href="<?= APP_URL ?>/terms">Syarat Layanan</a></li>
           <li><a class="ft-link" href="<?= APP_URL ?>/privacy">Kebijakan Privasi</a></li>
           <?php if (Session::isLoggedIn()): ?>
             <li><a class="ft-link" href="<?= APP_URL ?>/dashboard">Dashboard</a></li>

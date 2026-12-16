@@ -10,7 +10,7 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--ff-body);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;}
 .auth-wrap{width:100%;max-width:460px;}
-.auth-logo{font-family:var(--ff-head);font-weight:800;font-size:1.5rem;letter-spacing:-.005em;margin-bottom:2rem;text-align:center;}
+.auth-logo{font-family:var(--ff-head);font-weight:800;font-size:1.5rem;letter-spacing:-.005em;margin-bottom:2rem;text-align:center;display:block;color:inherit;text-decoration:none;}
 .auth-logo span{color:var(--accent);}
 .auth-card{background:var(--white);border:1px solid var(--cream);border-radius:12px;padding:2.5rem;}
 .auth-card h1{font-family:var(--ff-head);font-size:1.6rem;font-weight:800;margin-bottom:.3rem;}
@@ -108,7 +108,7 @@ input.error{border-color:#f87171;}
       </div>
 
       <button type="submit" class="btn btn-primary">Buat Akun</button>
-      <p class="auth-footer" style="margin-top:1rem">Dengan mendaftar, Anda menyetujui <a href="<?= APP_URL ?>/privacy">Kebijakan Privasi</a> kami.</p>
+      <p class="auth-footer" style="margin-top:1rem">Dengan mendaftar, Anda menyetujui <a href="<?= APP_URL ?>/terms">Syarat Layanan</a> dan <a href="<?= APP_URL ?>/privacy">Kebijakan Privasi</a> kami.</p>
     </form>
 
     <p class="auth-footer">

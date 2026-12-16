@@ -250,6 +250,13 @@ class PageController
         require VIEW_PATH . '/privacy.php';
     }
 
+    // ---------- TERMS ----------
+    public function terms(): void
+    {
+        $title = 'Syarat Layanan';
+        require VIEW_PATH . '/terms.php';
+    }
+
     // ---------- CONTACT ----------
     public function contact(): void
     {
@@ -312,6 +319,7 @@ class PageController
             ['loc' => APP_URL . '/portfolio', 'changefreq' => 'weekly',  'priority' => '0.9'],
             ['loc' => APP_URL . '/about',     'changefreq' => 'monthly', 'priority' => '0.6'],
             ['loc' => APP_URL . '/contact',   'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['loc' => APP_URL . '/terms',     'changefreq' => 'yearly',  'priority' => '0.2'],
             ['loc' => APP_URL . '/privacy',   'changefreq' => 'yearly',  'priority' => '0.2'],
         ];
 

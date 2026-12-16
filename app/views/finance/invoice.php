@@ -130,6 +130,7 @@ $studio = site_setting('site_name', 'BTMD');
                 <?php if ($payment['status'] === 'pending' && site_setting('payment_info') !== ''): ?>
                     <p class="pay-to"><strong>Transfer ke:</strong><br><?= nl2br(e(site_setting('payment_info'))) ?><br>Berita transfer: <?= e($payment['order_code']) ?></p>
                 <?php endif; ?>
+                Dengan membayar, Anda menyetujui Syarat Layanan di <a href="<?= APP_URL ?>/terms"><?= e(APP_URL) ?>/terms</a>.<br>
                 Setelah melakukan pembayaran, kirim bukti transfer ke <?= e(site_setting('site_email')) ?> atau WhatsApp <?= e(site_setting('site_phone')) ?>.
             <?php endif; ?>
             Pertanyaan terkait pembayaran: <?= e(site_setting('site_email')) ?>.
