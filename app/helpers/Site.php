@@ -16,10 +16,10 @@ function site_settings(): array
         'site_email'        => 'hello@creativeagency.id',
         'site_phone'        => '+62 812-3456-7890',
         'site_whatsapp'     => '6281234567890',
-        'site_address'      => 'Jl. Kemang Raya No. 12B, Jakarta Selatan, 12730',
+        'site_address'      => '', // kosong = alamat tidak ditampilkan
         'site_hours_office' => 'Senin–Jumat 09.00–17.00 WIB',
         'site_hours_wa'     => 'Setiap hari 08.00–21.00 WIB',
-        'site_maps_query'   => 'Jl. Kemang Raya No. 12B Jakarta Selatan',
+        'site_maps_query'   => '',
         'site_meeting_url'  => '',
         'site_instagram'    => '',
         'site_linkedin'     => '',

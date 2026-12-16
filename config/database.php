@@ -24,6 +24,8 @@ function db(): PDO
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false,
             ]);
+            // Server DB biasanya UTC: samakan NOW() dengan jam PHP (kedaluwarsa link reset, jam komentar, laporan).
+            $pdo->exec("SET time_zone = '" . date('P') . "'");
         } catch (PDOException $e) {
             // Jangan tampilkan detail error ke user di production
             error_log('[req ' . request_id() . '] DB Connection Error: ' . $e->getMessage());

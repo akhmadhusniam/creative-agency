@@ -57,11 +57,7 @@ define('SMTP_USER',   getenv('SMTP_USER') ?: '');
 define('SMTP_PASS',   getenv('SMTP_PASS') ?: '');
 define('SMTP_SECURE', getenv('SMTP_SECURE') ?: 'tls');
 
-// Error reporting
-if (APP_DEBUG) {
-    error_reporting(E_ALL);
-    ini_set('display_errors', '1');
-} else {
-    error_reporting(0);
-    ini_set('display_errors', '0');
-}
+// Error selalu dicatat ke log server; hanya development yang menampilkannya di layar.
+error_reporting(E_ALL);
+ini_set('log_errors', '1');
+ini_set('display_errors', APP_DEBUG ? '1' : '0');

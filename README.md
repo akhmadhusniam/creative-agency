@@ -32,6 +32,8 @@ creative-agency/
 │   ├── seed_dev_staff.sql  # Akun staff contoh, KHUSUS development
 │   ├── seed_sample_content.sql  # 3 portfolio + 3 testimoni contoh (is_sample = 1)
 │   └── seed_portfolio.sql  # 3 portfolio asli, masuk sebagai draft (gambar di public/uploads/portfolio/)
+├── bin/                    # owner.php (siapkan akun owner), preflight.php (cek kesiapan production)
+├── deploy/                 # Skrip & panduan VPS: setup server, deploy, backup
 ├── public/                 # Document root (satu-satunya folder publik)
 │   ├── index.php           # Front controller & router
 │   ├── .htaccess
@@ -45,6 +47,8 @@ creative-agency/
 ---
 
 ## Cara Setup
+
+> Untuk server production (VPS), ikuti [`deploy/README.md`](deploy/README.md). Bagian di bawah untuk komputer lokal.
 
 ### 1. Clone & Konfigurasi
 
@@ -136,11 +140,10 @@ post_max_size = 26M
 ## Akun Admin Pertama
 
 `install.sql` membuat akun owner `admin@creativeagency.id` **tanpa password yang bisa dipakai**.
-Setelah import, buat hash password sendiri lalu simpan (ganti juga emailnya ke email asli):
+Setelah import, ganti ke email asli dan buat password lewat link yang tercetak:
 
 ```bash
-php -r "echo password_hash('PasswordKuatAnda', PASSWORD_BCRYPT, ['cost' => 12]), PHP_EOL;"
-mysql -u root -p creative_agency -e "UPDATE users SET password='<hash di atas>', email='email@anda.com' WHERE email='admin@creativeagency.id'"
+php bin/owner.php email@anda.com "Nama Anda"
 ```
 
 Bila `TWOFA_ENABLED=1`, owner wajib memasang 2FA saat login pertama. Login atau kode 2FA
@@ -231,6 +234,9 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - Satu halaman login (`/login`) untuk semua role; hak akses dibedakan per role setelah autentikasi
 - 2FA TOTP untuk owner/admin + kode pemulihan sekali pakai (ter-hash); aktif bila `TWOFA_ENABLED=1`
 - Akun dikunci 15 menit setelah 5 kali gagal login/2FA
+- Pendaftar harus memverifikasi email sebelum bisa login (di development, isi emailnya ada di `storage/mail-log/`)
+- Cek kesiapan production: `php bin/preflight.php`
+- Setiap push menguji skrip deploy di Ubuntu 24.04 lewat GitHub Actions (`tests/server.sh`)
 - Self-check logika keamanan: `php tests/selfcheck.php`
 
 ---

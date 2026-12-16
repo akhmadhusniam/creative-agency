@@ -108,6 +108,7 @@ input.error{border-color:#f87171;}
       </div>
 
       <button type="submit" class="btn btn-primary">Buat Akun</button>
+      <p class="auth-footer" style="margin-top:1rem">Dengan mendaftar, Anda menyetujui <a href="<?= APP_URL ?>/privacy">Kebijakan Privasi</a> kami.</p>
     </form>
 
     <p class="auth-footer">

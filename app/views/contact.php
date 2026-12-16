@@ -194,10 +194,12 @@ $sMeet  = site_setting('site_meeting_url');
         <dt>Telepon / WA</dt>
         <dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $sPhone)) ?>"><?= e($sPhone) ?></a><span>WA aktif <?= e($sWaHrs) ?></span></dd>
       </div>
+      <?php if ($sAddr): ?>
       <div>
         <dt>Studio</dt>
-        <dd><?= nl2br(e($sAddr)) ?><span><a href="https://maps.google.com/?q=<?= urlencode(site_setting('site_maps_query')) ?>" target="_blank" rel="noopener">Buka di Google Maps ↗</a></span></dd>
+        <dd><?= nl2br(e($sAddr)) ?><span><a href="https://maps.google.com/?q=<?= urlencode(site_setting('site_maps_query') ?: $sAddr) ?>" target="_blank" rel="noopener">Buka di Google Maps ↗</a></span></dd>
       </div>
+      <?php endif; ?>
       <div>
         <dt>Jam kerja</dt>
         <dd><?= e($sHours) ?></dd>
@@ -518,7 +520,7 @@ $sMeet  = site_setting('site_meeting_url');
         <span id="btn-text" data-busy-hide><?= $isProjectContext ? 'Kirim brief' : 'Kirim pesan' ?></span>
         <span id="btn-loader" data-busy-show hidden>Mengirim...</span>
       </button>
-      <p class="form-privacy">Dengan mengirim pesan, Anda menyetujui bahwa data Anda digunakan untuk keperluan komunikasi. Kami tidak menjual atau membagikan data Anda kepada pihak ketiga.</p>
+      <p class="form-privacy">Dengan mengirim pesan, Anda setuju data ini kami pakai untuk membalas Anda. Kami tidak menjual data Anda. Selengkapnya di <a href="<?= APP_URL ?>/privacy">Kebijakan Privasi</a>.</p>
     </form>
     <?php endif; ?>
     </div>

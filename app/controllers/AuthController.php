@@ -150,6 +150,18 @@ class AuthController
             redirect(APP_URL . '/login');
         }
 
+        // Pendaftar yang belum membuktikan emailnya tidak boleh masuk: pesanan dibuat berdasarkan email,
+        // jadi orang yang mendaftar dengan email orang lain bisa melihat pesanan pemilik aslinya.
+        // Akun buatan admin tidak punya verify_token; kepemilikannya terbukti lewat link atur password.
+        if (!$user['is_verified'] && $user['verify_token']) {
+            if (!rate_limited('verify_email', $email, 3, 3600)) {
+                MailHelper::sendVerification($user['email'], $user['name'], $user['verify_token']);
+            }
+            Session::flash('error', 'Email Anda belum diverifikasi. Buka link verifikasi yang kami kirim ke email Anda, lalu masuk lagi.');
+            Session::flash('old', ['email' => $email]);
+            redirect(APP_URL . '/login');
+        }
+
         // Lanjut: 2FA (tantangan / wajib setup untuk owner & admin) atau langsung masuk
         $this->continueAfterCredentials($user);
     }

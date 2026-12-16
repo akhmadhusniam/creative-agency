@@ -48,6 +48,7 @@ $routes = [
         '/portfolio/{slug}'   => ['PageController',   'portfolioDetail'],
         '/about'              => ['PageController',   'about'],
         '/contact'            => ['PageController',   'contact'],
+        '/privacy'            => ['PageController',   'privacy'],
 
         // SEO
         '/robots.txt'         => ['PageController',   'robots'],

@@ -76,7 +76,7 @@ $studio = site_setting('site_name', 'BTMD');
                 <h3>Dari</h3>
                 <p>
                     <strong><?= e($studio) ?></strong><br>
-                    <?= e(site_setting('site_address')) ?><br>
+                    <?php if (site_setting('site_address')): ?><?= e(site_setting('site_address')) ?><br><?php endif; ?>
                     <?= e(site_setting('site_email')) ?> · <?= e(site_setting('site_phone')) ?>
                 </p>
             </div>

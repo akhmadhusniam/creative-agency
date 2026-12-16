@@ -41,6 +41,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
       <div class="field">
         <label for="site_address">Alamat</label>
         <textarea id="site_address" name="site_address"><?= e($settings['site_address']) ?></textarea>
+        <span class="hint">Kosongkan bila tidak punya studio yang bisa dikunjungi; alamat tidak akan ditampilkan.</span>
       </div>
       <div class="field">
         <label for="site_maps_query">Query Google Maps</label>

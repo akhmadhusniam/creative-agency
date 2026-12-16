@@ -121,6 +121,8 @@ class User
     {
         return $this->update($id, [
             'password'      => $hashedPassword,
+            'is_verified'   => 1, // link reset dikirim ke email ini, jadi kepemilikannya terbukti
+            'verify_token'  => null,
             'reset_token'   => null,
             'reset_expires' => null,
             'failed_logins' => 0,

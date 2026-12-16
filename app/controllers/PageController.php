@@ -243,6 +243,13 @@ class PageController
         require VIEW_PATH . '/about.php';
     }
 
+    // ---------- PRIVACY ----------
+    public function privacy(): void
+    {
+        $title = 'Kebijakan Privasi';
+        require VIEW_PATH . '/privacy.php';
+    }
+
     // ---------- CONTACT ----------
     public function contact(): void
     {
@@ -305,6 +312,7 @@ class PageController
             ['loc' => APP_URL . '/portfolio', 'changefreq' => 'weekly',  'priority' => '0.9'],
             ['loc' => APP_URL . '/about',     'changefreq' => 'monthly', 'priority' => '0.6'],
             ['loc' => APP_URL . '/contact',   'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['loc' => APP_URL . '/privacy',   'changefreq' => 'yearly',  'priority' => '0.2'],
         ];
 
         $services = $this->db->query('
@@ -430,11 +438,13 @@ class PageController
             ]);
         }
 
-        // Customer service menindaklanjuti pesan masuk: beri tahu lewat lonceng.
+        // Customer service menindaklanjuti pesan masuk: beri tahu lewat lonceng (admin/owner bila belum ada CS aktif).
         $messageId = (int) $this->db->lastInsertId();
         $about = $payload['subject'] ?? $payload['inquiry_type'];
-        foreach ($this->db->query('SELECT id FROM users WHERE role = "cs" AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN) as $csId) {
-            NotificationHelper::notify((int) $csId, 'Pesan masuk baru', "{$payload['name']}: " . mb_strimwidth($about, 0, 80, '…'), 'system', 'message', $messageId);
+        $handlers = $this->db->query('SELECT id FROM users WHERE role = "cs" AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN)
+            ?: $this->db->query('SELECT id FROM users WHERE role IN ("admin", "owner") AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN);
+        foreach ($handlers as $handlerId) {
+            NotificationHelper::notify((int) $handlerId, 'Pesan masuk baru', "{$payload['name']}: " . mb_strimwidth($about, 0, 80, '…'), 'system', 'message', $messageId);
         }
 
         $submittedService = null;
