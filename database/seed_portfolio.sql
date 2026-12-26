@@ -31,7 +31,7 @@ INSERT INTO portfolio (
     'Layar kasir dibuat untuk dipakai cepat: menu bergambar, pintasan keyboard, dan tombol uang kertas yang menghitung kembalian sendiri. Pesanan yang sudah dibayar langsung muncul di layar barista, dan bisa disaring untuk bar atau dapur.\n\nPelanggan dapat memesan dari HP lewat kode QR di meja. Setiap pembayaran punya kunci unik, sehingga kiriman ulang tidak menghasilkan transaksi ganda, dan harga selalu dihitung ulang di server.',
     'Satu aplikasi mencakup kasir (tunai, QRIS, debit), struk, riwayat dan omzet harian, stok bahan dengan resep, layar barista, serta pemesanan lewat QR meja. Perangkat staf lain di jaringan yang sama dilindungi PIN.',
     'UI Design, Front End, Back End', NULL,
-    'portfolio/kasir-senja-kasir.png', '["portfolio/kasir-senja-barista.png"]',
+    'portfolio/kasir-senja-kasir.webp', '["portfolio/kasir-senja-barista.png"]',
     'POS, F&B, PHP', 'Kasir Kedai Kopi Senja: Aplikasi Kasir Kedai Kopi',
     'Studi kasus aplikasi kasir kedai kopi: layar kasir cepat, layar barista, stok bahan dan resep, serta pemesanan lewat QR meja.',
     1, 0, 0, 2
