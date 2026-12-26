@@ -5,6 +5,12 @@
 
 class Validator
 {
+    private const LABELS = [
+        'name' => 'Nama', 'phone' => 'Nomor telepon', 'subject' => 'Layanan', 'body' => 'Pesan',
+        'title' => 'Judul', 'description' => 'Deskripsi', 'company' => 'Perusahaan',
+        'password_confirm' => 'Konfirmasi password',
+    ];
+
     private array $data;
     private array $errors = [];
 
@@ -13,11 +19,16 @@ class Validator
         $this->data = $data;
     }
 
+    private static function label(string $field): string
+    {
+        return self::LABELS[$field] ?? ucwords(str_replace('_', ' ', $field));
+    }
+
     public function required(array $fields): static
     {
         foreach ($fields as $f) {
             if (empty(trim($this->data[$f] ?? ''))) {
-                $label = ucwords(str_replace('_', ' ', $f));
+                $label = self::label($f);
                 $this->errors[$f][] = "$label wajib diisi.";
             }
         }
@@ -37,8 +48,20 @@ class Validator
     {
         $val = $this->data[$field] ?? '';
         if ($val && mb_strlen($val) < $min) {
-            $label = ucwords(str_replace('_', ' ', $field));
+            $label = self::label($field);
             $this->errors[$field][] = "$label minimal $min karakter.";
+        }
+        return $this;
+    }
+
+    /** @param array<string,int> $limits field => jumlah karakter; samakan dengan lebar kolom di database */
+    public function maxLength(array $limits): static
+    {
+        foreach ($limits as $field => $max) {
+            if (mb_strlen(trim($this->data[$field] ?? '')) > $max) {
+                $label = self::label($field);
+                $this->errors[$field][] = "$label maksimal $max karakter.";
+            }
         }
         return $this;
     }

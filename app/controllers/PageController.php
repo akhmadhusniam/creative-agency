@@ -379,7 +379,10 @@ class PageController
             redirect(APP_URL . '/contact?sent=1#form-konsultasi');
         }
 
-        $inquiryType =trim($_POST['inquiry_type'] ?? 'Klien Baru') ?: 'Klien Baru';
+        // Semua isian formulir ini teks; kiriman berbentuk array dibuang.
+        $_POST = array_filter($_POST, 'is_string');
+
+        $inquiryType = trim($_POST['inquiry_type'] ?? 'Klien Baru') ?: 'Klien Baru';
         $serviceSlug = is_string($_POST['service'] ?? null) ? trim($_POST['service']) : '';
         $intent = is_string($_POST['intent'] ?? null) ? trim($_POST['intent']) : '';
         $returnParams = [];
@@ -397,7 +400,8 @@ class PageController
         }
 
         $v = new Validator($_POST);
-        $v->required(['name','email','body'])->email('email');
+        $v->required(['name','email','body'])->email('email')
+          ->maxLength(['name' => 100, 'email' => 150, 'phone' => 30, 'subject' => 200, 'body' => 10000, 'company' => 150, 'budget' => 50, 'inquiry_type' => 50]);
         if ($inquiryType === 'Klien Baru') {
             $v->required(['subject']);
         }

@@ -310,7 +310,7 @@ class ClientController
         $userId = Session::userId();
 
         $v = new Validator($_POST);
-        $v->required(['name']);
+        $v->required(['name'])->maxLength(['name' => 100, 'phone' => 20]);
 
         if (!$v->passes()) {
             Session::flash('errors', $v->errors());

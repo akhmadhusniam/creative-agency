@@ -53,7 +53,7 @@ require VIEW_PATH . '/client/_shell.php';
       <div class="form-grid">
         <div class="field">
           <label for="name">Nama</label>
-          <input id="name" name="name" value="<?= e($user['name'] ?? '') ?>" required>
+          <input id="name" name="name" maxlength="100" value="<?= e($user['name'] ?? '') ?>" required>
         </div>
         <div class="field">
           <label for="email">Email</label>
@@ -64,7 +64,7 @@ require VIEW_PATH . '/client/_shell.php';
       <div class="form-grid" style="margin-top:1rem">
         <div class="field">
           <label for="phone">Telepon</label>
-          <input id="phone" name="phone" value="<?= e($user['phone'] ?? '') ?>">
+          <input id="phone" name="phone" maxlength="20" value="<?= e($user['phone'] ?? '') ?>">
         </div>
         <div class="field">
           <label for="password">Ganti Password (kosongkan jika tidak diubah)</label>

@@ -48,11 +48,12 @@ class AuthController
         $v->required(['name','email','password','password_confirm'])
           ->email('email')
           ->minLength('password', 8)
+          ->maxLength(['name' => 100, 'email' => 150, 'phone' => 20])
           ->match('password', 'password_confirm', 'Konfirmasi password tidak cocok');
 
         if (!$v->passes()) {
             Session::flash('errors', $v->errors());
-            Session::flash('old', $_POST);
+            Session::flash('old', array_diff_key($_POST, ['password' => 1, 'password_confirm' => 1]));
             redirect(APP_URL . '/register');
         }
 

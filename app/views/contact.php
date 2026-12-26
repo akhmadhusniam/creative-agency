@@ -456,7 +456,7 @@ $seo = [
             <input type="text" id="name" name="name"
                    value="<?= e($old['name'] ?? (Session::isLoggedIn() ? Session::get('user_name') : '')) ?>"
                    class="<?= isset($errors['name']) ? 'err' : '' ?>"
-                   autocomplete="name"
+                   autocomplete="name" maxlength="100"
                    placeholder="Nama Anda" required>
             <?php if (!empty($errors['name'])): ?>
               <div class="field-error"><?= e($errors['name'][0]) ?></div>
@@ -467,7 +467,7 @@ $seo = [
             <input type="email" id="email" name="email"
                    value="<?= e($old['email'] ?? (Session::isLoggedIn() ? Session::get('user_email') : '')) ?>"
                    class="<?= isset($errors['email']) ? 'err' : '' ?>"
-                   autocomplete="email"
+                   autocomplete="email" maxlength="150"
                    placeholder="nama@email.com" required>
             <?php if (!empty($errors['email'])): ?>
               <div class="field-error"><?= e($errors['email'][0]) ?></div>
@@ -479,8 +479,11 @@ $seo = [
             <label for="phone">No. WhatsApp <span class="opt">(opsional)</span></label>
             <input type="tel" id="phone" name="phone"
                    value="<?= e($old['phone'] ?? '') ?>"
-                   inputmode="tel" autocomplete="tel"
+                   inputmode="tel" autocomplete="tel" maxlength="30"
                    placeholder="+62 812...">
+            <?php if (!empty($errors['phone'])): ?>
+              <div class="field-error"><?= e($errors['phone'][0]) ?></div>
+            <?php endif; ?>
           </div>
         </div>
       </fieldset>

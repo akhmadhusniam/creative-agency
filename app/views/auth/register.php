@@ -56,7 +56,7 @@ input.error{border-color:#f87171;}
       <?= csrfField() ?>
       <div class="form-group">
         <label for="name">Nama Lengkap</label>
-        <input type="text" id="name" name="name"
+        <input type="text" id="name" name="name" maxlength="100"
                value="<?= e($old['name'] ?? '') ?>"
                class="<?= isset($errors['name']) ? 'error' : '' ?>"
                placeholder="Nama Anda" required>
@@ -68,7 +68,7 @@ input.error{border-color:#f87171;}
       <div class="form-row">
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" name="email"
+          <input type="email" id="email" name="email" maxlength="150"
                  value="<?= e($old['email'] ?? '') ?>"
                  class="<?= isset($errors['email']) ? 'error' : '' ?>"
                  placeholder="nama@email.com" required>
@@ -78,9 +78,12 @@ input.error{border-color:#f87171;}
         </div>
         <div class="form-group">
           <label for="phone">No. HP <span style="color:var(--muted)">(opsional)</span></label>
-          <input type="tel" id="phone" name="phone"
+          <input type="tel" id="phone" name="phone" maxlength="20"
                  value="<?= e($old['phone'] ?? '') ?>"
                  placeholder="+62 812 ...">
+          <?php if (!empty($errors['phone'])): ?>
+            <div class="field-error"><?= e($errors['phone'][0]) ?></div>
+          <?php endif; ?>
         </div>
       </div>
 

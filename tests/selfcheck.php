@@ -185,6 +185,10 @@ foreach (['0812-3456-7890', '+62 812 3456 7890', '6281234567890'] as $phone) {
     check(wa_number($phone) === '6281234567890', "nomor WA dinormalkan: $phone");
 }
 
+// --- Batas panjang isian = lebar kolom (mode SQL ketat menolak yang lebih) ---
+$v = (new Validator(['name' => str_repeat('é', 101), 'phone' => str_repeat('1', 30)]))->maxLength(['name' => 100, 'phone' => 30, 'body' => 10]);
+check($v->errors() === ['name' => ['Nama maksimal 100 karakter.']], 'maxLength per karakter, batas pas lolos, field kosong lolos');
+
 // --- Tim di halaman Tentang ---
 check(site_team('') === [] && site_team(" \r\n | Peran\n") === [], 'tim kosong & baris tanpa nama dilewati');
 check(site_team("Ayu | Desainer | UI/UX\r\nBima") === [['Ayu', 'Desainer', 'UI/UX'], ['Bima', '', '']], 'baris tim dipisah tanda |');
