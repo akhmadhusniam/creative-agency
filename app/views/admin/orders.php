@@ -11,7 +11,7 @@ $canEdit = RolePermission::can('manage_orders');
 <div class="card">
   <div class="card-head"><h2>Daftar pesanan</h2><span class="num"><?= count($orders ?? []) ?> pesanan</span></div>
   <?php if (empty($orders)): ?>
-    <div class="empty"><div class="ic">// kosong</div><h3>Tidak ada pesanan</h3></div>
+    <div class="empty"><div class="ic">Kosong</div><h3>Tidak ada pesanan</h3></div>
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">

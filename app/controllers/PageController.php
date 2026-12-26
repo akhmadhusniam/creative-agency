@@ -36,13 +36,13 @@ class PageController
             SELECT p.*, sc.name AS category_name, sc.slug AS category_slug
             FROM portfolio p
             LEFT JOIN service_categories sc ON p.category_id = sc.id
-            WHERE p.is_featured = 1 AND p.is_published = 1
+            WHERE p.is_featured = 1 AND p.is_published = 1 AND p.is_sample = 0
             ORDER BY p.sort_order ASC LIMIT 6
         ')->fetchAll();
 
         // Testimonial featured
         $testimonials = $this->db->query('
-            SELECT * FROM testimonials WHERE is_featured = 1
+            SELECT * FROM testimonials WHERE is_featured = 1 AND is_sample = 0
             ORDER BY id DESC LIMIT 6
         ')->fetchAll();
 

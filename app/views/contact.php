@@ -204,7 +204,7 @@ $seo = [
     <dl class="ct-list">
       <div>
         <dt>Telepon / WA</dt>
-        <dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $sPhone)) ?>"><?= e($sPhone) ?></a><span>WA aktif <?= e($sWaHrs) ?></span></dd>
+        <dd><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $sPhone)) ?>"><?= e($sPhone) ?></a><span>Jam WA: <?= e($sWaHrs) ?></span></dd>
       </div>
       <?php if ($sAddr): ?>
       <div>

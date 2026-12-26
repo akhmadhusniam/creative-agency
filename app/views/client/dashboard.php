@@ -26,7 +26,7 @@ foreach ($orders as $o) {
   <div class="card-head"><h2>Pesanan terbaru</h2><a href="<?= APP_URL ?>/dashboard/orders" class="btn btn-sm">Semua pesanan →</a></div>
   <?php if (empty($orders)): ?>
     <div class="empty">
-      <div class="ic">// belum ada proyek</div>
+      <div class="ic">Belum ada proyek</div>
       <h3>Mulai proyek pertama Anda</h3>
       <p>Pilih paket desain atau web development yang sesuai kebutuhan.</p>
       <a href="<?= APP_URL ?>/services" class="btn btn-accent">Lihat Layanan</a>

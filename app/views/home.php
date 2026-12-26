@@ -1,11 +1,10 @@
 <?php
 // Konten sampel (is_sample = 1) tidak ditampilkan di beranda: section portfolio/testimoni
 // baru muncul setelah ada karya & testimoni asli di /admin.
-// shortcut: filter di view setelah LIMIT 6 controller, entri asli di luar 6 teratas tidak ikut; pindah ke SQL bila sampel banyak.
 $publicStats      = site_stats();
 $realProjects     = max(0, (int) $publicStats['projects'] - (int) ($publicStats['sample_projects'] ?? 0));
-$homePortfolio    = array_slice(array_values(array_filter($portfolio, fn($p) => empty($p['is_sample']))), 0, 6);
-$homeTestimonials = array_slice(array_values(array_filter($testimonials, fn($t) => empty($t['is_sample']))), 0, 3);
+$homePortfolio    = $portfolio;
+$homeTestimonials = array_slice($testimonials, 0, 3);
 
 // Ilustrasi per kategori layanan (public/assets/illustrations/service-*.svg)
 $serviceArt = ['branding' => 'branding', 'uiux' => 'uiux', 'socmed' => 'social', 'motion' => 'motion', 'print' => 'print', 'webdev' => 'uiux'];

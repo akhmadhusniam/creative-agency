@@ -51,4 +51,5 @@ Dipilih pemilik dari tiga prototipe karena hijau tua dan krem yang merata terasa
 - **Warna:** latar `#FBFBF8`, teks dan tombol utama `#0C3B2B`, teks sekunder `#50605A`, garis `#DFE3DE`, aksen teks `#17744F`. Token ada di `partials/base-styles.php`. Screenshot karya jadi sumber warna; latar tidak lagi diwarnai dari sampul.
 - **Bidang:** `--cream-2` untuk bagian yang dibedakan, `--mint` untuk ajakan penutup, footer satu-satunya bidang gelap besar.
 - **Dihapus:** garis kolom dan butir kertas, status berkedip di nav, awalan `//`, label huruf kapital, font Geist Mono di halaman publik.
-- **Halaman masuk, daftar, dan lupa/reset password** memakai warna yang sama. Panel admin dan 2FA tidak diubah.
+- **Halaman masuk, daftar, dan lupa/reset password** memakai warna yang sama.
+- **Portal klien, staf, admin, dan halaman 2FA** menyusul dengan palet dan label yang sama; gayanya ada di `partials/admin-nav.php`. Invoice cetak tidak diubah.

@@ -30,7 +30,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .brief{white-space:pre-wrap;line-height:1.75;font-size:.9rem;background:var(--cream-2);border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem}
 .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;padding-top:.7rem;border-top:3px solid var(--line);font-size:.85rem;color:var(--muted)}
-.steps li::before{content:counter(s,decimal-leading-zero) ' ';font-family:var(--fm);font-size:.7rem}
+.steps li::before{content:counter(s,decimal-leading-zero) ' ';font-family:var(--fm);font-size:.76rem}
 .steps li.done{border-color:var(--accent);color:inherit;font-weight:600}
 .pay-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .pay-to{margin-top:1.2rem;display:grid;gap:.6rem}

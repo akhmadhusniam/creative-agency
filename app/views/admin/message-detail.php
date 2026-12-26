@@ -7,12 +7,12 @@ $pageSubtitle = 'Diterima ' . tgl('d M Y, H:i', $message['created_at']);
 $pageActions  = '<a href="' . APP_URL . '/admin/messages" class="btn">← Pesan Masuk</a>';
 require VIEW_PATH . '/partials/admin-nav.php';
 ?>
-<style>.tag{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:6px;font-family:var(--fm);font-size:.62rem;font-weight:500;letter-spacing:.04em;text-transform:uppercase;background:var(--cream-2);color:var(--muted);border:1px solid var(--line)}.tag-Klien{background:#EEFBF3;color:#14532D;border-color:#B5E8CB}.tag-Kerja{background:#EAF2FF;color:#1E3F7A;border-color:#B9D0F5}.tag-Karir{background:#FFF6E5;color:#7A4B0B;border-color:#EBCF9A}.msg-card{max-width:820px}.msg-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem}.msg-head .num{font-size:.72rem}.body-text{font-size:.95rem;line-height:1.75;white-space:pre-wrap;margin-bottom:1.5rem;padding:1.25rem;background:var(--cream-2);border-radius:12px}.btn-wa{background:#25D366;border-color:#25D366;color:#fff}.btn-wa:hover{background:#1EB257;border-color:#1EB257;color:#fff}</style>
+<style>.tag{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:6px;font-family:var(--fm);font-size:.76rem;font-weight:500;background:var(--cream-2);color:var(--muted);border:1px solid var(--line)}.tag-Klien{background:#EEFBF3;color:#14532D;border-color:#B5E8CB}.tag-Kerja{background:#EAF2FF;color:#1E3F7A;border-color:#B9D0F5}.tag-Karir{background:#FFF6E5;color:#7A4B0B;border-color:#EBCF9A}.msg-card{max-width:820px}.msg-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.25rem}.msg-head .num{font-size:.72rem}.body-text{font-size:.95rem;line-height:1.75;white-space:pre-wrap;margin-bottom:1.5rem;padding:1.25rem;background:var(--cream-2);border-radius:12px}.btn-wa{background:#25D366;border-color:#25D366;color:#fff}.btn-wa:hover{background:#1EB257;border-color:#1EB257;color:#fff}</style>
 <div class="card msg-card">
     <div class="msg-head">
-      <span class="num">// Detail pengirim</span>
+      <span class="num">Detail pengirim</span>
       <?php $type = $message['inquiry_type'] ?? 'Klien Baru'; $tagClass = explode(' ', $type)[0]; ?>
-      <span class="tag tag-<?= e($tagClass) ?>"><?= e($type) ?></span>
+      <span class="tag tag-<?= e($tagClass) ?>"><?= e(ucfirst($type)) ?></span>
     </div>
 
     <div class="info-grid">

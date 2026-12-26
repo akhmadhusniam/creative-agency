@@ -12,7 +12,7 @@ require VIEW_PATH . '/client/_shell.php';
   <div class="card-head"><h2>Semua pesanan</h2><span class="num"><?= count($orders ?? []) ?> pesanan</span></div>
   <?php if (empty($orders)): ?>
     <div class="empty">
-      <div class="ic">// kosong</div>
+      <div class="ic">Kosong</div>
       <h3>Belum ada pesanan</h3>
       <p>Coba pesan layanan kami sekarang.</p>
       <a href="<?= APP_URL ?>/services" class="btn btn-accent">Lihat Layanan</a>
@@ -27,7 +27,7 @@ require VIEW_PATH . '/client/_shell.php';
               <td><a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $o['id'] ?>"><b><?= e($o['order_code'] ?? '-') ?></b></a></td>
               <td><?= e($o['service_name'] ?? '-') ?></td>
               <td><?= formatRupiah((float) ($o['total'] ?? 0)) ?></td>
-              <td><?= $pay !== '' ? '<span class="badge badge-' . e($pay) . '">' . e($pay === 'paid' ? 'Lunas' : $pay) . '</span>' : '<span class="num">—</span>' ?></td>
+              <td><?= $pay !== '' ? '<span class="badge badge-' . e($pay) . '">' . e(PAYMENT_STATUS_LABELS[$pay] ?? $pay) . '</span>' : '<span class="num">—</span>' ?></td>
               <td><span class="badge badge-<?= e($o['status'] ?? 'pending') ?>"><?= e(ORDER_STATUS_LABELS[$o['status'] ?? 'pending'] ?? ($o['status'] ?? '-')) ?></span></td>
               <td class="num"><?= tgl('d M Y', $o['created_at'] ?? 'now') ?></td>
             </tr>

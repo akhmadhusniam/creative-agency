@@ -18,7 +18,7 @@ $staffTotal = array_sum(array_map(static fn($r) => (int) $r['count'], $staffStat
 <div class="card">
   <div class="card-head"><h2>Pesanan terbaru</h2><a href="<?= APP_URL ?>/admin/orders" class="btn btn-sm">Semua pesanan →</a></div>
   <?php if (empty($recentOrders)): ?>
-    <div class="empty"><div class="ic">// kosong</div><h3>Belum ada pesanan</h3><p>Pesanan dibuat dari menu Pesanan setelah konsultasi.</p></div>
+    <div class="empty"><div class="ic">Kosong</div><h3>Belum ada pesanan</h3><p>Pesanan dibuat dari menu Pesanan setelah konsultasi.</p></div>
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">
