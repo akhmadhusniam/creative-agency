@@ -23,6 +23,12 @@ function site_settings(): array
         'site_meeting_url'  => '',
         'site_instagram'    => '',
         'site_linkedin'     => '',
+        // Halaman Tentang; tahun, kota, dan tim yang kosong tidak ditampilkan
+        'about_founded'     => '',
+        'about_city'        => '',
+        'about_heading'     => 'Dari brief sampai siap dipakai.',
+        'about_lead'        => 'BTMD adalah studio desain dan web development. Kami membantu bisnis tampil rapi, jelas, dan mudah dipercaya, dari identitas brand sampai website yang siap dipakai.',
+        'about_team'        => '', // satu orang per baris: Nama | Peran | Bidang
         'payment_info'      => '', // rekening tujuan transfer; hanya tampil di tagihan & detail pesanan klien
         'pricing_intro'     => '0', // '1' = tampilkan label "Harga perkenalan" (diatur lewat database/pricing_stage*.sql)
     ];
@@ -51,6 +57,19 @@ function wa_number(string $phone): string
 {
     $digits = preg_replace('/\D+/', '', $phone);
     return str_starts_with($digits, '0') ? '62' . substr($digits, 1) : $digits;
+}
+
+/** Isi pengaturan about_team menjadi baris [nama, peran, bidang]; baris tanpa nama dilewati. */
+function site_team(string $text): array
+{
+    $team = [];
+    foreach (preg_split('/\R/u', $text) ?: [] as $line) {
+        $person = array_map('trim', array_pad(explode('|', $line, 3), 3, ''));
+        if ($person[0] !== '') {
+            $team[] = $person;
+        }
+    }
+    return $team;
 }
 
 /** Label di atas harga paket, mis. "Harga perkenalan · Mulai dari". */

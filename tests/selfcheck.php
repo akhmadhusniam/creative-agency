@@ -185,6 +185,10 @@ foreach (['0812-3456-7890', '+62 812 3456 7890', '6281234567890'] as $phone) {
     check(wa_number($phone) === '6281234567890', "nomor WA dinormalkan: $phone");
 }
 
+// --- Tim di halaman Tentang ---
+check(site_team('') === [] && site_team(" \r\n | Peran\n") === [], 'tim kosong & baris tanpa nama dilewati');
+check(site_team("Ayu | Desainer | UI/UX\r\nBima") === [['Ayu', 'Desainer', 'UI/UX'], ['Bima', '', '']], 'baris tim dipisah tanda |');
+
 // --- Tautan "Mulai Proyek" ---
 defined('APP_URL') || define('APP_URL', '');
 check(str_ends_with(site_start_project_url(null, 'motion'), '/contact?intent=project&category=motion#form-konsultasi'), 'kategori ikut di tautan, anchor tetap di akhir');

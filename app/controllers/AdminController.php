@@ -1128,6 +1128,7 @@ class AdminController
             'site_name', 'site_tagline', 'site_email', 'site_phone', 'site_whatsapp',
             'site_address', 'site_hours_office', 'site_hours_wa', 'site_maps_query',
             'site_meeting_url', 'site_instagram', 'site_linkedin', 'payment_info',
+            'about_founded', 'about_city', 'about_heading', 'about_lead', 'about_team',
         ];
         $oldPaymentInfo = site_setting('payment_info');
 

@@ -1,7 +1,12 @@
 <?php
+// Tahun, kota, cerita, dan tim diubah dari /admin/settings (bagian Halaman Tentang).
+$founded = site_setting('about_founded');
+$city    = site_setting('about_city');
+$team    = site_team(site_setting('about_team'));
+$origin  = ($city !== '' ? ' di ' . $city : '') . ($founded !== '' ? ', berdiri sejak ' . $founded : '');
 $seo = [
     'title'       => 'Tentang Kami',
-    'description' => 'BTMD adalah studio desain dan web development di Jakarta, berdiri sejak 2019. Kenali tim dan prinsip kerja kami.',
+    'description' => 'BTMD adalah studio desain dan web development' . $origin . '. Kenali layanan dan prinsip kerja kami.',
     'canonical'   => APP_URL . '/about',
 ];
 $publicStats  = site_stats();
@@ -14,12 +19,16 @@ $values = [
   ['Diukur dari bisnis klien','Proyek yang berhasil menurut kami adalah proyek yang berdampak pada bisnis klien. Penghargaan desain tidak masuk hitungan.'],
   ['Terus belajar','Alat kerja dan kebiasaan pengguna berubah tiap tahun, jadi cara kerja kami ikut kami perbarui.'],
 ];
-$team = [
-  ['Ariel Pratama','Creative Director & Co-founder','Branding'],
-  ['Sinta Maharani','Lead UI/UX Designer','UI/UX'],
-  ['Budi Setiawan','Motion & Multimedia','Motion'],
-  ['Reza Aulia','Brand Strategist','Strategy'],
-];
+$meta = array_slice(array_merge(
+  $founded !== '' ? [['Didirikan', $founded]] : [],
+  $city !== '' ? [['Basis', $city]] : [],
+  [
+    ['Disiplin', 'Desain + Development'],
+    ['Layanan', (int) $publicStats['services'] . ' paket, ' . (int) $publicStats['categories'] . ' kategori'],
+    ['Konsultasi awal', 'Gratis'],
+    ['Respons', '≤24 jam'],
+  ]
+), 0, 4);
 $industries = ['F&B','Beauty & Skincare','Technology','Property','FMCG','Retail','Healthcare','Education','Professional Services','Hospitality','Fashion','Community'];
 $stats = array_merge(
   $realProjects > 0 ? [[(string) $realProjects, 'Proyek terpublikasi']] : [],
@@ -50,6 +59,7 @@ $stats = array_merge(
 /* Cerita: tahun raksasa menempel, teks mengalir di kanan */
 .ab-story-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
 .ab-year{position:sticky;top:calc(var(--nav-h) + 2rem);font-family:var(--fh);font-weight:800;font-size:clamp(6rem,17vw,15rem);line-height:.8;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.5px var(--ink);user-select:none}
+.ab-year-name{font-size:clamp(4.5rem,12vw,11rem)}
 .ab-year small{display:block;margin-top:1.5rem;font-family:var(--fm);font-size:.7rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;-webkit-text-stroke:0;color:var(--muted)}
 .ab-lead{font-family:var(--fh);font-size:clamp(1.25rem,2vw,1.6rem);font-weight:500;line-height:1.45;letter-spacing:-.005em;color:var(--ink);margin:1.75rem 0 2rem}
 .ab-cols{display:grid;grid-template-columns:1fr 1fr;gap:2rem;color:var(--muted);font-size:.92rem;line-height:1.85}
@@ -127,15 +137,14 @@ $stats = array_merge(
       <span>Tentang Kami</span>
     </div>
     <div class="pg-meta">
-      <span>Didirikan<b>2019</b></span>
-      <span>Basis<b>Jakarta, Indonesia</b></span>
-      <span>Disiplin<b>Desain + Development</b></span>
-      <span>Layanan<b><?= (int) $publicStats['services'] ?> paket, <?= (int) $publicStats['categories'] ?> kategori</b></span>
+      <?php foreach ($meta as [$label, $value]): ?>
+        <span><?= e($label) ?><b><?= e($value) ?></b></span>
+      <?php endforeach; ?>
     </div>
     <h1>Desainer dan developer, <span class="serif">satu studio.</span></h1>
     <div class="ab-hero-foot">
-      <p>Kami merancang brand dan antarmuka, lalu membangun websitenya sampai online. Studio kecil di Jakarta, berdiri sejak 2019.</p>
-      <a href="#cerita" class="ab-down">Baca cerita kami <i aria-hidden="true">↓</i></a>
+      <p>Kami merancang brand dan antarmuka, lalu membangun websitenya sampai online.<?php if ($origin !== ''): ?> Studio kecil<?= e($origin) ?>.<?php endif; ?></p>
+      <a href="#cerita" class="ab-down">Kenali kami <i aria-hidden="true">↓</i></a>
     </div>
   </div>
 </section>
@@ -144,14 +153,18 @@ $stats = array_merge(
 <section class="section" id="cerita">
   <div class="s-inner">
     <div class="ab-story-grid">
-      <div class="ab-year" aria-hidden="true">2019<small>Titik awal: sebuah kamar kos di Jakarta</small></div>
+      <?php if ($founded !== ''): ?>
+        <div class="ab-year" aria-hidden="true"><?= e($founded) ?><small>Tahun berdiri</small></div>
+      <?php else: ?>
+        <div class="ab-year ab-year-name" aria-hidden="true">btmd.<small>Design &amp; dev studio</small></div>
+      <?php endif; ?>
       <div class="reveal">
-        <div class="eyebrow">Cerita Kami</div>
-        <h2 class="stitle">Dari kamar kos ke studio.</h2>
-        <p class="ab-lead" data-words>BTMD dimulai tahun 2019 di sebuah kamar kos di Jakarta, dengan satu laptop dan satu monitor pinjaman. Niatnya sederhana: UMKM Indonesia juga layak mendapat desain sekelas studio internasional.</p>
+        <div class="eyebrow">Tentang Studio</div>
+        <h2 class="stitle"><?= e(site_setting('about_heading')) ?></h2>
+        <p class="ab-lead" data-words><?= e(site_setting('about_lead')) ?></p>
         <div class="ab-cols">
           <p>Sekecil apa pun bisnisnya, identitas visual klien kami rancang dari apa yang mereka jual dan siapa pembelinya.</p>
-          <p>Sekarang layanannya mencakup branding, UI/UX, social media, motion, print, serta front end dan back end development. Kliennya datang dari berbagai industri, mulai UMKM sampai brand yang sedang tumbuh.</p>
+          <p>Layanannya mencakup branding, UI/UX, social media, motion, print, serta front end dan back end development. Terbuka untuk UMKM sampai brand yang sedang tumbuh.</p>
         </div>
       </div>
     </div>
@@ -181,6 +194,7 @@ $stats = array_merge(
   </div>
 </section>
 
+<?php if ($team): ?>
 <!-- TIM -->
 <section class="section ab-team">
   <div class="s-inner">
@@ -189,7 +203,7 @@ $stats = array_merge(
         <div class="eyebrow">Tim Kami</div>
         <h2 class="stitle">Yang mengerjakan proyek Anda.</h2>
       </div>
-      <p class="ssub">Tim kecil dengan satu spesialis di tiap bidang.</p>
+      <p class="ssub">Orang yang akan Anda temui selama proyek berjalan.</p>
     </div>
     <ul class="ab-team-grid">
       <?php foreach ($team as $i => [$name, $role, $dept]):
@@ -197,7 +211,7 @@ $stats = array_merge(
         <li class="ab-member reveal">
           <div class="ab-ph">
             <span class="ab-ini" aria-hidden="true"><?= e($initials) ?></span>
-            <span class="ab-dept"><?= e($dept) ?></span>
+            <?php if ($dept !== ''): ?><span class="ab-dept"><?= e($dept) ?></span><?php endif; ?>
             <span class="ab-idx" aria-hidden="true"><?= sprintf('%02d/%02d', $i + 1, count($team)) ?></span>
           </div>
           <h3><?= e($name) ?></h3>
@@ -207,6 +221,8 @@ $stats = array_merge(
     </ul>
   </div>
 </section>
+
+<?php endif; ?>
 
 <!-- INDUSTRI -->
 <section class="section ab-ind">

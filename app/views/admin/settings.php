@@ -50,6 +50,36 @@ require VIEW_PATH . '/partials/admin-nav.php';
     </div>
 
     <div class="card">
+      <div class="card-head"><h2>Halaman Tentang</h2></div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="about_founded">Tahun berdiri</label>
+          <input type="text" id="about_founded" name="about_founded" maxlength="4" inputmode="numeric" value="<?= e($settings['about_founded']) ?>">
+          <span class="hint">Boleh kosong; tahun tidak akan ditampilkan.</span>
+        </div>
+        <div class="field">
+          <label for="about_city">Kota</label>
+          <input type="text" id="about_city" name="about_city" maxlength="60" value="<?= e($settings['about_city']) ?>">
+          <span class="hint">Boleh kosong; kota tidak akan ditampilkan.</span>
+        </div>
+      </div>
+      <div class="field">
+        <label for="about_heading">Judul cerita</label>
+        <input type="text" id="about_heading" name="about_heading" maxlength="120" value="<?= e($settings['about_heading']) ?>">
+      </div>
+      <div class="field">
+        <label for="about_lead">Cerita singkat</label>
+        <textarea id="about_lead" name="about_lead" rows="4" maxlength="600"><?= e($settings['about_lead']) ?></textarea>
+        <span class="hint">Judul atau cerita yang dikosongkan kembali ke teks bawaan.</span>
+      </div>
+      <div class="field">
+        <label for="about_team">Anggota tim</label>
+        <textarea id="about_team" name="about_team" rows="5" maxlength="2000" placeholder="Nama | Peran | Bidang"><?= e($settings['about_team']) ?></textarea>
+        <span class="hint">Satu orang per baris, dipisah tanda |. Selama kosong, bagian Tim tidak ditampilkan.</span>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-head"><h2>Pembayaran</h2></div>
       <div class="field">
         <label for="payment_info">Rekening tujuan transfer</label>

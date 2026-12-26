@@ -54,7 +54,7 @@ $ftEmail = site_setting('site_email');
       <div class="ft-col">
         <h3>Jam kerja</h3>
         <p><?= e(site_setting('site_hours_office')) ?><br><span>WhatsApp: <?= e(site_setting('site_hours_wa')) ?></span></p>
-        <div class="ft-clock"><span>Jakarta</span><b id="ft-clock"><?= date('H:i') ?></b><span>WIB</span></div>
+        <div class="ft-clock"><span><?= e(site_setting('about_city', '') ?: 'Sekarang') ?></span><b id="ft-clock"><?= date('H:i') ?></b><span>WIB</span></div>
         <div class="ft-live"><i></i>Konsultasi gratis · respons ≤24 jam</div>
       </div>
     </div>
@@ -86,7 +86,7 @@ if (typeof IntersectionObserver !== 'undefined') {
   }, { threshold: 0.07 });
   document.querySelectorAll('.reveal').forEach(el => _obs.observe(el));
 }
-/* ── Jam Jakarta di footer ─────────────────────────────── */
+/* ── Jam WIB di footer ─────────────────────────────── */
 (function () {
   var el = document.getElementById('ft-clock');
   if (!el || !window.Intl) return;
