@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Daftar Akun — BTMD</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#0C3B2B;--paper:#FFFFFF;--cream:#E4E9E5;--accent:#9DF5B4;--muted:#5C6862;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
+:root{--ink:#0C3B2B;--paper:#FBFBF8;--cream:#D5DCD6;--accent:#9DF5B4;--green:#17744F;--muted:#50605A;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:var(--ff-body);background:var(--paper);color:var(--ink);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem 1rem;}
 .auth-wrap{width:100%;max-width:460px;}
 .auth-logo{font-family:var(--ff-head);font-weight:800;font-size:1.5rem;letter-spacing:-.005em;margin-bottom:2rem;text-align:center;display:block;color:inherit;text-decoration:none;}
-.auth-logo span{color:var(--accent);}
+.auth-logo span{color:var(--green);}
 .auth-card{background:var(--white);border:1px solid var(--cream);border-radius:12px;padding:2.5rem;}
 .auth-card h1{font-family:var(--ff-head);font-size:1.6rem;font-weight:800;margin-bottom:.3rem;}
 .auth-card .sub{color:var(--muted);font-size:.875rem;margin-bottom:2rem;}
@@ -23,8 +23,8 @@ input:focus{outline:none;border-color:var(--ink);}
 input.error{border-color:#f87171;}
 .field-error{color:#b91c1c;font-size:.72rem;margin-top:.25rem;}
 .btn{display:block;width:100%;padding:.85rem;border:none;border-radius:6px;font-family:var(--ff-head);font-weight:700;font-size:.9rem;cursor:pointer;letter-spacing:.04em;margin-top:.5rem;transition:background .15s;}
-.btn-primary{background:var(--accent);color:var(--ink);border:2px solid var(--ink);}
-.btn-primary:hover{background:var(--ink);color:var(--accent);}
+.btn-primary{background:var(--ink);color:#fff;border:2px solid var(--ink);}
+.btn-primary:hover{background:#165A41;border-color:#165A41;}
 .auth-footer{text-align:center;margin-top:1.5rem;font-size:.85rem;color:var(--muted);}
 .auth-footer a{color:var(--ink);font-weight:500;text-decoration:underline;}
 .alert{padding:.8rem 1rem;border-radius:6px;font-size:.875rem;margin-bottom:1.25rem;}
@@ -59,7 +59,7 @@ input.error{border-color:#f87171;}
         <input type="text" id="name" name="name" maxlength="100"
                value="<?= e($old['name'] ?? '') ?>"
                class="<?= isset($errors['name']) ? 'error' : '' ?>"
-               placeholder="Nama Anda" required>
+               placeholder="Contoh: Rina Wulandari" required>
         <?php if (!empty($errors['name'])): ?>
           <div class="field-error"><?= e($errors['name'][0]) ?></div>
         <?php endif; ?>
@@ -71,7 +71,7 @@ input.error{border-color:#f87171;}
           <input type="email" id="email" name="email" maxlength="150"
                  value="<?= e($old['email'] ?? '') ?>"
                  class="<?= isset($errors['email']) ? 'error' : '' ?>"
-                 placeholder="nama@email.com" required>
+                 placeholder="Contoh: rina@email.com" required>
           <?php if (!empty($errors['email'])): ?>
             <div class="field-error"><?= e($errors['email'][0]) ?></div>
           <?php endif; ?>
@@ -80,7 +80,7 @@ input.error{border-color:#f87171;}
           <label for="phone">No. HP <span style="color:var(--muted)">(opsional)</span></label>
           <input type="tel" id="phone" name="phone" maxlength="20"
                  value="<?= e($old['phone'] ?? '') ?>"
-                 placeholder="+62 812 ...">
+                 placeholder="Contoh: 0812 3456 7890">
           <?php if (!empty($errors['phone'])): ?>
             <div class="field-error"><?= e($errors['phone'][0]) ?></div>
           <?php endif; ?>
@@ -92,7 +92,7 @@ input.error{border-color:#f87171;}
           <label for="password">Password</label>
           <input type="password" id="password" name="password"
                  class="<?= isset($errors['password']) ? 'error' : '' ?>"
-                 placeholder="Min. 8 karakter" required>
+                 placeholder="Minimal 8 karakter" required>
           <?php if (!empty($errors['password'])): ?>
             <div class="field-error"><?= e($errors['password'][0]) ?></div>
           <?php else: ?>

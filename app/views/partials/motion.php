@@ -10,11 +10,7 @@ html.lenis,html.lenis body{height:auto}
 /* Horizontal */
 .m-hz .m-track{display:flex;width:max-content;max-width:none;will-change:transform}
 .m-hz .m-track.reveal{filter:none}
-.pf-grid.m-track{gap:1.5rem;margin-top:2rem}
-.pf-grid.m-track .pf-card{width:min(560px,44vw,calc((100svh - 20rem) * 1.5));transition:box-shadow .3s}
-.pf-grid.m-track .pf-media{aspect-ratio:16/10}
-
-.pf-list.m-pin{max-width:none;padding-inline:clamp(1rem,4vw,3rem);background:var(--m-tint,var(--paper))}
+.pf-list.m-pin{max-width:none;padding-inline:clamp(1rem,4vw,3rem);background:var(--paper)}
 .pf-list .m-stage{max-width:var(--container);width:100%;margin-inline:auto}
 .pf-track.m-track{flex-direction:row;gap:7vw;align-items:center}
 .pf-track.m-track .p-item{width:min(1080px,82vw);grid-template-columns:1.25fr 1fr}
@@ -23,15 +19,11 @@ html.lenis,html.lenis body{height:auto}
 .m-bar{position:absolute;left:0;right:0;bottom:2rem;height:2px;background:rgba(12,59,43,.15)}
 .m-bar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 
-/* Desain + development bertemu */
-.m-duo .duo-grid{overflow:clip}
-.m-duo .duo-plus{transition:none}
-
 /* Aturan main bertumpuk */
 .m-stack .wrap{display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr 1.1fr;column-gap:4rem}
 .m-stack h2{grid-column:1;position:sticky;top:calc(var(--nav-h) + 5rem);align-self:start}
 .m-stack ol{grid-column:2;grid-row:1/3;display:block;margin:0;border:0}
-.m-stack li{position:sticky;top:calc(var(--nav-h) + 5rem + var(--n) * 1rem);min-height:260px;margin-bottom:22vh;padding:2rem;border:1px solid rgba(255,255,255,.16);border-radius:20px;background:var(--ink-2);transform-origin:50% 0}
+.m-stack li{position:sticky;top:calc(var(--nav-h) + 5rem + var(--n) * 1rem);min-height:260px;margin-bottom:22vh;padding:2rem;border:1px solid var(--line);border-radius:20px;background:var(--white);transform-origin:50% 0}
 .m-stack li:last-child{margin-bottom:0}
 .m-stack li b{font-size:clamp(1.5rem,2.4vw,2.1rem);margin:3rem 0 .75rem}
 .m-stack li p{font-size:.98rem;max-width:44ch}
@@ -105,7 +97,7 @@ html.js .m-proc .proc-grid .proc-step.is-on{opacity:1}
 .sc-color div:nth-child(4){background:var(--accent)}
 .sc-color div:nth-child(5){background:#E2703A}
 .sc-color div:nth-child(6){background:#F2B84B}
-.sc-code{inset:auto 5% 6% auto;width:58%;padding:1rem 1.2rem;border-radius:12px;background:var(--ink-2);color:#C7D4CB;font-family:var(--fm);font-size:.72rem;line-height:1.9;box-shadow:0 20px 40px -15px rgba(0,0,0,.5);white-space:pre}
+.sc-code{inset:auto 5% 6% auto;width:58%;padding:1rem 1.2rem;border-radius:12px;background:var(--ink-2);color:#C7D4CB;font-family:ui-monospace,Consolas,monospace;font-size:.72rem;line-height:1.9;box-shadow:0 20px 40px -15px rgba(0,0,0,.5);white-space:pre}
 .sc-code em{font-style:normal;color:var(--accent)}
 
 /* Pratinjau layanan mengikuti kursor */

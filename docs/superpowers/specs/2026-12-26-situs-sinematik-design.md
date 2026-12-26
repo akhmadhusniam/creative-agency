@@ -16,7 +16,7 @@ Status fase: 1 Kebutuhan ✔ · 2 Desain ✔ · 3 Implementasi ✔ · 4 Pengujia
 | Halaman | Momen |
 |---|---|
 | Beranda | Proses pinned: satu layar website dirakit dari brief sampai tayang. Karya bergerak horizontal. Kolom desain dan development bertemu. Judul penutup menyala per kata. Pratinjau ilustrasi mengikuti kursor di daftar layanan. |
-| Portfolio | Galeri horizontal; latar mengikuti warna sampul. |
+| Portfolio | Galeri horizontal. |
 | Studi kasus | Sampul parallax; tangkapan layar tertahan dan berganti mengikuti bab. |
 | Layanan | Empat aturan main bertumpuk. Katalog harga dan pemilih paket tetap diam, karena isinya dibuka-tutup dan dibandingkan. |
 | Detail layanan | Alur kerja pinned dengan garis progres. |
@@ -34,3 +34,21 @@ Teknis:
 - Lolos: 1920, 1440, 1366x650, 1024, 800, dan 390px; ubah ukuran bolak-balik; roda mouse; jangkar dan tautan ber-hash; fokus keyboard di galeri; filter; accordion; tombol kembali; menu HP; ringkasan brief; "kurangi gerakan"; `tests/selfcheck.php`.
 - Lolos: galeri dengan enam karya. Kelancaran dengan CPU diperlambat 4x: median 7 ms, p95 21 ms per frame (setelah `mix-blend-mode` pada butir kertas dihapus; sebelumnya median 14 ms).
 - Belum: Safari, Firefox, dan HP sungguhan.
+
+## 5. Beranda (26 Desember 2026)
+Menggantikan rancangan beranda di atas. Referensi: Significa (karya di layar pertama), Locomotive (satu gambar dominan), Metalab (janji pendek).
+
+- **Urutan:** hero, karya, layanan dan harga mulai, proses, janji kerja, testimoni (bila ada), FAQ, ajakan.
+- **Hero:** di kiri nilai utama (satu tim dari logo sampai website), alasan, tombol, lalu konsultasi gratis dan harga mulai; di kanan animasi logo rekaan yang digambar, diwarnai, lalu dipakai di tas, kartu nama, dan aplikasi (sengaja tidak menyerupai halaman web supaya tidak mirip hero itu sendiri), berjalan sendiri dan berulang, tanpa tombol jeda atas permintaan pemilik (yang memakai "kurangi gerakan" melihat adegan akhirnya). Tidak menampilkan proyek, atas pilihan pemilik. Di HP jadi satu kolom.
+- **Adegan:** kartu karya bertumpuk; proses "brief sampai online" tetap.
+- **Dihapus:** hero teks saja, galeri horizontal beranda, panel desain + development, label hias dan nomor.
+- **Bukti:** hanya karya asli dan harga dari database. Tidak ada logo klien, angka, atau testimoni karangan.
+- **Isi:** karya diambil dari yang unggulan dan tayang, menurut urutan di `/admin/portfolio`. Empat pertama tampil di bawah hero.
+
+## 6. Galeri terang: warna semua halaman publik (26 Desember 2026)
+Dipilih pemilik dari tiga prototipe karena hijau tua dan krem yang merata terasa berat.
+
+- **Warna:** latar `#FBFBF8`, teks dan tombol utama `#0C3B2B`, teks sekunder `#50605A`, garis `#DFE3DE`, aksen teks `#17744F`. Token ada di `partials/base-styles.php`. Screenshot karya jadi sumber warna; latar tidak lagi diwarnai dari sampul.
+- **Bidang:** `--cream-2` untuk bagian yang dibedakan, `--mint` untuk ajakan penutup, footer satu-satunya bidang gelap besar.
+- **Dihapus:** garis kolom dan butir kertas, status berkedip di nav, awalan `//`, label huruf kapital, font Geist Mono di halaman publik.
+- **Halaman masuk, daftar, dan lupa/reset password** memakai warna yang sama. Panel admin dan 2FA tidak diubah.

@@ -41,7 +41,7 @@ $seo = [
 .ct-mail:hover{background-size:100% 2px}
 .ct-list{border-top:1.5px solid var(--ink)}
 .ct-list > div{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;padding:1.1rem 0;border-bottom:1px solid var(--line)}
-.ct-list dt{font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding-top:.2rem}
+.ct-list dt{font-family:var(--fm);font-size:.82rem;color:var(--muted);padding-top:.2rem}
 .ct-list dd{font-size:.92rem;line-height:1.6;color:var(--ink)}
 .ct-list dd span{display:block;font-size:.8rem;color:var(--muted)}
 .ct-list a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--cream);text-underline-offset:3px;transition:text-decoration-color .2s}
@@ -49,32 +49,32 @@ $seo = [
 .ct-promise{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
 .ct-promise li{padding:.9rem;border:1px solid var(--line);border-radius:10px;background:var(--white);font-size:.8rem;line-height:1.4;color:var(--muted)}
 .ct-promise b{display:block;margin-bottom:.15rem;font-family:var(--fh);font-size:1.15rem;font-weight:700;color:var(--ink)}
-.wa-card{display:flex;align-items:center;gap:1rem;padding:1.4rem 1.5rem;border-radius:14px;background:var(--ink);color:#fff;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.wa-card{display:flex;align-items:center;gap:1rem;padding:1.4rem 1.5rem;border-radius:14px;background:var(--cream-2);color:var(--ink);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .wa-card:hover{transform:translateY(-2px)}
 .wa-title{font-family:var(--fh);font-weight:600;font-size:1.05rem}
-.wa-sub{font-size:.8rem;color:#A9B8AE;margin-top:.1rem}
+.wa-sub{font-size:.8rem;color:var(--muted);margin-top:.1rem}
 .wa-arrow{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--accent);color:var(--ink);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .wa-card:hover .wa-arrow{transform:rotate(-45deg)}
 
 /* Ringkasan yang tersusun saat formulir diisi */
-.ct-recap{margin:0 0 1.5rem;padding:1.1rem 1.25rem;border-radius:12px;background:var(--ink);color:#fff}
-.ct-recap-k{font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.ct-recap{margin:0 0 1.5rem;padding:1.1rem 1.25rem;border-radius:12px;background:var(--cream-2);color:var(--ink)}
+.ct-recap-k{font-family:var(--fm);font-size:.82rem;color:var(--green)}
 .ct-recap p{margin:.5rem 0 .9rem;font-family:var(--fh);font-size:1.08rem;font-weight:500;line-height:1.5}
-.ct-recap mark{background:none;color:var(--accent)}
-.ct-recap mark.is-empty{color:#8FA396}
-.ct-recap-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.ct-recap mark{background:none;color:var(--green)}
+.ct-recap mark.is-empty{color:var(--muted)}
+.ct-recap-bar{height:3px;border-radius:3px;background:rgba(12,59,43,.14);overflow:hidden}
 .ct-recap-bar i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 
 /* Kanan: form sebagai dokumen */
 .contact-form-card{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:calc(var(--nav-h) + 1rem);box-shadow:0 30px 60px -30px rgba(12,59,43,.25)}
-.ct-doc-bar{display:flex;justify-content:space-between;gap:1rem;padding:.85rem 2.25rem;background:var(--ink);color:#8FA396;font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase}
-.ct-doc-bar b{color:var(--accent);font-weight:500}
+.ct-doc-bar{display:flex;justify-content:space-between;gap:1rem;padding:.85rem 2.25rem;background:var(--cream-2);color:var(--muted);font-family:var(--fm);font-size:.82rem;}
+.ct-doc-bar b{color:var(--green);font-weight:500}
 .ct-doc{padding:2.25rem}
 .cf-title{font-family:var(--fh);font-weight:700;font-size:clamp(1.6rem,2.6vw,2.1rem);letter-spacing:-.015em;line-height:1.1;margin-bottom:.5rem}
 .cf-sub{font-size:.9rem;color:var(--muted);line-height:1.7;margin-bottom:2rem;max-width:52ch}
 .ct-step{border:0;margin:0 0 2rem;padding:0;min-width:0}
 .ct-step legend{display:flex;align-items:baseline;gap:.75rem;width:100%;padding:0 0 .9rem;margin-bottom:1.25rem;border-bottom:1px solid var(--line);font-family:var(--fh);font-weight:600;font-size:1.1rem;letter-spacing:-.005em;color:var(--ink)}
-.ct-step legend span{font-family:var(--fm);font-size:.7rem;font-weight:500;color:var(--green)}
+.ct-step legend span{font-family:var(--fm);font-size:.82rem;font-weight:500;color:var(--green)}
 .ct-types{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .ct-type{position:relative;display:block;cursor:pointer;margin:0}
 .ct-type input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
@@ -84,27 +84,27 @@ $seo = [
 .ct-type:hover > span{border-color:var(--ink)}
 .ct-type input:checked + span{background:var(--ink);border-color:var(--ink)}
 .ct-type input:checked + span b{color:#fff}
-.ct-type input:checked + span small{color:var(--accent)}
+.ct-type input:checked + span small{color:#C7D4CB}
 .ct-type input:focus-visible + span{outline:3px solid var(--accent2);outline-offset:2px}
 
 .quote-context{border:1px dashed var(--green);border-radius:10px;padding:1rem 1.15rem;margin-bottom:2rem;background:rgba(157,245,180,.12)}
-.qc-kicker{font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;color:var(--green);margin-bottom:.25rem}
+.qc-kicker{font-family:var(--fm);font-size:.82rem;color:var(--green);margin-bottom:.25rem}
 .qc-title{font-family:var(--fh);font-weight:700;font-size:1.1rem;color:var(--ink)}
 .qc-meta{font-size:.82rem;color:var(--muted);margin-top:.15rem}
 .qc-note{font-size:.78rem;color:var(--muted);line-height:1.6;margin-top:.5rem}
 .brief-guide{margin-top:1rem;padding:.85rem 1rem;border-left:2px solid var(--green);background:var(--cream-2);border-radius:0 8px 8px 0}
-.bg-kicker{font-family:var(--fm);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;color:var(--green);margin-bottom:.25rem}
+.bg-kicker{font-family:var(--fm);font-size:.82rem;color:var(--green);margin-bottom:.25rem}
 .brief-guide p{font-size:.8rem;color:var(--muted);line-height:1.6;margin-bottom:.35rem}
-.brief-guide a{font-family:var(--fm);font-size:.66rem;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
+.brief-guide a{font-family:var(--fm);font-size:.82rem;color:var(--ink);text-decoration:underline;text-underline-offset:2px}
 
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem}
 .form-group{margin-bottom:1.25rem}
-.ct-doc label:not(.ct-type){display:block;font-family:var(--fm);font-size:.66rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:.15rem}
+.ct-doc label:not(.ct-type){display:block;font-family:var(--fm);font-size:.82rem;font-weight:500;color:var(--muted);margin-bottom:.15rem}
 .ct-doc label .opt{text-transform:none;letter-spacing:0}
 .ct-doc input:not([type=radio]),.ct-doc select{width:100%;min-height:46px;padding:.55rem 0;border:0;border-bottom:1.5px solid var(--cream);border-radius:0;background:transparent;font-family:var(--fb);font-size:1rem;color:var(--ink);outline:none;transition:border-color .2s}
 .ct-doc textarea{width:100%;min-height:150px;margin-top:.4rem;padding:.9rem 1rem;border:1.5px solid var(--cream);border-radius:10px;background:var(--paper);font-family:var(--fb);font-size:.95rem;line-height:1.7;color:var(--ink);outline:none;resize:vertical;transition:border-color .2s}
 .ct-doc input:not([type=radio]):focus,.ct-doc select:focus,.ct-doc textarea:focus{border-color:var(--ink)}
-.ct-doc ::placeholder{color:#A4A99F}
+.ct-doc ::placeholder{color:#66716B;opacity:1}
 .ct-doc .err{border-color:#B91C1C!important}
 .ct-doc select{cursor:pointer;appearance:none;padding-right:1.5rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%230C3B2B' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .2rem center}
 
@@ -123,16 +123,16 @@ $seo = [
 .sent-summary{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:1.75rem}
 .sent-summary > div{padding:1rem 1rem 1rem 0}
 .sent-summary > div + div{padding-left:1rem;border-left:1px solid var(--line)}
-.sent-summary span{display:block;font-family:var(--fm);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:.25rem}
+.sent-summary span{display:block;font-family:var(--fm);font-size:.82rem;color:var(--muted);margin-bottom:.25rem}
 .sent-summary strong{display:block;font-size:.88rem;color:var(--ink);line-height:1.4}
 .sent-steps{list-style:none;margin:0 0 1.75rem;padding:0;display:flex;flex-direction:column;gap:1rem}
 .sent-steps li{display:flex;gap:.85rem;align-items:flex-start}
-.sent-step-num{font-family:var(--fm);font-size:.7rem;color:var(--green);padding-top:.15rem;min-width:1.5rem}
+.sent-step-num{font-family:var(--fm);font-size:.82rem;color:var(--green);padding-top:.15rem;min-width:1.5rem}
 .sent-step-num::before{content:'0'}
 .sent-steps b{display:block;font-size:.9rem;color:var(--ink);margin-bottom:.1rem}
 .sent-steps span{display:block;font-size:.8rem;color:var(--muted);line-height:1.55}
 .sent-actions{display:flex;flex-direction:column;gap:.65rem}
-.sent-secondary{font-family:var(--fm);font-size:.7rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);padding:.55rem 0;transition:color .15s}
+.sent-secondary{font-family:var(--fm);font-size:.82rem;color:var(--muted);padding:.55rem 0;transition:color .15s}
 .sent-secondary:hover{color:var(--ink)}
 .sent-note{font-size:.78rem;color:var(--muted);margin-top:1rem;line-height:1.6}
 .sent-note a{color:var(--ink);text-decoration:underline;text-underline-offset:2px}
@@ -144,7 +144,7 @@ $seo = [
 .ct-faq-list details{border-bottom:1px solid var(--line)}
 .ct-faq-list summary{display:grid;grid-template-columns:2.5rem 1fr auto;gap:1rem;align-items:baseline;padding:1.3rem 0;cursor:pointer;list-style:none;font-family:var(--fh);font-weight:600;font-size:1.08rem;letter-spacing:-.005em;color:var(--ink)}
 .ct-faq-list summary::-webkit-details-marker{display:none}
-.ct-faq-list summary span{font-family:var(--fm);font-size:.7rem;font-weight:500;color:var(--muted)}
+.ct-faq-list summary span{font-family:var(--fm);font-size:.82rem;font-weight:500;color:var(--muted)}
 .ct-faq-list summary i{font-style:normal;font-family:var(--fb);font-size:1.3rem;line-height:1;color:var(--green);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .ct-faq-list details[open] summary i{transform:rotate(45deg)}
 .ct-faq-list details p{padding:0 2rem 1.4rem 3.5rem;color:var(--muted);font-size:.92rem;line-height:1.8;max-width:62ch}
@@ -179,16 +179,16 @@ $seo = [
       <span class="breadcrumb-sep">›</span>
       <span><?= $isSent ? 'Kontak' : ($isProjectContext ? 'Mulai Proyek' : 'Kontak') ?></span>
     </div>
+    <h1><?= $isSent ? 'Terima kasih, <span class="serif">sudah kami terima.</span>' : 'Mari bicara tentang <span class="serif">proyek Anda.</span>' ?></h1>
+    <p><?= $isSent
+        ? 'Tim kami akan meninjau kebutuhan Anda dan menghubungi dalam ≤24 jam. Tidak perlu mengirim ulang.'
+        : 'Konsultasi pertama gratis. Isi formulir di bawah atau chat lewat WhatsApp, lalu kami bantu memilih paket atau menyusun penawaran khusus.' ?></p>
     <div class="pg-meta">
       <span>Respons<b>≤24 jam</b></span>
       <span>Konsultasi awal<b>Gratis</b></span>
       <span>Jam kerja<b><?= e($sHours) ?></b></span>
       <span>WhatsApp<b><?= e($sWaHrs) ?></b></span>
     </div>
-    <h1><?= $isSent ? 'Terima kasih, <span class="serif">sudah kami terima.</span>' : 'Mari bicara tentang <span class="serif">proyek Anda.</span>' ?></h1>
-    <p><?= $isSent
-        ? 'Tim kami akan meninjau kebutuhan Anda dan menghubungi dalam ≤24 jam. Tidak perlu mengirim ulang.'
-        : 'Konsultasi pertama gratis. Isi formulir di bawah atau chat lewat WhatsApp, lalu kami bantu memilih paket atau menyusun penawaran khusus.' ?></p>
   </div>
 </section>
 
@@ -457,7 +457,7 @@ $seo = [
                    value="<?= e($old['name'] ?? (Session::isLoggedIn() ? Session::get('user_name') : '')) ?>"
                    class="<?= isset($errors['name']) ? 'err' : '' ?>"
                    autocomplete="name" maxlength="100"
-                   placeholder="Nama Anda" required>
+                   placeholder="Contoh: Rina Wulandari" required>
             <?php if (!empty($errors['name'])): ?>
               <div class="field-error"><?= e($errors['name'][0]) ?></div>
             <?php endif; ?>
@@ -468,7 +468,7 @@ $seo = [
                    value="<?= e($old['email'] ?? (Session::isLoggedIn() ? Session::get('user_email') : '')) ?>"
                    class="<?= isset($errors['email']) ? 'err' : '' ?>"
                    autocomplete="email" maxlength="150"
-                   placeholder="nama@email.com" required>
+                   placeholder="Contoh: rina@email.com" required>
             <?php if (!empty($errors['email'])): ?>
               <div class="field-error"><?= e($errors['email'][0]) ?></div>
             <?php endif; ?>
@@ -480,7 +480,7 @@ $seo = [
             <input type="tel" id="phone" name="phone"
                    value="<?= e($old['phone'] ?? '') ?>"
                    inputmode="tel" autocomplete="tel" maxlength="30"
-                   placeholder="+62 812...">
+                   placeholder="Contoh: 0812 3456 7890">
             <?php if (!empty($errors['phone'])): ?>
               <div class="field-error"><?= e($errors['phone'][0]) ?></div>
             <?php endif; ?>
@@ -501,7 +501,7 @@ $seo = [
               <option value="Motion & Video" <?= $selectedSubject === 'Motion & Video' ? 'selected' : '' ?>>Motion &amp; Video</option>
               <option value="Print Design" <?= $selectedSubject === 'Print Design' ? 'selected' : '' ?>>Print Design</option>
               <option value="Web Development" <?= $selectedSubject === 'Web Development' ? 'selected' : '' ?>>Web Development</option>
-              <option value="Lainnya" <?= $selectedSubject === 'Lainnya' ? 'selected' : '' ?>>Lainnya / Belum Tahu</option>
+              <option value="Lainnya" <?= $selectedSubject === 'Lainnya' ? 'selected' : '' ?>>Belum tahu / lainnya</option>
             </select>
             <?php if (!empty($errors['subject'])): ?>
               <div class="field-error"><?= e($errors['subject'][0]) ?></div>
@@ -510,7 +510,7 @@ $seo = [
           <div class="form-group" id="budget-group">
             <label for="budget">Estimasi budget</label>
             <select id="budget" name="budget">
-              <option value="" disabled selected>Pilih range budget</option>
+              <option value="" disabled selected>Pilih kisaran budget</option>
               <option value="<1jt" <?= ($old['budget']??'')==='<1jt' ? 'selected' : '' ?>>Di bawah Rp 1.000.000</option>
               <option value="1-3jt" <?= ($old['budget']??'')==='1-3jt' ? 'selected' : '' ?>>Rp 1.000.000 – 3.000.000</option>
               <option value="3-5jt" <?= ($old['budget']??'')==='3-5jt' ? 'selected' : '' ?>>Rp 3.000.000 – 5.000.000</option>
@@ -525,7 +525,7 @@ $seo = [
           <label for="body" id="body-label">Ceritakan proyek Anda</label>
           <textarea id="body" name="body"
                     class="<?= isset($errors['body']) ? 'err' : '' ?>"
-                    placeholder="Ceritakan tentang bisnis Anda, kebutuhan desain, target audiens, timeline, dan hal lain yang relevan..."
+                    placeholder="Contoh: Saya punya kedai kopi dan butuh website untuk menampilkan menu dan menerima pesanan. Pelanggannya pekerja kantoran. Inginnya online bulan depan."
                     required><?= e($old['body'] ?? $prefillBody) ?></textarea>
           <?php if (!empty($errors['body'])): ?>
             <div class="field-error"><?= e($errors['body'][0]) ?></div>
@@ -584,10 +584,10 @@ const briefGuide    = document.getElementById('brief-guide');
 const step3Title    = document.getElementById('step3-title');
 
 const bodyPlaceholders = {
-  'Klien Baru': 'Ceritakan tentang bisnis Anda, kebutuhan desain, target audiens, timeline, dan hal lain yang relevan...',
-  'Kerja Sama': 'Ceritakan bentuk kerja sama yang Anda tawarkan dan bagaimana kita bisa saling menguntungkan...',
-  'Karir':      'Ceritakan posisi yang Anda minati, pengalaman, dan lampirkan link portofolio/CV jika ada...',
-  'Lainnya':    'Ceritakan apa yang bisa kami bantu...',
+  'Klien Baru': 'Contoh: Saya punya kedai kopi dan butuh website untuk menampilkan menu dan menerima pesanan. Pelanggannya pekerja kantoran. Inginnya online bulan depan.',
+  'Kerja Sama': 'Contoh: Kami percetakan di Purwokerto dan mencari studio desain untuk klien kami.',
+  'Karir':      'Contoh: Saya melamar sebagai UI designer, pengalaman dua tahun. Portofolio saya: tautan.com',
+  'Lainnya':    'Tulis pertanyaan atau pesan Anda di sini',
 };
 const bodyLabels = {
   'Klien Baru': 'Ceritakan proyek Anda',

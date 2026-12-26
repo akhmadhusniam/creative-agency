@@ -67,6 +67,8 @@ Label:
 - CTA utama: di hero
 - CTA sekunder: di section CTA bawah, maksimal 1 tombol utama + 1 tombol sekunder
 - Hindari lebih dari 2 CTA besar dalam satu viewport
+- Navigasi tidak memuat tombol CTA; tautan `Kontak` sudah cukup
+- Bar bawah di HP sembunyi selama tombol ke form yang lain terlihat
 
 ### Halaman layanan (`services.php`)
 - CTA utama: banner konsultasi di bawah daftar layanan
@@ -119,7 +121,7 @@ Semua file PHP yang memuat CTA konsultasi harus mengikuti pola berikut:
 - Jika CTA ke halaman umum: `APP_URL . '/contact'`
 
 ## Audit checklist
-Audit terakhir: 26 Desember 2026, dari HTML yang ter-render di semua halaman publik. Anchor, label, dan tujuan CTA sudah konsisten. Pengecualian: tombol form berulang di beberapa halaman (nav, hero, penutup, bar HP), dan di detail layanan "Minta penawaran" muncul di hero, bar, dan penutup.
+Audit terakhir: 26 Desember 2026, dari HTML yang ter-render di semua halaman publik. Anchor, label, dan tujuan CTA sudah konsisten. Pengecualian: di detail layanan "Minta penawaran" muncul di hero, bar, dan penutup.
 
 Sebelum menutup task UI/landing page, cek:
 - [ ] CTA konsultasi ke halaman kontak punya anchor `#form-konsultasi`

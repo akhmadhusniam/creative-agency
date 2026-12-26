@@ -11,7 +11,7 @@ $ftEmail = site_setting('site_email');
   <div class="ft-wrap">
     <?php if (!$hideFooterCta): ?>
     <div class="ft-cta reveal">
-      <div class="ft-kicker">// Punya proyek?</div>
+      <div class="ft-kicker">Punya proyek?</div>
       <a href="<?= e(site_start_project_url()) ?>" class="ft-big" data-cta="footer-start-project">
         Mari bangun <b><span>sesuatu bersama.</span><i aria-hidden="true">→</i></b>
       </a>
@@ -30,7 +30,7 @@ $ftEmail = site_setting('site_email');
         <h3>Layanan</h3>
         <ol class="ft-list">
           <?php foreach ($ftServices as $i => $name): ?>
-            <li><a class="ft-link" href="<?= APP_URL ?>/services"><span><?= sprintf('%02d', $i + 1) ?></span><?= e($name) ?></a></li>
+            <li><a class="ft-link" href="<?= APP_URL ?>/services"><?= e($name) ?></a></li>
           <?php endforeach; ?>
         </ol>
       </div>

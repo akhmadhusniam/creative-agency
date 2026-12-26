@@ -64,14 +64,14 @@ if ($portfolio) {
 .pf-hero{padding-bottom:3.5rem}
 .pf-hero h1{font-size:clamp(2.6rem,7vw,6rem);line-height:.98;letter-spacing:-.025em;max-width:13ch;margin:0 0 2rem}
 .pf-hero p{max-width:52ch}
-.pf-note{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;font-family:var(--fm);font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:#A9B8AE}
+.pf-note{display:inline-flex;align-items:center;gap:.5rem;margin-top:1.1rem;font-family:var(--fm);font-size:.82rem;color:var(--muted)}
 .pf-note::before{content:'';width:7px;height:7px;border-radius:50%;border:1.5px dashed var(--accent)}
 
 /* Filter: garis tab mono, sticky */
-.filter-bar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(244,242,234,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 clamp(1rem,4vw,3rem)}
+.filter-bar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(251,251,248,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0 clamp(1rem,4vw,3rem)}
 .filter-inner{max-width:var(--container);margin:0 auto;display:flex;gap:2rem;overflow-x:auto;scrollbar-width:none}
 .filter-inner::-webkit-scrollbar{display:none}
-.fbtn{position:relative;flex-shrink:0;display:inline-flex;align-items:baseline;gap:.45rem;padding:1.1rem 0;border:0;background:none;cursor:pointer;font-family:var(--fm);font-size:.72rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);transition:color .2s}
+.fbtn{position:relative;flex-shrink:0;display:inline-flex;align-items:baseline;gap:.45rem;padding:1.1rem 0;border:0;background:none;cursor:pointer;font-family:var(--fm);font-size:.82rem;color:var(--muted);transition:color .2s}
 .fbtn::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .fbtn:hover,.fbtn.active{color:var(--ink)}
 .fbtn.active::after{transform:none}
@@ -88,27 +88,27 @@ if ($portfolio) {
 .p-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
 .p-thumb::before{content:'';position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(90deg,currentColor 0 1px,transparent 1px 25%);opacity:.12}
 .p-cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:1.5rem 1.75rem;transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-.p-cover-top{display:flex;justify-content:space-between;font-family:var(--fm);font-size:.66rem;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+.p-cover-top{display:flex;justify-content:space-between;font-family:var(--fm);font-size:.82rem;opacity:.75}
 .p-cover-name{font-family:var(--fh);font-weight:700;font-size:clamp(2.4rem,5.5vw,4.6rem);line-height:.92;letter-spacing:-.03em;max-width:9ch}
 .p-tags{position:absolute;left:1.25rem;bottom:1.25rem;display:flex;gap:.4rem;z-index:1}
 .p-cover + .p-tags{left:auto;right:1.25rem}
-.p-cat-tag,.p-sample{font-family:var(--fm);font-size:.62rem;letter-spacing:.05em;text-transform:uppercase;padding:.3rem .6rem;border-radius:6px}
+.p-cat-tag,.p-sample{font-family:var(--fm);font-size:.82rem;padding:.3rem .6rem;border-radius:6px}
 .p-cat-tag{background:var(--paper);color:var(--ink)}
 .p-sample{border:1px dashed currentColor;color:inherit;background:transparent}
 .p-item:hover .p-thumb img,.p-item:hover .p-cover{transform:scale(1.04)}
 
 .p-body{display:flex;flex-direction:column;gap:1rem}
-.p-num{font-family:var(--fm);font-size:.72rem;color:var(--green)}
+.p-num{font-family:var(--fm);font-size:.82rem;color:var(--green)}
 .p-body h2{font-family:var(--fh);font-weight:700;font-size:clamp(1.7rem,3vw,2.6rem);line-height:1.05;letter-spacing:-.02em;color:var(--ink);background:linear-gradient(var(--green),var(--green)) 0 100%/0 2px no-repeat;padding-bottom:4px;width:fit-content;transition:background-size .5s cubic-bezier(.2,.8,.2,1)}
 .p-item:hover .p-body h2{background-size:100% 2px}
 .p-desc{color:var(--muted);font-size:.95rem;line-height:1.8;max-width:46ch}
 .p-facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .p-facts div{padding:.85rem 1.5rem .85rem 0}
 .p-facts div + div{padding-left:1.5rem;border-left:1px solid var(--line)}
-.p-facts dt{font-family:var(--fm);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.p-facts dt{font-family:var(--fm);font-size:.82rem;color:var(--muted)}
 .p-facts dd{margin-top:.2rem;font-size:.88rem;color:var(--ink)}
 .p-services{font-size:.82rem;color:var(--muted)}
-.p-services b{font-family:var(--fm);font-size:.6rem;font-weight:500;letter-spacing:.05em;text-transform:uppercase;margin-right:.5rem}
+.p-services b{font-family:var(--fm);font-size:.82rem;font-weight:500;margin-right:.5rem}
 .p-go{display:inline-flex;align-items:center;gap:.7rem;width:fit-content;margin-top:.25rem;font-weight:600;font-size:.92rem;color:var(--ink)}
 .p-go i{font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--ink);color:var(--accent);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .p-item:hover .p-go i{transform:rotate(-45deg)}
@@ -145,17 +145,17 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
       <span class="breadcrumb-sep">›</span>
       <span>Portfolio</span>
     </div>
+    <h1>Karya dengan <span class="serif">cerita di baliknya.</span></h1>
+    <p>Tiap studi kasus mencatat masalahnya, apa yang kami kerjakan, dan hasilnya.</p>
+    <?php if ($portfolioSampleCount): ?>
+      <div class="pf-note">Label “Sampel” = konten contoh, bukan proyek klien asli</div>
+    <?php endif; ?>
     <div class="pg-meta">
       <span><?= e(site_project_label()) ?><b><?= $portfolioCount ?></b></span>
       <span>Kategori<b><?= count($usedCategories) ?> disiplin</b></span>
       <span>Periode<b><?= e($yearRange) ?></b></span>
       <span>Konsultasi awal<b>Gratis</b></span>
     </div>
-    <h1>Karya dengan <span class="serif">cerita di baliknya.</span></h1>
-    <p>Tiap studi kasus mencatat masalahnya, apa yang kami kerjakan, dan hasilnya.</p>
-    <?php if ($portfolioSampleCount): ?>
-      <div class="pf-note">Label “Sampel” = konten contoh, bukan proyek klien asli</div>
-    <?php endif; ?>
   </div>
 </section>
 

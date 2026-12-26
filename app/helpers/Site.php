@@ -527,7 +527,7 @@ function site_capabilities(): array
 {
     return [
         ['branding', 'Branding & Identity', 'Strategi merek, logo, dan aturan pemakaiannya, supaya tampilan brand sama di kemasan, kartu nama, sampai media sosial.', ['Logo', 'Brand guideline', 'Stationery']],
-        ['uiux',     'UI/UX Design',        'Antarmuka web dan aplikasi yang diuji ke pengguna sebelum diserahkan ke developer.', ['Landing page', 'Aplikasi mobile', 'Design system']],
+        ['uiux',     'UI/UX Design',        'Desain antarmuka web dan aplikasi di Figma, siap diserahkan ke developer.', ['Landing page', 'Aplikasi mobile', 'Design system']],
         ['webdev',   'Web Development',     'Front end dan back end dibangun dari desain yang sudah disetujui, sampai website online.', ['Front end', 'Back end', 'API & database']],
         ['socmed',   'Social Media Design', 'Template konten yang konsisten dan mudah diedit tim Anda sendiri.', ['Template feed', 'Story', 'Highlight cover']],
         ['motion',   'Motion & Video',      'Animasi logo, motion infografis, dan video pendek untuk iklan maupun konten organik.', ['Animasi logo', 'Infografis', 'Video pendek']],
@@ -542,7 +542,7 @@ function site_faqs(): array
 {
     return [
         ['Apakah konsultasi pertama gratis?','Ya, gratis dan tidak mengikat. Di sesi ini kami memahami kebutuhan Anda dulu, baru menyusun penawaran.'],
-        ['Berapa lama proses pengerjaan?','Tergantung paket dan tingkat kerumitannya, mulai 3 hari untuk Social Media Pack sampai 14 hari untuk Full Brand System. Durasi tiap paket tertulis di halaman layanan.'],
+        ['Berapa lama proses pengerjaan?','Tergantung paket dan tingkat kerumitannya, mulai 3 hari untuk Social Media Pack sampai 21 hari untuk Back End Development. Durasi tiap paket tertulis di halaman layanan.'],
         ['Bagaimana sistem pembayarannya?','Setelah lingkup dan harga disepakati, Anda menerima penawaran berisi instruksi pembayaran. Pembayaran penuh di awal sesuai penawaran, lalu dikonfirmasi tim kami sebelum pengerjaan dimulai.'],
         ['Apakah bisa revisi?','Ya. Jumlah revisi mengikuti paket dan rincian final dikonfirmasi sebelum pengerjaan. Revisi berlaku untuk penyesuaian konsep yang disetujui; perubahan arah atau penambahan lingkup di luar paket dikenakan biaya tambahan.'],
         ['Apakah ada garansi?','Kami memberikan garansi kesesuaian brief. Jika hasil belum sesuai brief yang disetujui, kami revisi sesuai ketentuan paket. Perubahan di luar brief dihitung sebagai lingkup tambahan.'],

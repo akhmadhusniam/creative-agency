@@ -55,36 +55,21 @@ document.addEventListener('click', function (e) {
 
 // Sampul karya yang diklik "berubah" menjadi sampul di halaman studi kasus.
 document.addEventListener('click', function (e) {
-  var card = e.target.closest('.p-item, .pf-card');
+  var card = e.target.closest('.p-item, .case');
   var thumb = card && card.querySelector('.p-thumb, .pf-media');
   if (!thumb) return;
   document.querySelectorAll('.is-morph').forEach(function (el) { el.classList.remove('is-morph'); });
   thumb.classList.add('is-morph');
 });
 
-// Sticky CTA mobile muncul setelah CTA utama di hero tidak lagi terlihat.
+// Bar CTA di HP sembunyi selama tombol lain dengan tujuan yang sama terlihat.
 (function () {
-  var heroCta = document.querySelector('.hero-actions [data-cta="hero-start-project"]');
-  if (!heroCta) return;
-
-  function sync(inView) {
-    document.body.classList.toggle('hero-cta-inview', !!inView);
-  }
-
-  if ('IntersectionObserver' in window) {
-    var observer = new IntersectionObserver(function (entries) {
-      sync(entries[0].isIntersecting);
-    }, { threshold: 0 });
-    observer.observe(heroCta);
-  } else {
-    function onScroll() {
-      var r = heroCta.getBoundingClientRect();
-      sync(r.bottom > 0 && r.top < window.innerHeight);
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    onScroll();
-  }
+  var seen = new Set();
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) { seen[en.isIntersecting ? 'add' : 'delete'](en.target); });
+    document.body.classList.toggle('cta-inview', seen.size > 0);
+  });
+  document.querySelectorAll('a[href*="#form-konsultasi"]:not(.mcb)').forEach(function (a) { io.observe(a); });
 })();
 </script>
 <?php require __DIR__ . '/count-up.php'; ?>

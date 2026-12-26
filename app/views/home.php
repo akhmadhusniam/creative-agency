@@ -13,6 +13,16 @@ $artUrl = fn(?string $cat) => APP_URL . '/assets/illustrations/service-' . ($ser
 
 $capabilities = site_capabilities();
 
+$caseWorks = array_slice($homePortfolio, 0, 4);
+
+// Harga terendah per kategori; kategori tanpa paket berharga ditulis "Sesuai brief".
+$priceFrom = [];
+foreach ($services as $s) {
+    if ($s['price_type'] !== 'custom' && (float) $s['price'] > 0) {
+        $priceFrom[$s['category_slug']] = min($priceFrom[$s['category_slug']] ?? INF, (float) $s['price']);
+    }
+}
+
 $hideFooterCta = true; // beranda sudah punya CTA penutup tepat sebelum footer
 
 $seo = [
@@ -41,95 +51,80 @@ h2.stitle{font-size:clamp(2.1rem,4.2vw,3.5rem);font-weight:600;letter-spacing:-.
 .section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1.5rem;flex-wrap:wrap}
 html.js .stagger > *{opacity:0;transform:translateY(18px);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i,0) * 80ms)}
 html.js .stagger.visible > *{opacity:1;transform:none}
-:root{--edge:max(clamp(1rem,4vw,3rem), calc((100% - var(--container)) / 2))}
 
-/* ── HERO: tipografi besar di atas grid 4 kolom ─────────── */
-.hero{position:relative;display:flex;min-height:calc(100svh - var(--header-offset));background:var(--ink);color:#fff;padding:2.5rem clamp(1rem,4vw,3rem) 0;overflow:hidden}
-.hero::before{content:'';position:absolute;inset:0 var(--edge);border-right:1px solid rgba(255,255,255,.07);background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 25%);pointer-events:none}
-.hero::after{content:'';position:absolute;right:-12%;bottom:-35%;width:62vw;aspect-ratio:1;max-width:860px;background:radial-gradient(circle,rgba(157,245,180,.15),transparent 64%);pointer-events:none}
-.hero-wrap{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;max-width:var(--container);margin:0 auto;width:100%}
-.hero-meta{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:1.1rem;border-bottom:1px solid rgba(255,255,255,.14);font-family:var(--fm);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:#8FA396}
-.hero-meta span{padding-left:1rem}
-.hero-meta span:first-child{padding-left:0;color:#fff}
-.hero-meta .live{display:inline-flex;align-items:center;gap:.5rem;color:var(--accent)}
-.live i{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.5)}}
-.hero h1{margin:auto 0;padding:clamp(3rem,9vh,6rem) 0;max-width:15.5ch;font-family:var(--fh);font-weight:600;font-size:clamp(2.6rem,6.6vw,6.6rem);line-height:.97;letter-spacing:-.025em}
-.hero h1 .serif{color:var(--accent);font-weight:600}
-.hero-foot{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.14)}
-.hero-foot > *{padding:1.75rem 1rem 2.5rem}
-.hero-foot > :first-child{padding-left:0}
-.hero-desc{grid-column:span 2;max-width:46ch;padding-right:2.5rem !important;color:#C7D4CB;font-size:1.02rem;line-height:1.75}
-.hero-actions{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem}
-.hero-stats{display:grid;gap:1.25rem;align-content:start;margin:0}
-.stat-num{font-family:var(--fh);font-weight:600;font-size:clamp(1.6rem,2.4vw,2.2rem);line-height:1;letter-spacing:-.015em;color:#fff}
-.stat-num em{font-style:normal;color:var(--accent)}
-.stat-lbl{margin:.4rem 0 0;font-family:var(--fm);font-size:.7rem;color:#8FA396}
+/* ── HERO: teks, lalu ilustrasi sketsa ke hasil jadi ─────────── */
+.hero{padding:clamp(1.5rem,5vh,3rem) var(--edge) 5rem;overflow:clip}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3.5rem;align-items:center}
+.hero h1{max-width:14ch;font-weight:600;font-size:clamp(2.7rem,5vw,4.4rem);line-height:1.02;letter-spacing:-.03em}
+/* Tiap kata naik dari balik garisnya; padding menjaga ekor huruf g/p tidak terpotong */
+.hw{display:inline-block;overflow:clip;padding-bottom:.16em;margin-bottom:-.16em;vertical-align:top}
+.hw span{display:inline-block;animation:wordUp .9s cubic-bezier(.2,.8,.2,1) calc(var(--i) * 55ms) both}
+@keyframes wordUp{from{transform:translateY(115%)}to{transform:none}}
+.hero-desc{margin-top:1.5rem;max-width:42ch;font-size:1.18rem;line-height:1.6;color:var(--muted);animation:rise .9s cubic-bezier(.2,.8,.2,1) .25s both}
+.hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 1.75rem;margin-top:2rem;animation:rise .9s cubic-bezier(.2,.8,.2,1) .33s both}
+.hero-facts{display:flex;flex-wrap:wrap;gap:1rem 2.5rem;margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--line);animation:rise .9s cubic-bezier(.2,.8,.2,1) .4s both}
+.hero-facts dt{font-size:.92rem;color:var(--muted)}
+.hero-facts dd{margin-top:.15rem;font-weight:600;font-size:1.12rem;white-space:nowrap}
+/* Ilustrasi: logo digambar, diberi warna, lalu dipakai di tas, aplikasi, dan kartu. Tanpa animasi yang terlihat adalah adegan akhirnya. */
+.cmp{display:block;width:100%;height:auto;border:1px solid var(--cream);border-radius:16px;background:var(--white)}
+.cmp > [class]{transform-box:fill-box;transform-origin:50% 50%}
+.cm-bantu,.cm-garis,.cm-logo{opacity:0}
+.cm-bantu{fill:none;stroke:var(--cream)}
+.cm-garis{fill:none;stroke:var(--ink);stroke-width:2.5}
+.cm-garis > *{stroke-dasharray:1;animation:cmGaris 12s cubic-bezier(.4,0,.2,1) infinite}
+.cm-latar{fill:#F4B740}
+.cm-bantu{animation:cmBantu 12s linear infinite}
+.cm-garis{animation:cmTampil 12s linear infinite}
+.cm-latar{animation:cmLatar 12s cubic-bezier(.4,0,.2,1) infinite}
+.cm-logo{animation:cmLogo 12s cubic-bezier(.4,0,.2,1) infinite}
+.cm-benda{animation:cmBenda 12s cubic-bezier(.2,.8,.2,1) calc(var(--d) * .18s) infinite backwards}
+@keyframes cmBantu{0%{opacity:0}4%,20%{opacity:1}26%,100%{opacity:0}}
+@keyframes cmGaris{0%,3%{stroke-dashoffset:1}15%,100%{stroke-dashoffset:0}}
+@keyframes cmTampil{0%,17%{opacity:1}21%,100%{opacity:0}}
+@keyframes cmLogo{0%,14%{opacity:0;transform:none}19%,26%{opacity:1;transform:none}33%,100%{opacity:0;transform:scale(.4)}}
+@keyframes cmLatar{0%,25%{opacity:1;transform:scale(0)}35%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:none}}
+@keyframes cmBenda{0%,30%{opacity:0;transform:translateY(70px)}38%,92%{opacity:1;transform:none}96%,100%{opacity:0;transform:none}}
+@media(prefers-reduced-motion:reduce){.cmp *{animation:none!important}}
+.work-by{margin-top:.6rem;font-size:.92rem;color:var(--muted)}
+.work-link{display:inline-flex;align-items:center;gap:.5rem;padding:.5rem 0 .2rem;border-bottom:1.5px solid currentColor;font-weight:600;transition:gap .3s cubic-bezier(.2,.8,.2,1)}
+.work-link:hover,.case:hover .work-link{gap:.9rem}
+.pf-media{display:block;aspect-ratio:16/10;background:var(--cream-2);overflow:hidden}
+.pf-media img{width:100%;height:100%;object-fit:cover;object-position:0 0}
+.pf-media img.pf-art{object-fit:contain;padding:1.5rem}
 
-/* Masuk hero: garis kolom tergambar, lalu teks naik bertahap */
-.hero::before{animation:drawDown 1.6s cubic-bezier(.2,.8,.2,1) both}
-.hero::after{animation:glow 9s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.75;transform:scale(1)}to{opacity:1;transform:scale(1.08) translate(-2%,-3%)}}
-.hero-meta{animation:fadeIn .8s ease .2s both}
-.hero h1{animation:rise 1s cubic-bezier(.2,.8,.2,1) .3s both}
-.hero h1 .serif{background:linear-gradient(var(--accent),var(--accent)) 0 96%/0 .06em no-repeat;animation:underline .9s cubic-bezier(.2,.8,.2,1) 1.2s forwards}
-@keyframes underline{to{background-size:100% .06em}}
-.hero-foot{position:relative;border-top-color:transparent}
-.hero-foot::before{content:'';position:absolute;left:0;right:0;top:-1px;height:1px;background:rgba(255,255,255,.14);transform-origin:0 50%;animation:growX 1.2s cubic-bezier(.2,.8,.2,1) .5s both}
-.hero-foot > *{animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
-.hero-foot > :nth-child(1){animation-delay:.6s}
-.hero-foot > :nth-child(2){animation-delay:.72s}
-.hero-foot > :nth-child(3){animation-delay:.84s}
+/* ── KARYA: kartu bertumpuk ────────────────────────── */
+.cases{display:grid;gap:2rem;margin-top:3rem}
+.case{display:grid;grid-template-columns:1.45fr 1fr;overflow:hidden;border-radius:20px;background:var(--white);border:1px solid var(--line);transform-origin:50% 0}
+.case .pf-media{margin:1.25rem 0 1.25rem 1.25rem;border-radius:10px;border:1px solid var(--line);align-self:center}
+.case-body{display:flex;flex-direction:column;align-items:flex-start;padding:2.5rem}
+.case h3{font-weight:600;font-size:clamp(1.5rem,2.5vw,2.2rem);line-height:1.1;letter-spacing:-.015em}
+.case p{margin-top:1rem;line-height:1.7}
+.case .work-by{margin-top:.6rem}
+.case .work-link{margin-top:auto}
 
 /* ── INDEKS DISIPLIN ────────────────────────────────────── */
 .idx{list-style:none;margin:3.25rem 0 0;padding:0;border-top:1.5px solid var(--ink)}
-.idx-row{display:grid;grid-template-columns:4.5rem minmax(0,1.15fr) minmax(0,1.5fr) 2.75rem;align-items:center;gap:1.5rem;padding:1.75rem 1.25rem;border-bottom:1px solid var(--line);transition:background .25s,color .25s}
-.idx-num{font-family:var(--fm);font-size:.75rem;color:var(--muted)}
+.idx-row{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) 10.5rem 2.75rem;align-items:center;gap:2rem;padding:1.6rem 1.25rem;border-bottom:1px solid var(--line);transition:background .25s,color .25s}
+.idx-price{font-family:var(--fh);font-weight:600;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.idx-price small{display:block;font-family:var(--fb);font-weight:400;font-size:.82rem;color:var(--muted)}
 .idx-name{font-family:var(--fh);font-weight:600;font-size:clamp(1.35rem,2.5vw,2.1rem);line-height:1.08;letter-spacing:-.015em}
 .idx-desc{font-size:.9rem;line-height:1.6;color:var(--muted)}
-.idx-tags{display:block;margin-top:.55rem;font-family:var(--fm);font-size:.68rem;letter-spacing:.04em;text-transform:uppercase;color:var(--green)}
 .idx-arrow{display:flex;align-items:center;justify-content:center;width:2.75rem;height:2.75rem;border:1px solid var(--line);border-radius:50%;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s,color .2s}
 .idx-row:hover,.idx-row:focus-visible{background:var(--ink);color:#fff}
 .idx-name{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .idx-row:hover .idx-name,.idx-row:focus-visible .idx-name{transform:translateX(.5rem)}
-.idx-row:hover .idx-num,.idx-row:hover .idx-tags,.idx-row:focus-visible .idx-tags{color:var(--accent)}
-.idx-row:hover .idx-desc,.idx-row:focus-visible .idx-desc{color:#A9B8AE}
+.idx-row:hover .idx-desc,.idx-row:focus-visible .idx-desc,.idx-row:hover .idx-price small,.idx-row:focus-visible .idx-price small{color:#A9B8AE}
 .idx-row:hover .idx-arrow,.idx-row:focus-visible .idx-arrow{background:var(--accent);border-color:var(--accent);color:var(--ink);transform:rotate(-45deg)}
 
-/* ── DESAIN + DEVELOPMENT (dark) ────────────────────────── */
-.duo{background:var(--ink);color:#fff;padding:7rem clamp(1rem,4vw,3rem)}
-.duo-inner{max-width:var(--container);margin:0 auto}
-.duo-head{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:end}
-.duo .eyebrow{color:var(--accent)}
-.duo h2.stitle{color:#fff;margin:0}
-.duo h2.stitle .serif{color:var(--accent)}
-.duo-lead{color:#C7D4CB;font-size:1rem;line-height:1.8;max-width:48ch}
-.duo-grid{display:grid;grid-template-columns:1fr 4.5rem 1fr;margin-top:3.5rem;border:1px solid rgba(255,255,255,.14);border-radius:18px}
-.duo-col{padding:2.25rem 2.25rem 1.5rem}
-.duo-label{margin-bottom:.9rem;font-family:var(--fm);font-size:.7rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
-.duo-col h3{margin-bottom:1.25rem;font-family:var(--fh);font-weight:600;font-size:clamp(1.4rem,2.2vw,1.9rem);letter-spacing:-.015em}
-.duo-col ul{list-style:none;margin:0;padding:0}
-.duo-col li{display:flex;justify-content:space-between;gap:1rem;padding:.85rem 0;border-top:1px solid rgba(255,255,255,.1);font-size:.92rem;color:#C7D4CB}
-.duo-col li span{font-family:var(--fm);font-size:.68rem;color:#5E7A6A}
-.duo-grid:hover .duo-plus{transform:rotate(90deg)}
-.duo-plus{transition:transform .6s cubic-bezier(.2,.8,.2,1);display:flex;align-items:center;justify-content:center;border-inline:1px solid rgba(255,255,255,.14);font-family:var(--fh);font-size:2rem;color:var(--accent)}
-.why-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;list-style:none;margin:4.5rem 0 0;padding:0}
-.why-item{padding-top:1.25rem;border-top:1px solid rgba(255,255,255,.18)}
-.why-num{font-family:var(--fm);font-size:.72rem;color:var(--accent)}
-.why-item h3{margin:.65rem 0 .45rem;font-family:var(--fh);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;color:#fff}
-.why-item p{font-size:.88rem;line-height:1.7;color:#A9B8AE}
-
-/* ── PORTFOLIO (hanya karya asli) ───────────────────────── */
-.pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.25rem;margin-top:3rem}
-.pf-card{display:block;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line);transition:transform .3s,box-shadow .3s}
-.pf-card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
-.pf-media{aspect-ratio:4/3;background:var(--cream-2);overflow:hidden}
-.pf-media img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.pf-card:hover .pf-media img{transform:scale(1.04)}
-.pf-media img.pf-art{object-fit:contain;padding:1.5rem}
-.pf-body{padding:1.15rem 1.3rem 1.3rem}
-.pf-body h3{font-family:var(--fh);font-weight:800;font-size:1.1rem;letter-spacing:-.005em;margin:.4rem 0 .2rem}
-.pf-body p{font-size:.85rem;color:var(--muted)}
+/* ── JANJI KERJA ────────────────────────────────── */
+.duo{background:var(--paper);color:var(--ink);padding:6rem clamp(1rem,4vw,3rem)}
+.duo-inner{display:grid;grid-template-columns:1fr 1.4fr;gap:4rem;max-width:var(--container);margin:0 auto}
+.duo h2.stitle{color:var(--ink)}
+.why-list{list-style:none}
+.why-item{padding:1.75rem 0;border-top:1px solid rgba(12,59,43,.18)}
+.why-item:first-child{padding-top:0;border-top:0}
+.why-item h3{margin-bottom:.45rem;font-weight:600;font-size:1.35rem;letter-spacing:-.01em}
+.why-item p{max-width:56ch;line-height:1.7;color:var(--muted)}
 
 /* ── PROCESS ────────────────────────────────────────────── */
 .proc-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1.5rem;margin-top:3.5rem;list-style:none;padding:0}
@@ -166,12 +161,11 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 .faq-a{padding:0 3.5rem 1.6rem 0;color:var(--muted);font-size:.95rem;line-height:1.8}
 
 /* ── CTA ────────────────────────────────────────────────── */
-.cta-big{background:var(--cream-2);padding:7rem clamp(1rem,4vw,3rem);border-top:1px solid var(--line)}
+.cta-big{background:var(--mint);padding:7rem clamp(1rem,4vw,3rem)}
 .cta-big-inner{max-width:var(--container);margin:0 auto}
 .cta-big h2{font-family:var(--fh);font-weight:600;font-size:clamp(2.6rem,6.4vw,5.8rem);line-height:.98;letter-spacing:-.02em;color:var(--ink);max-width:14ch}
-.cta-big h2 .serif{font-weight:600}
 .cta-big-row{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;flex-wrap:wrap;margin-top:2.5rem}
-.cta-big p{color:var(--muted);font-size:1.02rem;line-height:1.75;max-width:46ch}
+.cta-big p{color:var(--ink);font-size:1.02rem;line-height:1.75;max-width:46ch}
 .cta-big-btns{display:flex;gap:.85rem;flex-wrap:wrap}
 
 /* ── FLASH ──────────────────────────────────────────────── */
@@ -179,38 +173,29 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 
 /* ── RESPONSIVE ─────────────────────────────────────────── */
 @media(max-width:1024px){
-  .hero-foot{grid-template-columns:1fr 1fr}
-  .hero-desc{grid-column:1/-1;padding-right:0 !important;padding-bottom:0 !important}
-  .hero-foot > :nth-child(2){padding-left:0}
-  .idx-row{grid-template-columns:3rem minmax(0,1fr) 2.75rem;row-gap:.6rem}
-  .idx-desc{grid-column:2;grid-row:2}
-  .duo-head{grid-template-columns:1fr;gap:1.25rem}
-  .duo-grid{grid-template-columns:1fr}
-  .duo-plus{height:3.5rem;border-inline:0;border-block:1px solid rgba(255,255,255,.14)}
+  .idx-row{grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1.5rem}
+  .idx-desc{grid-column:1/-1;grid-row:2}
+  .idx-arrow{display:none}
+  .duo-inner{grid-template-columns:1fr;gap:2.5rem}
   .proc-grid{grid-template-columns:repeat(3,1fr);row-gap:2.5rem}
   .faq-grid{grid-template-columns:1fr;gap:3rem}
   .faq-side{position:static}
 }
-@media(max-width:1000px){
-  .pf-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;scrollbar-width:thin}
-  .pf-grid .pf-card{flex:0 0 min(82%,380px);scroll-snap-align:start}
+@media(max-width:900px){
+  .hero{padding-bottom:3.5rem}
+  .hero-in{grid-template-columns:1fr;gap:2.5rem}
+  .hero-facts{gap:1rem 1.75rem;margin-top:2rem}
 }
 @media(max-width:768px){
-  .hero::before{background:none;border-left:1px solid rgba(255,255,255,.07)}
-  .hero-desc{padding-bottom:1.5rem !important}
-  .hero-meta{grid-template-columns:1fr 1fr;row-gap:.6rem}
-  .hero-meta span:nth-child(3){padding-left:0}
-  .hero-foot{grid-template-columns:1fr}
-  .hero-foot > *{padding-left:0}
-  .hero-foot > * + *{padding-top:0}
-  .hero-stats{grid-template-columns:1fr 1fr}
-  .idx-row{padding-inline:.25rem;gap:1rem}
-  .duo,.cta-big{padding-block:5rem}
-  .duo-col{padding:1.75rem 1.5rem 1rem}
+  .case{grid-template-columns:1fr}
+  .case .pf-media{margin:.75rem .75rem 0}
+  .case-body{padding:1.5rem 1.25rem 1.75rem}
+  .case .work-link{margin-top:1.25rem}
+  .idx-row{padding-inline:.25rem}
+  .duo,.cta-big{padding-block:4.5rem}
   .faq-a{padding-right:0}
 }
 @media(max-width:600px){
-  .hero-actions{align-items:stretch}
   .proc-grid{grid-template-columns:1fr 1fr}
   .cta-big-btns{width:100%;flex-direction:column}
   .cta-big-btns a{text-align:center}
@@ -225,90 +210,72 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
   <div class="flash-success" role="status"><?= e($flash) ?></div>
 <?php endif; ?>
 
+<?php
+// Baris "untuk siapa": nama klien dan tahun apa adanya dari data karya.
+$workBy = fn(array $p): string => implode(', ', array_filter([$p['client_name'] ?? '', $p['year'] ?? '']));
+$workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['slug']);
+?>
 <!-- ── HERO ──────────────────────────────────────────────── -->
 <section class="hero" id="main">
-  <div class="hero-wrap">
-    <div class="hero-meta">
-      <span>BTMD Studio</span>
-      <span>Design &amp; Development</span>
-      <span>Indonesia</span>
-      <span class="live"><i></i>Konsultasi gratis</span>
-    </div>
-
-    <h1>Kami merancang brand dan membangun website untuk bisnis yang <span class="serif">serius tumbuh.</span></h1>
-
-    <div class="hero-foot">
-      <p class="hero-desc">Desainer dan developer kami satu tim. Identitas merek, UI/UX, front end, dan back end dikerjakan di satu tempat, jadi Anda tidak perlu menjembatani dua vendor.</p>
+  <div class="hero-in">
+    <div class="hero-txt">
+      <h1><?php foreach (explode(' ', 'Dari logo sampai website bisnis Anda, cukup satu tim') as $i => $w): ?><?= $i ? ' ' : '' ?><span class="hw"><span style="--i:<?= $i ?>"><?= e($w) ?></span></span><?php endforeach; ?></h1>
+      <p class="hero-desc">Desainer dan developer kami bekerja bersama, jadi Anda tidak perlu mencari dan mengatur keduanya sendiri. Lingkup dan harga tertulis sebelum pengerjaan dimulai.</p>
       <div class="hero-actions">
-        <a href="<?= e(site_start_project_url()) ?>" class="btn btn-accent btn-lg" data-cta="hero-start-project">Mulai Proyek →</a>
+        <a href="<?= e(site_start_project_url()) ?>" class="btn btn-accent btn-lg" data-cta="hero-start-project">Mulai Proyek</a>
         <?php if ($homePortfolio): ?>
-          <a href="<?= APP_URL ?>/portfolio" class="btn btn-ghost-light" data-cta="hero-portfolio">Lihat Portfolio</a>
+          <a href="<?= APP_URL ?>/portfolio" class="work-link" data-cta="hero-portfolio">Lihat Portfolio</a>
         <?php else: ?>
-          <a href="<?= APP_URL ?>/services" class="btn btn-ghost-light" data-cta="hero-services">Lihat Layanan</a>
+          <a href="<?= APP_URL ?>/services" class="work-link" data-cta="hero-services">Lihat Layanan</a>
         <?php endif; ?>
       </div>
-      <dl class="hero-stats">
-        <?php if ($realProjects > 0): ?>
-          <div><dt class="stat-num"><?= $realProjects ?></dt><dd class="stat-lbl">Proyek terpublikasi</dd></div>
-        <?php else: ?>
-          <div><dt class="stat-num"><?= (int) $publicStats['categories'] ?></dt><dd class="stat-lbl">Kategori layanan</dd></div>
-        <?php endif; ?>
-        <div><dt class="stat-num">≤24<em> jam</em></dt><dd class="stat-lbl">Target respons proposal</dd></div>
+      <dl class="hero-facts">
+        <div><dt>Konsultasi</dt><dd>Gratis</dd></div>
+        <?php foreach (['branding' => 'Brand mulai', 'webdev' => 'Website mulai'] as $k => $label): if (isset($priceFrom[$k])): ?>
+          <div><dt><?= $label ?></dt><dd><?= e(formatRupiah($priceFrom[$k])) ?></dd></div>
+        <?php endif; endforeach; ?>
       </dl>
     </div>
-  </div>
-</section>
-
-<!-- ── INDEKS DISIPLIN ─────────────────────────────────────── -->
-<section class="section" id="layanan">
-  <div class="s-inner">
-    <div class="section-head reveal">
-      <div>
-        <div class="eyebrow">Layanan</div>
-        <h2 class="stitle">Satu tim untuk brand <span class="serif">dan</span> produk digital Anda.</h2>
-      </div>
-      <a href="<?= APP_URL ?>/services" class="btn btn-outline">Lihat paket & harga →</a>
+    <div class="hero-art">
+      <svg class="cmp" viewBox="0 0 500 400" aria-hidden="true">
+        <defs>
+          <symbol id="lg" viewBox="0 0 100 100"><path d="M0 50A50 50 0 0 1 50 0V50Z"/><circle cx="75" cy="25" r="25"/><circle cx="25" cy="75" r="25"/><path d="M50 50H100A50 50 0 0 1 50 100Z"/></symbol>
+        </defs>
+        <g class="cm-bantu"><path d="M150 0V400M250 0V400M350 0V400M0 100H500M0 200H500M0 300H500M50 0L450 400M450 0L50 400"/><circle cx="250" cy="200" r="100"/></g>
+        <g class="cm-garis"><path pathLength="1" d="M150 200A100 100 0 0 1 250 100V200Z"/><circle pathLength="1" cx="300" cy="150" r="50"/><circle pathLength="1" cx="200" cy="250" r="50"/><path pathLength="1" d="M250 200H350A100 100 0 0 1 250 300Z"/></g>
+        <circle class="cm-latar" cx="250" cy="200" r="330"/>
+        <g class="cm-logo"><path d="M150 200A100 100 0 0 1 250 100V200Z" fill="#0C3B2B"/><circle cx="300" cy="150" r="50" fill="#E4572E"/><circle cx="200" cy="250" r="50" fill="#17744F"/><path d="M250 200H350A100 100 0 0 1 250 300Z" fill="#0C3B2B"/></g>
+        <g class="cm-benda" style="--d:0"><path d="M108 128V104a37 37 0 0 1 74 0v24" fill="none" stroke="#072A1E" stroke-width="7"/><path d="M58 124H232L244 330H46Z" fill="#0C3B2B"/><path d="M200 124H232L244 330H212Z" fill="#072A1E"/><use href="#lg" x="88" y="182" width="84" height="84" fill="#FBFBF8"/></g>
+        <g class="cm-benda" style="--d:1"><rect x="304" y="42" width="148" height="296" rx="22" fill="#072A1E"/><rect x="311" y="49" width="134" height="282" rx="16" fill="#FBFBF8"/><use href="#lg" x="364" y="64" width="28" height="28" fill="#0C3B2B"/><g><rect x="321" y="106" width="54" height="66" rx="8" fill="#9DF5B4"/><circle cx="348" cy="139" r="16" fill="#0C3B2B"/><rect x="381" y="106" width="54" height="66" rx="8" fill="#E4572E"/><path d="M392 152a16 16 0 0 1 32 0Z" fill="#FBFBF8"/><rect x="321" y="178" width="54" height="66" rx="8" fill="#F4B740"/><path d="M334 225V197h28Z" fill="#0C3B2B"/><rect x="381" y="178" width="54" height="66" rx="8" fill="#17744F"/><rect x="396" y="199" width="24" height="24" rx="4" fill="#F4B740"/></g><rect x="321" y="250" width="114" height="42" rx="8" fill="#F0F4F0"/><circle cx="340" cy="271" r="10" fill="#E4572E"/><path d="M358 266h52M358 277h32" stroke="#9FADA5" stroke-width="4" stroke-linecap="round"/><path d="M356 315h44" stroke="#072A1E" stroke-width="4" stroke-linecap="round"/></g>
+        <g class="cm-benda" style="--d:2"><g transform="rotate(-7 250 304)"><rect x="172" y="260" width="164" height="96" rx="8" fill="#072A1E" opacity=".18" transform="translate(4 7)"/><rect x="172" y="260" width="164" height="96" rx="8" fill="#FBFBF8"/><use href="#lg" x="188" y="284" width="48" height="48" fill="#E4572E"/><path d="M254 298h62M254 310h44M254 322h52" stroke="#9FADA5" stroke-width="4" stroke-linecap="round"/></g></g>
+      </svg>
     </div>
-    <ol class="idx reveal stagger">
-      <?php foreach ($capabilities as $i => [$cat, $name, $desc, $tags]): ?>
-        <li style="--i:<?= $i ?>">
-          <a class="idx-row" href="<?= APP_URL ?>/services#<?= e($cat) ?>" data-art="<?= e($artUrl($cat)) ?>">
-            <span class="idx-num"><?= sprintf('%02d', $i + 1) ?></span>
-            <span class="idx-name"><?= e($name) ?></span>
-            <span class="idx-desc"><?= e($desc) ?><span class="idx-tags"><?= e(implode(' · ', $tags)) ?></span></span>
-            <span class="idx-arrow" aria-hidden="true">→</span>
-          </a>
-        </li>
-      <?php endforeach; ?>
-    </ol>
   </div>
 </section>
 
-<?php if ($homePortfolio): ?>
-<!-- ── PORTFOLIO ──────────────────────────────────────────── -->
-<section class="section">
+<?php if ($caseWorks): ?>
+<!-- ── KARYA ──────────────────────────────────────────────── -->
+<section class="section" id="karya">
   <div class="s-inner">
     <div class="section-head reveal">
-      <div>
-        <div class="eyebrow">Portfolio</div>
-        <h2 class="stitle">Karya <span class="serif">terbaru</span> kami</h2>
-      </div>
+      <h2 class="stitle">Yang sudah kami kerjakan</h2>
       <a href="<?= APP_URL ?>/portfolio" class="btn btn-outline">Semua Portfolio →</a>
     </div>
-    <div class="pf-grid reveal stagger">
-      <?php foreach ($homePortfolio as $i => $p): ?>
-        <a class="pf-card" href="<?= APP_URL ?>/portfolio/<?= e(rawurlencode($p['slug'])) ?>" style="--i:<?= $i ?>">
-          <div class="pf-media">
-            <?php if (!empty($p['cover_image'])): ?>
-              <img src="<?= APP_URL ?>/uploads/<?= e($p['cover_image']) ?>" alt="<?= e($p['title']) ?>" loading="lazy">
+    <div class="cases">
+      <?php foreach ($caseWorks as $p): $img = (string) ($p['cover_image'] ?? ''); ?>
+        <a class="case" href="<?= e($workUrl($p)) ?>">
+          <span class="pf-media">
+            <?php if ($img !== ''): ?>
+              <img src="<?= APP_URL ?>/uploads/<?= e($img) ?>" alt="Tampilan <?= e($p['title']) ?>" loading="lazy">
             <?php else: ?>
               <img class="pf-art" src="<?= e($artUrl($p['category_slug'] ?? null)) ?>" alt="" loading="lazy">
             <?php endif; ?>
-          </div>
-          <div class="pf-body">
-            <span class="pill"><?= e($p['category_name'] ?? 'Portfolio') ?></span>
+          </span>
+          <div class="case-body">
             <h3><?= e($p['title']) ?></h3>
-            <?php if (!empty($p['client_name'])): ?><p><?= e($p['client_name']) ?></p><?php endif; ?>
+            <p class="work-by"><?= e($workBy($p)) ?></p>
+            <p><?= e($p['description']) ?></p>
+            <span class="work-link">Baca studi kasus <span aria-hidden="true">→</span></span>
           </div>
         </a>
       <?php endforeach; ?>
@@ -317,51 +284,25 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 </section>
 <?php endif; ?>
 
-<!-- ── DESAIN + DEVELOPMENT ───────────────────────────────── -->
-<section class="duo">
-  <div class="duo-inner">
-    <div class="duo-head reveal">
+<!-- ── INDEKS DISIPLIN ─────────────────────────────────────── -->
+<section class="section" id="layanan">
+  <div class="s-inner">
+    <div class="section-head reveal">
       <div>
-        <div class="eyebrow">Cara kami bekerja</div>
-        <h2 class="stitle">Desainer dan developer di <span class="serif">satu meja.</span></h2>
+        <h2 class="stitle">Layanan dan harga mulainya</h2>
+        <p class="ssub">Harga akhir tertulis di penawaran sebelum pengerjaan dimulai.<?php if (site_setting('pricing_intro') === '1'): ?> Yang tampil di sini harga perkenalan.<?php endif; ?></p>
       </div>
-      <p class="duo-lead">Desain yang Anda setujui itulah yang tampil di layar. File tidak berpindah tangan antar vendor, sehingga detailnya tidak hilang saat dijadikan kode.</p>
+      <a href="<?= APP_URL ?>/services" class="btn btn-outline">Lihat paket & harga →</a>
     </div>
-    <div class="duo-grid reveal">
-      <div class="duo-col">
-        <div class="duo-label">A — Desain</div>
-        <h3>Strategi &amp; tampilan</h3>
-        <ul>
-          <li>Riset &amp; positioning merek <span>01</span></li>
-          <li>Identitas visual &amp; guideline <span>02</span></li>
-          <li>UI/UX &amp; prototipe interaktif <span>03</span></li>
-          <li>Design system siap handoff <span>04</span></li>
-        </ul>
-      </div>
-      <div class="duo-plus" aria-hidden="true">+</div>
-      <div class="duo-col">
-        <div class="duo-label">B — Development</div>
-        <h3>Kode &amp; sistem</h3>
-        <ul>
-          <li>Front end responsif &amp; cepat <span>05</span></li>
-          <li>Back end, database &amp; API <span>06</span></li>
-          <li>Performa &amp; SEO dasar <span>07</span></li>
-          <li>Deploy sampai website online <span>08</span></li>
-        </ul>
-      </div>
-    </div>
-    <ol class="why-list reveal stagger">
-      <?php
-      $whys = [
-        ['Timeline disepakati di awal', 'Tahapan dan tanggalnya kami tulis sebelum mulai, dari brief sampai rilis.'],
-        ['File dan source code diserahkan', 'Sesuai isi paket, lengkap dengan panduan supaya tim Anda bisa memakainya sendiri.'],
-        ['Satu kontak, balasan cepat', 'Anda cukup berurusan dengan satu orang. Proposal kami targetkan ≤24 jam setelah brief, lalu progres dikabarkan berkala.'],
-      ];
-      foreach ($whys as $i => [$t, $d]): ?>
-        <li class="why-item" style="--i:<?= $i ?>">
-          <span class="why-num"><?= sprintf('%02d', $i + 1) ?></span>
-          <h3><?= e($t) ?></h3>
-          <p><?= e($d) ?></p>
+    <ol class="idx reveal stagger">
+      <?php foreach ($capabilities as $i => [$cat, $name, $desc]): ?>
+        <li style="--i:<?= $i ?>">
+          <a class="idx-row" href="<?= APP_URL ?>/services#<?= e($cat) ?>" data-art="<?= e($artUrl($cat)) ?>">
+            <span class="idx-name"><?= e($name) ?></span>
+            <span class="idx-desc"><?= e($desc) ?></span>
+            <span class="idx-price"><?php if (isset($priceFrom[$cat])): ?><small>Mulai dari</small><?= e(formatRupiah($priceFrom[$cat])) ?><?php else: ?>Sesuai brief<?php endif; ?></span>
+            <span class="idx-arrow" aria-hidden="true">→</span>
+          </a>
         </li>
       <?php endforeach; ?>
     </ol>
@@ -372,18 +313,17 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 <section class="section" id="proses">
   <div class="s-inner">
     <div class="reveal">
-      <div class="eyebrow">Cara kerja</div>
-      <h2 class="stitle">Lima langkah, dari obrolan <span class="serif">sampai rilis</span></h2>
+      <h2 class="stitle">Dari obrolan pertama sampai online</h2>
     </div>
     <div class="proc-lay">
     <ol class="proc-grid reveal stagger">
       <?php
       $steps = [
         ['Konsultasi',   'Ceritakan apa yang ingin Anda capai. Sesi ini gratis dan tidak mengikat.'],
-        ['Penawaran',    'Anda menerima proposal berisi lingkup, harga, dan timeline. Targetnya ≤24 jam setelah brief masuk.'],
-        ['Pembayaran',   'Pembayaran di awal sesuai penawaran. Pengerjaan dimulai setelah tim kami mengonfirmasinya.'],
-        ['Desain & build', 'Desain dikerjakan lalu dibangun jadi kode, dengan update progres berkala via WhatsApp atau email.'],
-        ['Rilis',        'File final diserahkan atau website di-online-kan setelah hasil disetujui. Revisi mengikuti ketentuan paket.'],
+        ['Penawaran',    'Anda menerima proposal berisi lingkup, harga, dan timeline. Kami targetkan paling lama 24 jam setelah brief masuk.'],
+        ['Pembayaran',   'Anda membayar di awal sesuai penawaran. Kami mulai bekerja setelah pembayarannya kami konfirmasi.'],
+        ['Desain & build', 'Kami mengerjakan desainnya, lalu membangunnya jadi kode. Progresnya kami kabarkan berkala lewat WhatsApp atau email.'],
+        ['Rilis',        'Setelah Anda menyetujui hasilnya, kami menyerahkan file final atau meng-online-kan website. Revisi mengikuti ketentuan paket.'],
       ];
       foreach ($steps as $i => [$t, $d]): ?>
         <li class="proc-step" style="--i:<?= $i ?>">
@@ -412,13 +352,33 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
   </div>
 </section>
 
+<!-- ── JANJI KERJA ────────────────────────────────────────── -->
+<section class="duo">
+  <div class="duo-inner">
+    <h2 class="stitle reveal">Yang Anda dapat di setiap proyek</h2>
+    <ul class="why-list reveal stagger">
+      <?php
+      $whys = [
+        ['Timeline disepakati di awal', 'Tahapan dan tanggalnya kami tulis sebelum mulai, dari brief sampai rilis.'],
+        ['File dan source code diserahkan', 'Isinya sesuai paket, lengkap dengan panduan supaya tim Anda bisa memakainya sendiri.'],
+        ['Satu kontak untuk semuanya', 'Urusan desain dan development lewat kontak yang sama, karena desain yang Anda setujui juga kami yang membangun.'],
+      ];
+      foreach ($whys as $i => [$t, $d]): ?>
+        <li class="why-item" style="--i:<?= $i ?>">
+          <h3><?= e($t) ?></h3>
+          <p><?= e($d) ?></p>
+        </li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+
 <?php if ($homeTestimonials): ?>
 <!-- ── TESTIMONIALS ───────────────────────────────────────── -->
 <section class="section" style="background:var(--cream-2)">
   <div class="s-inner">
     <div class="reveal">
-      <div class="eyebrow">Testimoni</div>
-      <h2 class="stitle">Kata <span class="serif">klien</span> kami</h2>
+      <h2 class="stitle">Kata klien kami</h2>
     </div>
     <div class="testi-grid reveal stagger">
       <?php foreach ($homeTestimonials as $i => $t): ?>
@@ -443,10 +403,9 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 <section class="section"<?= $homeTestimonials ? '' : ' style="background:var(--cream-2)"' ?>>
   <div class="s-inner faq-grid">
     <div class="faq-side reveal">
-      <div class="eyebrow">FAQ</div>
-      <h2 class="stitle">Pertanyaan yang <span class="serif">sering ditanya</span></h2>
-      <p>Kalau pertanyaan Anda tidak ada di daftar ini, tanyakan langsung. Konsultasi awal gratis.</p>
-      <a href="<?= e(site_wa_url('Halo BTMD, saya punya pertanyaan yang belum ada di FAQ.')) ?>" class="btn btn-primary" target="_blank" rel="noopener" data-cta="home-faq-wa">Tanya via WhatsApp →</a>
+      <h2 class="stitle">Pertanyaan yang sering ditanya</h2>
+      <p>Kalau pertanyaan Anda tidak ada di daftar ini, tanyakan langsung ke kami.</p>
+      <a href="<?= e(site_wa_url('Halo BTMD, saya punya pertanyaan yang belum ada di FAQ.')) ?>" class="btn btn-outline" target="_blank" rel="noopener" data-cta="home-faq-wa">Tanya via WhatsApp →</a>
     </div>
     <div class="faq-list reveal">
       <?php foreach (site_faqs() as $i => [$q, $a]): ?>
@@ -462,9 +421,9 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 <!-- ── CTA ────────────────────────────────────────────────── -->
 <section class="cta-big">
   <div class="cta-big-inner reveal">
-    <h2 data-words>Punya brief? <span class="serif">Kirim ke kami.</span></h2>
+    <h2 data-words>Punya brief? Kirim ke kami</h2>
     <div class="cta-big-row">
-      <p>Konsultasinya gratis dan tidak mengikat. Dari brief pertama, kami dampingi sampai desain final diserahkan atau website online.</p>
+      <p>Konsultasinya gratis dan tidak mengikat. Kami dampingi dari brief pertama sampai Anda menerima desain final atau website Anda online.</p>
       <div class="cta-big-btns">
         <a href="<?= e(site_start_project_url()) ?>" class="btn-cta-p" data-cta="home-cta-start">Konsultasi Gratis →</a>
         <a href="<?= e(site_wa_url('Halo BTMD, saya ingin memulai proyek.')) ?>" class="btn-cta-g" target="_blank" rel="noopener" data-cta="home-cta-wa">Chat WhatsApp</a>

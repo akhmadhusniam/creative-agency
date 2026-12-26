@@ -59,38 +59,31 @@ $seo = [
 <?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
-.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--gap)}
-.mono{font-family:var(--fm);font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.wrap{padding:0 var(--edge)}
+.mono{font-family:var(--fm);font-size:.82rem;font-weight:500;}
 
 /* ── HERO ─────────────────────────────────────────────────── */
-.sv-hero{position:relative;background:var(--ink);color:#fff;overflow:hidden}
-.sv-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 25%);background-size:min(var(--container),100%) 100%;background-position:center;pointer-events:none}
-.sv-hero::after{content:'';position:absolute;left:-15%;top:-40%;width:60vw;max-width:820px;aspect-ratio:1;background:radial-gradient(circle,rgba(157,245,180,.13),transparent 62%);pointer-events:none}
+.sv-hero{position:relative}
 .sv-hero .wrap{position:relative;z-index:1;padding-top:2.5rem}
-.sv-meta{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:1.1rem;border-bottom:1px solid rgba(255,255,255,.14);color:#8FA396}
-.sv-meta span{padding-left:1rem}
-.sv-meta span:first-child{padding-left:0;color:#fff}
-.sv-meta .live{display:inline-flex;align-items:center;gap:.5rem;color:var(--accent)}
-.sv-meta .live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 rgba(157,245,180,.6);animation:ping 2.4s ease-out infinite}
 .sv-hero h1{padding:clamp(3rem,9vh,5.5rem) 0 clamp(2.5rem,7vh,4.5rem);max-width:14ch;font-weight:600;font-size:clamp(2.5rem,6.2vw,6rem);line-height:.98;letter-spacing:-.025em}
-.sv-hero h1 em{font-style:normal;color:var(--accent);background:linear-gradient(var(--accent),var(--accent)) 0 96%/100% .06em no-repeat}
-.sv-foot{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.14)}
+.sv-hero h1 em{font-style:normal;color:var(--green);background:linear-gradient(var(--accent),var(--accent)) 0 96%/100% .06em no-repeat}
+.sv-foot{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(12,59,43,.14)}
 .sv-foot > *{padding:1.75rem 1rem 2.75rem}
 .sv-foot > :first-child{padding-left:0}
-.sv-lede{grid-column:span 2;max-width:46ch;padding-right:2.5rem!important;color:#C7D4CB;font-size:1.02rem;line-height:1.75}
+.sv-lede{grid-column:span 2;max-width:46ch;padding-right:2.5rem!important;color:var(--muted);font-size:1.02rem;line-height:1.75}
 .sv-actions{display:flex;flex-direction:column;align-items:flex-start;gap:.65rem}
 .sv-stat b{display:block;font-family:var(--fh);font-weight:600;font-size:1.9rem;line-height:1.05;letter-spacing:-.02em}
-.sv-stat b small{font-size:.55em;color:#8FA396;font-weight:500;margin-right:.25rem}
-.sv-stat span{display:block;margin:.3rem 0 1.1rem;color:#8FA396}
+.sv-stat b small{font-size:.55em;color:var(--muted);font-weight:500;margin-right:.25rem}
+.sv-stat span{display:block;margin:.3rem 0 1.1rem;color:var(--muted)}
 
 /* ── INDEKS LENGKET (scrollspy) ───────────────────────────── */
-.sv-index{position:sticky;top:var(--nav-h);z-index:90;background:rgba(244,242,234,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sv-index{position:sticky;top:var(--nav-h);z-index:90;background:rgba(251,251,248,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sv-index ol{display:flex;list-style:none;overflow-x:auto;scrollbar-width:none}
 .sv-index ol::-webkit-scrollbar{display:none}
 .sv-index a{display:flex;align-items:baseline;gap:.55rem;padding:1rem 1.1rem;white-space:nowrap;font-size:.86rem;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .sv-index li:first-child a{padding-left:0}
-.sv-index a i{font-style:normal;font-family:var(--fm);font-size:.62rem}
-.sv-index a sup{font-family:var(--fm);font-size:.6rem;color:var(--green)}
+.sv-index a i{font-style:normal;font-family:var(--fm);font-size:.82rem}
+.sv-index a sup{font-family:var(--fm);font-size:.82rem;color:var(--green)}
 .sv-index a:hover,.sv-index a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .sv-index a.is-empty sup{color:var(--muted)}
 
@@ -114,7 +107,7 @@ $seo = [
 /* ── KATALOG ──────────────────────────────────────────────── */
 .cat{padding:4.5rem 0 0;scroll-margin-top:calc(var(--nav-h) + 3.5rem)}
 .cat-head{display:grid;grid-template-columns:4.5rem minmax(0,1.15fr) minmax(0,1.5fr);gap:1.5rem;align-items:end;padding-bottom:1.5rem}
-.cat-num{font-family:var(--fh);font-weight:600;font-size:2.4rem;line-height:1;color:transparent;-webkit-text-stroke:1px var(--ink)}
+.cat-num{font-family:var(--fh);font-weight:600;font-size:2.4rem;line-height:1;color:var(--green)}
 .cat-name{font-weight:600;font-size:clamp(1.6rem,3vw,2.5rem);line-height:1.04;letter-spacing:-.02em}
 .cat-desc{font-size:.92rem;color:var(--muted);line-height:1.65;max-width:48ch}
 .cat-desc .mono{display:block;margin-top:.5rem;color:var(--green)}
@@ -128,18 +121,18 @@ $seo = [
 .pkg summary{list-style:none;cursor:pointer;padding:1.5rem 0;position:relative}
 .pkg summary::-webkit-details-marker{display:none}
 .pkg summary:hover{background:rgba(12,59,43,.035)}
-.pkg-code{font-family:var(--fm);font-size:.72rem;color:var(--muted);padding-left:1rem}
+.pkg-code{font-family:var(--fm);font-size:.82rem;color:var(--muted);padding-left:1rem}
 .pkg-name{font-family:var(--fh);font-weight:600;font-size:clamp(1.15rem,1.8vw,1.45rem);line-height:1.15;letter-spacing:-.01em}
-.pkg-name .tag{display:inline-block;vertical-align:middle;margin-left:.5rem;padding:.2rem .5rem;border-radius:5px;background:var(--accent);color:var(--ink);font-family:var(--fm);font-size:.58rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.pkg-name .tag{display:inline-block;vertical-align:middle;margin-left:.5rem;padding:.2rem .5rem;border-radius:5px;background:var(--accent);color:var(--ink);font-family:var(--fm);font-size:.82rem;font-weight:600;}
 .pkg-name small{display:block;margin-top:.3rem;font-family:var(--fb);font-weight:400;font-size:.84rem;letter-spacing:0;color:var(--muted)}
 .pkg-cell{font-size:.88rem;line-height:1.45}
 .pkg-cell i{display:none;font-style:normal}
 .pkg-price b{display:block;font-family:var(--fh);font-weight:600;font-size:1.2rem;letter-spacing:-.01em}
-.pkg-price span{font-family:var(--fm);font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.pkg-price span{font-family:var(--fm);font-size:.82rem;color:var(--muted)}
 .pkg-toggle{width:2.75rem;height:2.75rem;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:1.1rem;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .2s,color .2s,border-color .2s}
 .pkg summary:hover .pkg-toggle{border-color:var(--ink)}
 .pkg[open] .pkg-toggle{transform:rotate(45deg);background:var(--ink);border-color:var(--ink);color:#fff}
-.pkg-miss{display:none;font-family:var(--fm);font-size:.62rem;letter-spacing:.04em;text-transform:uppercase;color:#9A3412;margin-top:.35rem}
+.pkg-miss{display:none;font-family:var(--fm);font-size:.82rem;color:#9A3412;margin-top:.35rem}
 
 /* Hasil pemilih: paket di luar anggaran/waktu tetap terlihat, hanya diredam */
 .pkg.is-out > summary{opacity:.45}
@@ -170,18 +163,18 @@ $seo = [
 .custom-row p b{display:block;font-family:var(--fh);font-weight:600;font-size:1.15rem;color:var(--ink);margin-bottom:.2rem}
 
 /* ── PRINSIP ──────────────────────────────────────────────── */
-.rules{margin-top:6rem;background:var(--ink);color:#fff}
+.rules{margin-top:6rem;background:var(--cream-2);color:var(--ink)}
 .rules .wrap{padding-top:4.5rem;padding-bottom:4.5rem}
 .rules h2{font-weight:600;font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.05;letter-spacing:-.02em;max-width:18ch}
-.rules h2 em{font-style:normal;color:var(--accent)}
-.rules ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:3rem;border-top:1px solid rgba(255,255,255,.14)}
+.rules h2 em{font-style:normal;color:var(--green)}
+.rules ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:3rem;border-top:1px solid rgba(12,59,43,.14)}
 .rules li{padding:1.5rem 1.5rem 0 0}
-.rules li .mono{color:var(--accent)}
+.rules li .mono{color:var(--green)}
 .rules li b{display:block;margin:.8rem 0 .5rem;font-family:var(--fh);font-weight:600;font-size:1.1rem}
-.rules li p{font-size:.86rem;color:#A9B8AE;line-height:1.65}
+.rules li p{font-size:.86rem;color:var(--muted);line-height:1.65}
 
 /* ── KUALIFIKASI ──────────────────────────────────────────── */
-.qual{padding:5.5rem 0 1rem;scroll-margin-top:calc(var(--nav-h) + 3.5rem)}
+.qual{padding-block:5.5rem;scroll-margin-top:calc(var(--nav-h) + 3.5rem)}
 .qual-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:3rem}
 .qual h2{font-weight:600;font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.06;letter-spacing:-.02em;margin:.6rem 0 1rem}
 .qual-lede{font-size:.92rem;color:var(--muted);line-height:1.75;max-width:40ch}
@@ -207,7 +200,7 @@ $seo = [
   .pkg-name{grid-column:2}
   .pkg-toggle{grid-column:3;grid-row:1}
   .pkg-cell{grid-column:2;display:flex;gap:.5rem;align-items:baseline}
-  .pkg-cell i{display:inline;font-family:var(--fm);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);min-width:4.5rem}
+  .pkg-cell i{display:inline;font-family:var(--fm);font-size:.82rem;color:var(--muted);min-width:4.5rem}
   .pkg-price b{display:inline;font-size:1.05rem}
   .pkg-price span{display:none}
   .pkg-body{grid-template-columns:3rem minmax(0,1fr)}
@@ -218,8 +211,6 @@ $seo = [
   .qual-grid{grid-template-columns:1fr;gap:1.5rem}
 }
 @media(max-width:760px){
-  .sv-meta{grid-template-columns:1fr 1fr;row-gap:.5rem}
-  .sv-meta span:nth-child(3){padding-left:0}
   .sv-foot{grid-template-columns:1fr 1fr}
   .sv-lede{grid-column:1/-1;padding-right:0!important}
   .sv-foot > *{padding-left:0}
@@ -232,6 +223,8 @@ $seo = [
   .custom-row{grid-template-columns:3rem minmax(0,1fr)}
   .custom-row .btn{grid-column:2;justify-self:start}
   .qual-cols{grid-template-columns:1fr}
+  .sv-foot{grid-template-columns:1fr}
+  .sv-actions .btn{width:100%;justify-content:center}
 }
 @media(max-width:520px){
   .pkg summary{grid-template-columns:minmax(0,1fr) 2.75rem}
@@ -255,12 +248,6 @@ $seo = [
 <!-- HERO -->
 <header class="sv-hero" id="main">
   <div class="wrap">
-    <div class="sv-meta mono">
-      <span>Katalog layanan</span>
-      <span><?= count($services) ?> paket · <?= $withPkgs ?> disiplin</span>
-      <span>Lingkup tertulis</span>
-      <span class="live">Konsultasi gratis</span>
-    </div>
     <h1>Paket dengan lingkup <em>tertulis</em>, bukan tebakan.</h1>
     <div class="sv-foot">
       <p class="sv-lede">Setiap paket menyebut apa yang termasuk, apa yang tidak, dan apa yang perlu Anda siapkan — supaya Anda tahu persis yang dibeli sebelum mengirim brief.</p>
@@ -303,7 +290,7 @@ $seo = [
   <!-- PEMILIH (muncul hanya dengan JS; tanpa JS semua paket tetap terbaca) -->
   <section class="finder" id="pemilih" aria-labelledby="finder-title" hidden>
     <div>
-      <div class="mono" style="color:var(--green)">// Pemilih paket</div>
+      <div class="mono" style="color:var(--green)">Pemilih paket</div>
       <h2 id="finder-title">Berapa anggaran dan kapan harus jadi?</h2>
       <p>Paket yang masuk ditandai ●. Yang tidak masuk tetap tampil — diredam, dengan alasannya.</p>
     </div>
@@ -401,7 +388,7 @@ $seo = [
 <!-- PRINSIP: berlaku di semua paket -->
 <section class="rules" aria-labelledby="rules-title">
   <div class="wrap">
-    <div class="mono" style="color:var(--accent)">// Berlaku di semua paket</div>
+    <div class="mono" style="color:var(--green)">Berlaku di semua paket</div>
     <h2 id="rules-title" class="reveal" style="margin-top:.8rem">Aturan mainnya sama, <em>apa pun paketnya.</em></h2>
     <ol class="reveal">
       <li><span class="mono">01</span><b>Lingkup disepakati dulu</b><p>Yang termasuk dan tidak termasuk tertulis di penawaran. Tambahan di luar itu dibicarakan sebelum dikerjakan.</p></li>
@@ -416,7 +403,7 @@ $seo = [
 <section class="qual wrap" id="kualifikasi-klien" aria-labelledby="qual-title">
   <div class="qual-grid">
     <div class="reveal">
-      <div class="mono" style="color:var(--green)">// Kualifikasi klien</div>
+      <div class="mono" style="color:var(--green)">Kualifikasi klien</div>
       <h2 id="qual-title">Kami tidak menerima semua proyek.</h2>
       <p class="qual-lede">Kriteria ini membantu Anda menilai kecocokan sebelum mengirim brief — dan membantu kami menjanjikan hasil serta timeline yang realistis.</p>
     </div>

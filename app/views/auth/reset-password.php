@@ -4,25 +4,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root {--ink:#0C3B2B;--paper:#FFFFFF;--cream:#E4E9E5;--accent:#9DF5B4;--muted:#5C6862;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
+:root {--ink:#0C3B2B;--paper:#FBFBF8;--cream:#D5DCD6;--accent:#9DF5B4;--green:#17744F;--muted:#50605A;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after {box-sizing:border-box;margin:0;padding:0;}
 html {scroll-behavior:smooth;}
 body {font-family:var(--ff-body);background:var(--paper);color:var(--ink);display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
 a {color:inherit;text-decoration:none;}
 .container {max-width:420px;width:100%;}
 .logo {font-family:var(--ff-head);font-weight:800;font-size:1.3rem;margin-bottom:2rem;text-align:center;}
-.logo span {color:var(--accent);}
+.logo span {color:var(--green);}
 .card {background:var(--white);border:1px solid var(--cream);border-radius:10px;padding:2rem;}
 .card-title {font-family:var(--ff-head);font-size:1.2rem;font-weight:800;margin-bottom:1rem;}
 .card-desc {font-size:.9rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
 .form-group {margin-bottom:1.2rem;}
 label {display:block;font-size:.85rem;font-weight:500;margin-bottom:.45rem;color:var(--muted);}
 input[type="password"] {font-family:var(--ff-body);width:100%;padding:.6rem .75rem;border:1px solid var(--cream);border-radius:6px;font-size:.875rem;}
-input[type="password"]:focus {outline:none;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)22;}
-.btn-primary {width:100%;padding:.8rem;background:var(--accent);color:var(--ink);border:2px solid var(--ink);border-radius:0;font-family:var(--ff-head);font-weight:700;font-size:1rem;letter-spacing:.04em;cursor:pointer;transition:background .2s,color .2s;}
-.btn-primary:hover {background:var(--ink);color:var(--accent);}
+input[type="password"]:focus {outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(23,116,79,.2);}
+.btn-primary {width:100%;padding:.8rem;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;font-family:var(--ff-head);font-weight:700;font-size:1rem;letter-spacing:.04em;cursor:pointer;transition:background .2s,color .2s;}
+.btn-primary:hover {background:#165A41;border-color:#165A41;}
 .alert {padding:.8rem 1rem;border-radius:6px;margin-bottom:1rem;font-size:.875rem;}
 .alert-success {background:#dcfce7;color:#15803d;border:1px solid #86efac;}
 .alert-error {background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}

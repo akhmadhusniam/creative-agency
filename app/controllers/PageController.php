@@ -22,14 +22,13 @@ class PageController
     // ---------- HOME ----------
     public function home(): void
     {
-        // Layanan featured (aktif, sort by sort_order)
+        // Layanan aktif: sumber harga terendah per kategori di beranda
         $services = $this->db->query('
             SELECT s.*, sc.name AS category_name, sc.slug AS category_slug
             FROM services s
             JOIN service_categories sc ON s.category_id = sc.id
             WHERE s.is_active = 1
             ORDER BY s.sort_order ASC
-            LIMIT 6
         ')->fetchAll();
 
         // Portfolio featured

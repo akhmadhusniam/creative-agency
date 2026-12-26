@@ -61,10 +61,10 @@
     return () => { gsap.ticker.remove(tick); lenis.destroy(); };
   });
 
-  // ── Semua halaman: isi hero tertinggal dan memudar ──
+  // ── Halaman dalam: isi hero tertinggal dan memudar ──
   mm.add(DESK, () => {
-    const hero = $('.hero, .page-hero, .sv-hero, .sd-hero');
-    const inner = hero && $('.hero-wrap, .s-inner, .wrap', hero);
+    const hero = $('.page-hero, .sv-hero, .sd-hero');
+    const inner = hero && $('.s-inner, .wrap', hero);
     if (!inner) return;
     gsap.to(inner, { y: 90, opacity: 0.25, ease: 'none', scrollTrigger: {
       trigger: hero, scrub: true, end: 'bottom top',
@@ -111,23 +111,28 @@
     return () => { Object.entries(on).forEach(([k, f]) => list.removeEventListener(k, f)); img.remove(); };
   });
 
-  // ── Beranda: karya horizontal ──
+  // ── Beranda: karya bertumpuk, latar mengikuti warna sampul ──
   mm.add(DESK, () => {
-    const track = $('.pf-grid');
-    return track && horizontal(track.closest('section'), track.parentElement, track);
-  });
-
-  // ── Beranda: desain dan development bertemu ──
-  mm.add(DESK, () => {
-    const duo = $('.duo');
-    if (!duo) return;
-    duo.classList.add('m-duo');
-    const [a, b] = $$('.duo-col', duo);
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: '.duo-grid', start: 'top 90%', end: 'top 40%', scrub: true } })
-      .from(a, { xPercent: -30, opacity: 0.2 }, 0)
-      .from(b, { xPercent: 30, opacity: 0.2 }, 0)
-      .from('.duo-plus', { opacity: 0 }, 0.2);
-    return () => duo.classList.remove('m-duo');
+    const list = $('.cases');
+    if (!list) return;
+    const cards = $$('.case', list);
+    const top = navH() + 24;
+    const fits = cards.every((c) => c.offsetHeight <= innerHeight - top - 16 * cards.length);
+    cards.forEach((c, i) => {
+      if (!fits) return;
+      c.style.position = 'sticky';
+      c.style.top = top + i * 16 + 'px';
+      if (cards[i + 1]) gsap.to(c, { scale: 1 - (cards.length - 1 - i) * 0.03, ease: 'none', scrollTrigger: { trigger: cards[i + 1], start: 'top bottom', end: 'top ' + (top + (i + 1) * 16), scrub: true } });
+    });
+    // Keyboard: kartu yang tertutup tumpukan digulir ke posisi aslinya.
+    const focus = (e) => {
+      const i = cards.indexOf(e.target);
+      if (i < 0 || !fits || !e.target.matches(':focus-visible')) return;
+      const y = cards.slice(0, i).reduce((s, c) => s + c.offsetHeight + parseFloat(getComputedStyle(list).rowGap), 0);
+      scrollTo({ top: list.getBoundingClientRect().top + scrollY + y - top - i * 16, behavior: 'instant' });
+    };
+    list.addEventListener('focusin', focus);
+    return () => { list.removeEventListener('focusin', focus); cards.forEach((c) => { c.style.position = c.style.top = ''; }); };
   });
 
   // ── Beranda: dari brief sampai tayang ──
@@ -165,7 +170,7 @@
     return undo;
   });
 
-  // ── Portfolio: galeri horizontal, latar mengikuti warna sampul ──
+  // ── Portfolio: galeri horizontal ──
   mm.add(DESK, () => {
     const track = $('.pf-track');
     if (!track) return;
@@ -174,45 +179,18 @@
     bar.className = 'm-bar';
     bar.innerHTML = '<i></i>';
     track.parentElement.append(bar);
-    const tint = new WeakMap();
-    let last = 0;
-    const paint = (p) => {
-      last = p;
-      gsap.set(bar.firstChild, { scaleX: p });
-      const cs = $$('.p-item:not([hidden])', track).map((el) => tint.get(el) || '#F4F2EA');
-      if (cs.length) sec.style.setProperty('--m-tint', cs.length > 1 ? gsap.utils.interpolate(cs, p) : cs[0]);
-    };
     $$('.p-item', track).forEach((el) => {
       el.classList.add('visible');
       const img = $('img', el);
-      if (!img) return;
-      img.loading = 'eager';
-      img.decode().then(() => { tint.set(el, tintOf(img)); paint(last); }).catch(() => {});
+      if (img) img.loading = 'eager';
     });
     const top = navH() + ($('.filter-bar')?.offsetHeight || 0);
-    let undo = horizontal(sec, track.parentElement, track, { top, onUpdate: paint });
+    let undo = horizontal(sec, track.parentElement, track, { top, onUpdate: (p) => gsap.set(bar.firstChild, { scaleX: p }) });
     // Filter mengubah jumlah kartu: hitung ulang dan kembali ke kartu pertama.
     const onFilter = () => { if (undo) { ScrollTrigger.refresh(); scrollTo({ top: sec.offsetTop - top, behavior: 'instant' }); } };
     document.addEventListener('portfolio:filter', onFilter);
-    return () => { document.removeEventListener('portfolio:filter', onFilter); undo?.(); bar.remove(); sec.style.removeProperty('--m-tint'); };
+    return () => { document.removeEventListener('portfolio:filter', onFilter); undo?.(); bar.remove(); };
   });
-
-  // Rona dominan sampul, diterangkan supaya teks tetap terbaca di atasnya.
-  function tintOf(img) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 24;
-    const g = c.getContext('2d', { willReadFrequently: true });
-    g.drawImage(img, 0, 0, 24, 24);
-    const d = g.getImageData(0, 0, 24, 24).data;
-    let r = 0, gr = 0, b = 0, w = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      const s = (Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2])) / 255;
-      r += d[i] * s; gr += d[i + 1] * s; b += d[i + 2] * s; w += s;
-    }
-    if (w < 1) return '#F4F2EA';
-    const [h] = gsap.utils.splitColor(`rgb(${r / w | 0},${gr / w | 0},${b / w | 0})`, true);
-    return `rgb(${gsap.utils.splitColor(`hsl(${h},50%,91%)`).join(',')})`;
-  }
 
   // ── Studi kasus ──
   $$('.cs-cover img').forEach((img) => gsap.fromTo(img, { yPercent: -5, scale: 1.12 }, { yPercent: 5, scale: 1.12, ease: 'none',

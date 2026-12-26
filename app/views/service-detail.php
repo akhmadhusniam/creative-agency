@@ -115,41 +115,34 @@ $chapters['faq'] = 'FAQ';
 <?php require VIEW_PATH . '/partials/seo.php'; ?>
 <?php require VIEW_PATH . '/partials/base-styles.php'; ?>
 <style>
-.wrap{max-width:var(--container);margin:0 auto;padding:0 var(--gap)}
-.mono{font-family:var(--fm);font-size:.68rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase}
+.wrap{padding:0 var(--edge)}
+.mono{font-family:var(--fm);font-size:.82rem;font-weight:500;}
 
 /* ── HERO: kepala dokumen ─────────────────────────────────── */
-.sd-hero{position:relative;background:var(--ink);color:#fff;overflow:hidden}
-.sd-hero::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 25%);background-size:min(var(--container),100%) 100%;background-position:center;pointer-events:none}
-.sd-code{position:absolute;right:-.04em;bottom:-.2em;font-family:var(--fh);font-weight:700;font-size:clamp(9rem,26vw,24rem);line-height:.8;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1px rgba(157,245,180,.16);pointer-events:none;user-select:none}
+.sd-hero{position:relative}
 .sd-hero .wrap{position:relative;z-index:1;padding-top:2.5rem}
-.sd-meta{display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:1.1rem;border-bottom:1px solid rgba(255,255,255,.14);color:#8FA396}
-.sd-meta > *{padding-left:1rem}
-.sd-meta > :first-child{padding-left:0;color:#fff}
-.sd-meta a{color:#8FA396;transition:color .2s}
-.sd-meta a:hover{color:var(--accent)}
-.sd-meta .live{display:inline-flex;align-items:center;gap:.5rem;color:var(--accent)}
-.sd-meta .live::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.sd-meta a{color:var(--muted);transition:color .2s}
+.sd-meta a:hover{color:var(--green)}
 .sd-hero h1{padding:clamp(2.75rem,8vh,5rem) 0 1.25rem;max-width:13ch;font-weight:600;font-size:clamp(2.6rem,6.6vw,6.2rem);line-height:.96;letter-spacing:-.03em}
-.sd-lede{max-width:52ch;padding-bottom:clamp(2.5rem,6vh,4rem);color:#C7D4CB;font-size:1.05rem;line-height:1.75}
-.sd-facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(255,255,255,.14)}
-.sd-facts > *{padding:1.5rem 1rem 2.5rem;border-left:1px solid rgba(255,255,255,.14)}
+.sd-lede{max-width:52ch;padding-bottom:clamp(2.5rem,6vh,4rem);color:var(--muted);font-size:1.05rem;line-height:1.75}
+.sd-facts{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid rgba(12,59,43,.14)}
+.sd-facts > *{padding:1.5rem 1rem 2.5rem;border-left:1px solid rgba(12,59,43,.14)}
 .sd-facts > :first-child{padding-left:0;border-left:0}
-.sd-facts dt{color:#8FA396;margin-bottom:.55rem}
+.sd-facts dt{color:var(--muted);margin-bottom:.55rem}
 .sd-facts dd{font-family:var(--fh);font-weight:600;font-size:1.25rem;line-height:1.2}
-.sd-facts .price dd{font-size:clamp(1.6rem,2.6vw,2.2rem);letter-spacing:-.02em;color:var(--accent)}
-.sd-facts dd small{display:block;margin-top:.4rem;font-family:var(--fb);font-weight:400;font-size:.8rem;line-height:1.5;color:#A9B8AE}
+.sd-facts .price dd{font-size:clamp(1.6rem,2.6vw,2.2rem);letter-spacing:-.02em;color:var(--green)}
+.sd-facts dd small{display:block;margin-top:.4rem;font-family:var(--fb);font-weight:400;font-size:.8rem;line-height:1.5;color:var(--muted)}
 .sd-cta{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;justify-content:center}
 
 /* ── BAR MENEMPEL: bab + harga + CTA ──────────────────────── */
-.sd-bar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(244,242,234,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.sd-bar{position:sticky;top:var(--nav-h);z-index:90;background:rgba(251,251,248,.93);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .sd-bar .wrap{display:flex;align-items:center;gap:1.5rem}
 .sd-bar ol{display:flex;list-style:none;overflow-x:auto;scrollbar-width:none;flex:1}
 .sd-bar nav{flex:1;min-width:0}
 .sd-bar ol::-webkit-scrollbar{display:none}
 .sd-bar ol a{display:flex;gap:.45rem;align-items:baseline;padding:1rem .9rem;white-space:nowrap;font-size:.84rem;font-weight:500;color:var(--muted);border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
 .sd-bar li:first-child a{padding-left:0}
-.sd-bar ol a i{font-style:normal;font-family:var(--fm);font-size:.6rem}
+.sd-bar ol a i{font-style:normal;font-family:var(--fm);font-size:.82rem}
 .sd-bar ol a:hover,.sd-bar ol a[aria-current="true"]{color:var(--ink);border-bottom-color:var(--ink)}
 .sd-bar-buy{display:flex;align-items:center;gap:1rem;flex-shrink:0;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .25s,transform .25s}
 .sd-bar.is-stuck .sd-bar-buy{opacity:1;transform:none;pointer-events:auto}
@@ -159,7 +152,7 @@ $chapters['faq'] = 'FAQ';
 /* ── BAB ──────────────────────────────────────────────────── */
 .ch{padding:5rem 0 0;scroll-margin-top:calc(var(--nav-h) + 3.5rem)}
 .ch-head{display:grid;grid-template-columns:4.5rem minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:end;padding-bottom:1.5rem;border-bottom:1.5px solid var(--ink)}
-.ch-num{font-family:var(--fh);font-weight:600;font-size:2.4rem;line-height:1;color:transparent;-webkit-text-stroke:1px var(--ink)}
+.ch-num{font-family:var(--fh);font-weight:600;font-size:2.4rem;line-height:1;color:var(--green)}
 .ch-head h2{font-weight:600;font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.05;letter-spacing:-.02em}
 .ch-head p{font-size:.9rem;color:var(--muted);line-height:1.65;max-width:46ch}
 .ch-body{padding-left:6rem}
@@ -167,7 +160,7 @@ $chapters['faq'] = 'FAQ';
 /* 01 Isi paket: daftar deliverable bernomor besar */
 .deliv{list-style:none;counter-reset:d}
 .deliv li{counter-increment:d;display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:1.5rem;align-items:baseline;padding:1.3rem 0;border-bottom:1px solid var(--line);margin-left:-6rem}
-.deliv li::before{content:'<?= $pkgCode ?>.' counter(d);font-family:var(--fm);font-size:.7rem;color:var(--muted)}
+.deliv li::before{content:'<?= $pkgCode ?>.' counter(d);font-family:var(--fm);font-size:.82rem;color:var(--muted)}
 .deliv li span{font-family:var(--fh);font-weight:600;font-size:clamp(1.15rem,2vw,1.6rem);line-height:1.25;letter-spacing:-.01em}
 
 /* 02 Batas lingkup: termasuk vs tidak, berdampingan */
@@ -195,7 +188,7 @@ $chapters['faq'] = 'FAQ';
 .check input::after{content:'✓';font-size:.85rem;font-weight:700;color:var(--ink);transform:scale(0);transition:transform .15s cubic-bezier(.2,.8,.2,1)}
 .check input:checked{background:var(--accent);border-color:var(--ink)}
 .check input:checked::after{transform:scale(1)}
-.check label:has(input:checked){background:#F1FCF4;border-color:var(--green)}
+.check label:has(input:checked){background:var(--mint);border-color:var(--green)}
 .meter{margin-top:1.1rem;display:grid;gap:.6rem}
 .meter-track{height:6px;border-radius:99px;background:var(--cream);overflow:hidden}
 .meter-fill{height:100%;width:0;background:var(--green);border-radius:inherit;transition:width .35s cubic-bezier(.2,.8,.2,1)}
@@ -212,7 +205,7 @@ $chapters['faq'] = 'FAQ';
 .flow b{display:block;margin:.45rem 0 .5rem;font-family:var(--fh);font-weight:600;font-size:1.1rem}
 .flow p{font-size:.84rem;color:var(--muted);line-height:1.6}
 .flow .status{display:inline-flex;flex-wrap:wrap;gap:.3rem;margin-top:.8rem}
-.flow .status span{padding:.2rem .5rem;border-radius:5px;border:1px solid var(--line);background:var(--white);font-family:var(--fm);font-size:.58rem;letter-spacing:.04em;text-transform:uppercase;color:var(--ink)}
+.flow .status span{padding:.2rem .5rem;border-radius:5px;border:1px solid var(--line);background:var(--white);font-family:var(--fm);font-size:.82rem;color:var(--ink)}
 .flow-foot{margin:1.75rem 0 0 -6rem;font-size:.84rem;color:var(--muted)}
 
 /* 05 Bandingkan */
@@ -236,20 +229,20 @@ $chapters['faq'] = 'FAQ';
 .faq details{border-bottom:1px solid var(--line)}
 .faq summary{list-style:none;display:grid;grid-template-columns:4.5rem minmax(0,1fr) 2.5rem;gap:1.5rem;align-items:center;padding:1.3rem 0;cursor:pointer;font-family:var(--fh);font-weight:600;font-size:1.08rem;line-height:1.35}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary i{font-style:normal;font-family:var(--fm);font-size:.68rem;font-weight:500;color:var(--muted)}
+.faq summary i{font-style:normal;font-family:var(--fm);font-size:.82rem;font-weight:500;color:var(--muted)}
 .faq summary::after{content:'+';display:grid;place-items:center;width:2.5rem;height:2.5rem;border:1px solid var(--line);border-radius:50%;font-family:var(--fb);font-weight:400;transition:transform .3s cubic-bezier(.2,.8,.2,1),background .2s,color .2s}
 .faq details[open] summary::after{transform:rotate(45deg);background:var(--ink);color:#fff;border-color:var(--ink)}
 .faq details p{padding:0 4rem 1.5rem 6rem;font-size:.92rem;color:var(--muted);line-height:1.75;max-width:80ch}
 
 /* ── PENUTUP ──────────────────────────────────────────────── */
-.sd-close{margin-top:6rem;background:var(--ink);color:#fff}
+.sd-close{margin-top:6rem;background:var(--cream-2);color:var(--ink)}
 .sd-close .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:3rem;align-items:end;padding-top:4.5rem;padding-bottom:4.5rem}
 .sd-close h2{font-weight:600;font-size:clamp(2rem,4.4vw,3.6rem);line-height:1;letter-spacing:-.025em}
-.sd-close h2 em{font-style:normal;color:var(--accent)}
-.sd-close p{color:#A9B8AE;font-size:.92rem;line-height:1.7;margin-bottom:1.25rem}
+.sd-close h2 em{font-style:normal;color:var(--green)}
+.sd-close p{color:var(--muted);font-size:.92rem;line-height:1.7;margin-bottom:1.25rem}
 .sd-close .acts{display:flex;gap:.6rem;flex-wrap:wrap}
-.sd-close .back{display:inline-block;margin-top:1.5rem;color:#8FA396}
-.sd-close .back:hover{color:var(--accent)}
+.sd-close .back{display:inline-block;margin-top:1.5rem;color:var(--muted)}
+.sd-close .back:hover{color:var(--green)}
 
 /* ── RESPONSIF ────────────────────────────────────────────── */
 @media(max-width:1000px){
@@ -296,13 +289,9 @@ $chapters['faq'] = 'FAQ';
 
 <!-- KEPALA DOKUMEN -->
 <header class="sd-hero" id="main">
-  <span class="sd-code" aria-hidden="true"><?= $pkgCode ?></span>
   <div class="wrap">
     <nav class="sd-meta mono" aria-label="Breadcrumb">
-      <span>Paket <?= $pkgCode ?></span>
       <a href="<?= APP_URL ?>/services#<?= e($catSlug) ?>">← <?= e($service['category_name']) ?></a>
-      <span>Lingkup tertulis</span>
-      <span class="live">Konsultasi gratis</span>
     </nav>
     <h1><?= e($service['name']) ?></h1>
     <p class="sd-lede"><?= e($service['description'] ?: $service['short_desc']) ?></p>
@@ -499,7 +488,7 @@ $chapters['faq'] = 'FAQ';
 <section class="sd-close" aria-labelledby="close-title">
   <div class="wrap">
     <div>
-      <div class="mono" style="color:var(--accent);margin-bottom:1rem">// Paket <?= $pkgCode ?> · <?= e($service['name']) ?></div>
+      <div class="mono" style="color:var(--green);margin-bottom:1rem">Paket <?= $pkgCode ?> · <?= e($service['name']) ?></div>
       <h2 id="close-title">Lingkupnya sudah jelas. <em>Tinggal brief Anda.</em></h2>
     </div>
     <div>
