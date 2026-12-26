@@ -48,6 +48,18 @@ class NotificationHelper
         }
     }
 
+    /** Kabari klien dan designer bahwa pesanan dibatalkan. */
+    public static function orderCancelled(int $orderId): void
+    {
+        $order = db()->prepare('SELECT order_code, user_id, assigned_to FROM orders WHERE id = ?');
+        $order->execute([$orderId]);
+        $order = $order->fetch();
+        self::notify((int) $order['user_id'], 'Pesanan dibatalkan', "Pesanan {$order['order_code']} dibatalkan. Hubungi kami bila ada pertanyaan.", 'order', 'order', $orderId);
+        if ($order['assigned_to']) {
+            self::notify((int) $order['assigned_to'], 'Pesanan dibatalkan', "Order {$order['order_code']} dibatalkan. Pengerjaannya bisa dihentikan.", 'order', 'order', $orderId);
+        }
+    }
+
     public static function unreadCount(int $userId): int
     {
         try {

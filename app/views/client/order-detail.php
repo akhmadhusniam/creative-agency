@@ -157,7 +157,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
       <a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/proof" class="btn btn-ghost" target="_blank" rel="noopener">Lihat bukti transfer</a>
     <?php endif; ?>
   </div>
-  <?php if (($order['payment_status'] ?? '') === 'pending' && $status !== 'cancelled'): ?>
+  <?php if (in_array($order['payment_status'], ['pending', 'failed'], true) && $status !== 'cancelled'): ?>
     <div class="pay-to">
       <p>Dengan membayar, Anda menyetujui <a href="<?= APP_URL ?>/terms" target="_blank" rel="noopener">Syarat Layanan</a> kami, termasuk aturan revisi dan pengembalian dana.</p>
       <b>Transfer <?= formatRupiah((float) $order['payment_amount']) ?> ke:</b>
@@ -171,7 +171,9 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
     <form method="POST" action="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/proof" enctype="multipart/form-data" class="proof-form">
       <?= csrfField() ?>
       <label for="proof"><?= empty($order['proof_path']) ? 'Unggah bukti transfer' : 'Ganti bukti transfer' ?></label>
-      <?php if (!empty($order['proof_uploaded_at'])): ?>
+      <?php if ($order['payment_status'] === 'failed'): ?>
+        <p role="alert">Pembayaran belum bisa kami konfirmasi. Periksa nominal dan rekening tujuannya, lalu unggah ulang bukti transfer.</p>
+      <?php elseif (!empty($order['proof_uploaded_at'])): ?>
         <p>Bukti diunggah <?= tgl('d M Y H:i', $order['proof_uploaded_at']) ?>, menunggu konfirmasi finance.</p>
       <?php endif; ?>
       <div class="pay-actions">

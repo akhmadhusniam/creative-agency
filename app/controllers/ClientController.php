@@ -235,8 +235,8 @@ class ClientController
         $order = $this->ownOrder($id);
         $back  = APP_URL . '/dashboard/orders/' . $id;
 
-        if (($order['payment_status'] ?? '') !== 'pending' || $order['status'] === 'cancelled') {
-            Session::flash('error', 'Bukti transfer hanya bisa diunggah untuk tagihan yang masih menunggu pembayaran.');
+        if (!in_array($order['payment_status'], ['pending', 'failed'], true) || $order['status'] === 'cancelled') {
+            Session::flash('error', 'Bukti transfer hanya bisa diunggah untuk tagihan yang belum lunas.');
             redirect($back);
         }
         $upload = store_payment_proof($_FILES['proof'] ?? null);
@@ -246,7 +246,8 @@ class ClientController
         }
 
         // Status dicek lagi di UPDATE: finance bisa saja menyetujui tagihan saat file sedang diunggah.
-        $stmt = $this->db->prepare('UPDATE payments SET proof_path = ?, proof_uploaded_at = NOW() WHERE id = ? AND status = "pending"');
+        // Bukti baru untuk tagihan yang ditandai gagal membuka lagi tagihannya.
+        $stmt = $this->db->prepare('UPDATE payments SET proof_path = ?, proof_uploaded_at = NOW(), status = "pending" WHERE id = ? AND status IN ("pending", "failed")');
         $stmt->execute([$upload['path'], $order['payment_id']]);
         if ($stmt->rowCount() !== 1) {
             @unlink(ROOT_PATH . '/storage/' . $upload['path']);

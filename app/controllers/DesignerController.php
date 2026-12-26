@@ -236,7 +236,7 @@ class DesignerController
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
             LEFT JOIN users m ON o.manager_id = m.id
-            WHERE o.assigned_to = ? AND o.status IN ("in_progress", "revision")
+            WHERE o.assigned_to = ? AND o.status IN ("confirmed", "in_progress", "revision")
             ORDER BY o.updated_at DESC
         ');
         $orders->execute([$userId]);

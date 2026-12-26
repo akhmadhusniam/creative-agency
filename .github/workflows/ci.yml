@@ -12,3 +12,18 @@ jobs:
           fetch-depth: 0
       - run: php tests/selfcheck.php
       - run: bash tests/server.sh
+  flow:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: uji
+        ports: ['3306:3306']
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v5
+      - run: php tests/flow.php
+        env:
+          DB_PASS: uji

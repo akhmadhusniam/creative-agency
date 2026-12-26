@@ -145,7 +145,11 @@ class FinanceController
         }
 
         // Pesanan ikut pindah ke "Siap dikerjakan" bila masih menunggu pembayaran.
-        OrderState::apply($this->db, (int) $payment['order_id'], 'confirm_payment', Session::userRole());
+        if (OrderState::apply($this->db, (int) $payment['order_id'], 'confirm_payment', Session::userRole()) !== null) {
+            foreach (array_unique(array_filter([(int) $payment['assigned_to'], (int) $payment['manager_id']])) as $userId) {
+                NotificationHelper::notify($userId, 'Siap dikerjakan', "Pembayaran order {$payment['order_code']} sudah lunas. Pengerjaan bisa dimulai.", 'order', 'order', (int) $payment['order_id']);
+            }
+        }
 
         NotificationHelper::notify(
             (int) $payment['user_id'],
@@ -190,6 +194,12 @@ class FinanceController
         }
 
         logAudit('payment', $id, 'fail', ['notes' => $notes]);
+        // Catatan finance bersifat internal, jadi tidak ikut dikirim ke klien.
+        if ($payment['order_status'] !== 'cancelled') {
+            NotificationHelper::notify((int) $payment['user_id'], 'Pembayaran belum bisa dikonfirmasi',
+                "Pembayaran untuk order {$payment['order_code']} belum bisa kami konfirmasi. Periksa nominal dan rekening tujuannya, lalu unggah ulang bukti transfer di halaman pesanan.",
+                'payment', 'order', (int) $payment['order_id']);
+        }
 
         Session::flash('success', 'Tagihan ' . $payment['order_code'] . ' ditandai gagal.');
         redirect($back);
@@ -204,7 +214,7 @@ class FinanceController
     private function findPayment(int $id): array
     {
         $stmt = $this->db->prepare('
-            SELECT p.*, o.status AS order_status, o.user_id, o.order_code
+            SELECT p.*, o.status AS order_status, o.user_id, o.order_code, o.assigned_to, o.manager_id
             FROM payments p JOIN orders o ON o.id = p.order_id
             WHERE p.id = ?
         ');

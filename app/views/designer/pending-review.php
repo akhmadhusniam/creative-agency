@@ -1,8 +1,8 @@
 <?php
-// app/views/designer/pending-review.php — pesanan yang sedang dikerjakan atau perlu revisi
+// app/views/designer/pending-review.php — pesanan yang siap dikerjakan, sedang dikerjakan, atau perlu revisi
 $activeAdmin  = 'pending';
 $pageTitle    = $title;
-$pageSubtitle = 'Pesanan berstatus dikerjakan atau revisi, terbaru di atas.';
+$pageSubtitle = 'Pesanan yang siap dikerjakan, sedang dikerjakan, atau perlu revisi. Terbaru di atas.';
 require VIEW_PATH . '/designer/_shell.php';
 ?>
 
@@ -10,7 +10,7 @@ require VIEW_PATH . '/designer/_shell.php';
   <?php if (!$orders): ?>
     <div class="empty">
       <h3>Tidak ada yang perlu dikerjakan</h3>
-      <p>Pesanan yang sedang dikerjakan atau diminta revisi akan muncul di sini.</p>
+      <p>Pesanan yang sudah lunas, sedang dikerjakan, atau diminta revisi akan muncul di sini.</p>
     </div>
   <?php else: ?>
     <div class="table-wrap">

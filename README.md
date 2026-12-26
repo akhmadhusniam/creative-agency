@@ -238,6 +238,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - Cek kesiapan production: `php bin/preflight.php`
 - Setiap push menguji skrip deploy di Ubuntu 24.04 lewat GitHub Actions (`tests/server.sh`)
 - Self-check logika keamanan: `php tests/selfcheck.php`
+- Tes alur pesanan ujung ke ujung (database sementara sendiri, butuh MariaDB): `php tests/flow.php`
 
 ---
 

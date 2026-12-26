@@ -218,8 +218,10 @@ class ManagerController
             redirect($back);
         }
 
-        // Notifikasi tugas hanya bila designer-nya berganti, bukan setiap simpan.
-        if ($assignedTo !== (int) $current['assigned_to']) {
+        if ($status === 'cancelled' && $current['status'] !== 'cancelled') {
+            NotificationHelper::orderCancelled($id);
+        } elseif ($assignedTo !== (int) $current['assigned_to']) {
+            // Notifikasi tugas hanya bila designer-nya berganti, bukan setiap simpan.
             NotificationHelper::notify(
                 $assignedTo,
                 'Tugas baru ditugaskan',

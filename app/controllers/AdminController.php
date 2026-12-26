@@ -302,6 +302,9 @@ class AdminController
         }
 
         logAudit('order', $id, 'update', $updates, ['status' => $currentStatus, 'max_revisions' => (int) $current['max_revisions']]);
+        if ($status === 'cancelled' && $currentStatus !== 'cancelled') {
+            NotificationHelper::orderCancelled($id);
+        }
 
         $success = 'Pesanan berhasil diperbarui.';
         // Pesanan yang sudah final tidak bisa direvisi lagi, jadi klien tidak perlu dikabari.
