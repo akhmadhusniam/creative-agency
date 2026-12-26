@@ -46,7 +46,7 @@ Skrip ini memasang paket, firewall, database, HTTPS, dan backup harian, lalu mem
 2. `php bin/owner.php email@anda.com "Nama Anda"`, buka link yang tercetak, buat password, lalu pasang 2FA saat login. Simpan kode pemulihannya.
 3. `/admin/settings`: email, telepon, WhatsApp, alamat (boleh kosong), dan rekening tujuan.
 4. `/admin/users`: buat akun staf. Selama belum ada customer service, pesan kontak masuk ke lonceng owner/admin.
-5. `/admin/portfolio`: periksa tiga karya yang masih draft, lalu publikasikan.
+5. `/admin/portfolio`: periksa enam karya yang masih draft, lalu publikasikan.
 
 ## 4. Periksa sebelum diumumkan
 

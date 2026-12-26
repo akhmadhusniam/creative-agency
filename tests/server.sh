@@ -106,5 +106,5 @@ B=$(sudo find /var/backups/btmd -mindepth 1 -maxdepth 1 -type d | sort | tail -n
 sql "DELETE FROM portfolio"
 sudo sh -c "gzip -dc $B/db.sql.gz | mariadb creative_agency"
 sudo tar -C "$APP" -xzf "$B/files.tar.gz"
-same "$(sql 'SELECT COUNT(*) FROM portfolio')" "3" "backup bisa dipulihkan"
+same "$(sql 'SELECT COUNT(*) FROM portfolio')" "6" "backup bisa dipulihkan"
 same "$(code "https://$D/")" "200 " "situs jalan setelah pemulihan"

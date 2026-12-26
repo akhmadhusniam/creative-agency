@@ -31,7 +31,7 @@ creative-agency/
 │   ├── migrations.sql      # ALTER + tabel audit_logs/notifications + kolom portfolio
 │   ├── seed_dev_staff.sql  # Akun staff contoh, KHUSUS development
 │   ├── seed_sample_content.sql  # 3 portfolio + 3 testimoni contoh (is_sample = 1)
-│   └── seed_portfolio.sql  # 3 portfolio asli, masuk sebagai draft (gambar di public/uploads/portfolio/)
+│   └── seed_portfolio.sql  # 6 portfolio asli, masuk sebagai draft (gambar di public/uploads/portfolio/)
 ├── bin/                    # owner.php (siapkan akun owner), preflight.php (cek kesiapan production)
 ├── deploy/                 # Skrip & panduan VPS: setup server, deploy, backup
 ├── public/                 # Document root (satu-satunya folder publik)
