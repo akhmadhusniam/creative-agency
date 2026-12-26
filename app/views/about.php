@@ -168,7 +168,7 @@ $stats = array_merge(
       <div class="reveal">
         <div class="eyebrow">Cerita Kami</div>
         <h2 class="stitle">Dari kamar kos ke studio.</h2>
-        <p class="ab-lead">BTMD dimulai tahun 2019 di sebuah kamar kos di Jakarta, dengan satu laptop dan satu monitor pinjaman. Niatnya sederhana: UMKM Indonesia juga layak mendapat desain sekelas studio internasional.</p>
+        <p class="ab-lead" data-words>BTMD dimulai tahun 2019 di sebuah kamar kos di Jakarta, dengan satu laptop dan satu monitor pinjaman. Niatnya sederhana: UMKM Indonesia juga layak mendapat desain sekelas studio internasional.</p>
         <div class="ab-cols">
           <p>Sekecil apa pun bisnisnya, identitas visual klien kami rancang dari apa yang mereka jual dan siapa pembelinya.</p>
           <p>Sekarang layanannya mencakup branding, UI/UX, social media, motion, print, serta front end dan back end development. Kliennya datang dari berbagai industri, mulai UMKM sampai brand yang sedang tumbuh.</p>

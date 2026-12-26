@@ -4,7 +4,7 @@
 // shortcut: filter di view setelah LIMIT 6 controller, entri asli di luar 6 teratas tidak ikut; pindah ke SQL bila sampel banyak.
 $publicStats      = site_stats();
 $realProjects     = max(0, (int) $publicStats['projects'] - (int) ($publicStats['sample_projects'] ?? 0));
-$homePortfolio    = array_slice(array_values(array_filter($portfolio, fn($p) => empty($p['is_sample']))), 0, 3);
+$homePortfolio    = array_slice(array_values(array_filter($portfolio, fn($p) => empty($p['is_sample']))), 0, 6);
 $homeTestimonials = array_slice(array_values(array_filter($testimonials, fn($t) => empty($t['is_sample']))), 0, 3);
 
 // Ilustrasi per kategori layanan (public/assets/illustrations/service-*.svg)
@@ -191,6 +191,10 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
   .faq-grid{grid-template-columns:1fr;gap:3rem}
   .faq-side{position:static}
 }
+@media(max-width:1000px){
+  .pf-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1rem;scrollbar-width:thin}
+  .pf-grid .pf-card{flex:0 0 min(82%,380px);scroll-snap-align:start}
+}
 @media(max-width:768px){
   .hero::before{background:none;border-left:1px solid rgba(255,255,255,.07)}
   .hero-desc{padding-bottom:1.5rem !important}
@@ -268,7 +272,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
     <ol class="idx reveal stagger">
       <?php foreach ($capabilities as $i => [$cat, $name, $desc, $tags]): ?>
         <li style="--i:<?= $i ?>">
-          <a class="idx-row" href="<?= APP_URL ?>/services#<?= e($cat) ?>">
+          <a class="idx-row" href="<?= APP_URL ?>/services#<?= e($cat) ?>" data-art="<?= e($artUrl($cat)) ?>">
             <span class="idx-num"><?= sprintf('%02d', $i + 1) ?></span>
             <span class="idx-name"><?= e($name) ?></span>
             <span class="idx-desc"><?= e($desc) ?><span class="idx-tags"><?= e(implode(' · ', $tags)) ?></span></span>
@@ -371,6 +375,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
       <div class="eyebrow">Cara kerja</div>
       <h2 class="stitle">Lima langkah, dari obrolan <span class="serif">sampai rilis</span></h2>
     </div>
+    <div class="proc-lay">
     <ol class="proc-grid reveal stagger">
       <?php
       $steps = [
@@ -388,6 +393,22 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
         </li>
       <?php endforeach; ?>
     </ol>
+      <?php // Adegan dirakit oleh public/js/motion.js; tersembunyi bila animasi tidak aktif. ?>
+      <div class="scene" aria-hidden="true">
+        <div class="sc-bar"><i></i><i></i><i></i><span></span><b>Online</b></div>
+        <div class="sc-view">
+          <div class="sc-l sc-brief"><p>Kami butuh website untuk kedai kopi.</p><p class="me">Siapa pelanggannya, dan apa yang harus mereka lakukan di sana?</p><p>Anak kantoran. Lihat menu, lalu pesan.</p></div>
+          <div class="sc-l sc-doc"><h3>Penawaran</h3><p>Lingkup <b>tertulis</b></p><p>Harga <b>disepakati</b></p><p>Timeline <b>bertanggal</b></p></div>
+          <div class="sc-l sc-pay"><i>✓</i><strong>Pembayaran dikonfirmasi</strong><span>Pengerjaan dimulai</span></div>
+          <div class="sc-l sc-site sc-wire"><?= str_repeat('<div></div>', 6) ?></div>
+          <div class="sc-l sc-site sc-color"><?= str_repeat('<div></div>', 6) ?></div>
+          <div class="sc-l sc-code">&lt;<em>section</em> class="hero"&gt;
+  &lt;<em>h1</em>&gt;Kopi untuk jam sibuk&lt;/<em>h1</em>&gt;
+  &lt;<em>a</em> href="/pesan"&gt;Pesan&lt;/<em>a</em>&gt;
+&lt;/<em>section</em>&gt;</div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -441,7 +462,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
 <!-- ── CTA ────────────────────────────────────────────────── -->
 <section class="cta-big">
   <div class="cta-big-inner reveal">
-    <h2>Punya brief? <span class="serif">Kirim ke kami.</span></h2>
+    <h2 data-words>Punya brief? <span class="serif">Kirim ke kami.</span></h2>
     <div class="cta-big-row">
       <p>Konsultasinya gratis dan tidak mengikat. Dari brief pertama, kami dampingi sampai desain final diserahkan atau website online.</p>
       <div class="cta-big-btns">

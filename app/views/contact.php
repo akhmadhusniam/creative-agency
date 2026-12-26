@@ -56,6 +56,15 @@ $seo = [
 .wa-arrow{margin-left:auto;display:grid;place-items:center;width:40px;height:40px;flex-shrink:0;border-radius:10px;background:var(--accent);color:var(--ink);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
 .wa-card:hover .wa-arrow{transform:rotate(-45deg)}
 
+/* Ringkasan yang tersusun saat formulir diisi */
+.ct-recap{margin:0 0 1.5rem;padding:1.1rem 1.25rem;border-radius:12px;background:var(--ink);color:#fff}
+.ct-recap-k{font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase;color:var(--accent)}
+.ct-recap p{margin:.5rem 0 .9rem;font-family:var(--fh);font-size:1.08rem;font-weight:500;line-height:1.5}
+.ct-recap mark{background:none;color:var(--accent)}
+.ct-recap mark.is-empty{color:#8FA396}
+.ct-recap-bar{height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}
+.ct-recap-bar i{display:block;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:0 50%;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+
 /* Kanan: form sebagai dokumen */
 .contact-form-card{background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;scroll-margin-top:calc(var(--nav-h) + 1rem);box-shadow:0 30px 60px -30px rgba(12,59,43,.25)}
 .ct-doc-bar{display:flex;justify-content:space-between;gap:1rem;padding:.85rem 2.25rem;background:var(--ink);color:#8FA396;font-family:var(--fm);font-size:.64rem;letter-spacing:.05em;text-transform:uppercase}
@@ -519,6 +528,12 @@ $seo = [
         </div>
       </fieldset>
 
+      <div class="ct-recap" id="ct-recap" hidden>
+        <span class="ct-recap-k">Ringkasan brief</span>
+        <p></p>
+        <div class="ct-recap-bar"><i></i></div>
+      </div>
+
       <button type="submit" class="btn-submit" id="btn-submit" data-cta="contact-submit">
         <span id="btn-text" data-busy-hide><?= $isProjectContext ? 'Kirim brief' : 'Kirim pesan' ?></span>
         <span id="btn-loader" data-busy-show hidden>Mengirim...</span>
@@ -592,6 +607,34 @@ if (inquiryRadios.length && subjectGroup && budgetGroup && subjectField && bodyL
   inquiryRadios.forEach(r => r.addEventListener('change', applyInquiryType));
   applyInquiryType();
 }
+
+// ── Ringkasan brief: kalimat tersusun saat formulir diisi ──
+// Elemen dicari ulang tiap kali karena app.js mengganti isi kartu setelah kirim.
+function updateRecap() {
+  const form = document.getElementById('contact-form');
+  const box = document.getElementById('ct-recap');
+  if (!form || !box) return;
+  const type = form.querySelector('[name="inquiry_type"]:checked')?.value;
+  const picked = (name) => { const s = form.elements[name]; return s.value ? s.selectedOptions[0].text : ''; };
+  const p = box.querySelector('p');
+  const part = (text, empty) => { const m = document.createElement('mark'); m.textContent = text || empty; m.className = text ? '' : 'is-empty'; return m; };
+  const name = form.elements.name.value.trim();
+  const email = form.elements.email.validity.valid ? form.elements.email.value.trim() : '';
+  const filled = [name, email, form.elements.body.value.trim()];
+  p.textContent = '';
+  if (type === 'Klien Baru') {
+    const service = picked('subject'), budget = picked('budget');
+    filled.push(service, budget);
+    p.append(part(name, 'Nama Anda'), ' butuh ', part(service, 'layanan …'), ' dengan budget ', part(budget, '…'), '. Balasan dikirim ke ', part(email, 'email Anda'), '.');
+  } else {
+    p.append('Pesan dari ', part(name, 'nama Anda'), '. Balasan dikirim ke ', part(email, 'email Anda'), '.');
+  }
+  box.querySelector('i').style.transform = `scaleX(${filled.filter(Boolean).length / filled.length})`;
+  box.hidden = false;
+}
+document.addEventListener('input', updateRecap);
+document.addEventListener('change', updateRecap);
+updateRecap();
 </script>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>
 <?php require VIEW_PATH . '/partials/nav-script.php'; ?>

@@ -194,6 +194,17 @@ html.js .reveal.visible{opacity:1;transform:translateY(0)}
 @supports (animation-timeline: scroll()){
   .nav::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--accent);transform-origin:0 50%;animation:growX linear both;animation-timeline:scroll(root)}
 }
+/* Transisi antarhalaman (browser tanpa dukungan berpindah seperti biasa) */
+@media(prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .nav{view-transition-name:site-nav}
+  .cs-cover,.is-morph{view-transition-name:case-cover}
+  ::view-transition-old(root){animation:.25s ease both vtOut}
+  ::view-transition-new(root){animation:.45s cubic-bezier(.2,.8,.2,1) both vtIn}
+  ::view-transition-group(case-cover){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes vtOut{to{opacity:0;transform:translateY(-16px)}}
+@keyframes vtIn{from{opacity:0;transform:translateY(24px)}}
 /* Tombol: kilap tipis melintas saat hover */
 .btn-accent,.btn-primary{position:relative;overflow:hidden;isolation:isolate}
 .btn-accent::after,.btn-primary::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s cubic-bezier(.2,.8,.2,1)}

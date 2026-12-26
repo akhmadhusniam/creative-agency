@@ -53,6 +53,15 @@ document.addEventListener('click', function (e) {
   }));
 });
 
+// Sampul karya yang diklik "berubah" menjadi sampul di halaman studi kasus.
+document.addEventListener('click', function (e) {
+  var card = e.target.closest('.p-item, .pf-card');
+  var thumb = card && card.querySelector('.p-thumb, .pf-media');
+  if (!thumb) return;
+  document.querySelectorAll('.is-morph').forEach(function (el) { el.classList.remove('is-morph'); });
+  thumb.classList.add('is-morph');
+});
+
 // Sticky CTA mobile muncul setelah CTA utama di hero tidak lagi terlihat.
 (function () {
   var heroCta = document.querySelector('.hero-actions [data-cta="hero-start-project"]');
@@ -79,3 +88,4 @@ document.addEventListener('click', function (e) {
 })();
 </script>
 <?php require __DIR__ . '/count-up.php'; ?>
+<?php require __DIR__ . '/motion.php'; ?>

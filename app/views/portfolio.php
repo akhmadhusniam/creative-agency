@@ -78,7 +78,8 @@ if ($portfolio) {
 .fbtn-count{font-size:.62rem;color:var(--green)}
 
 /* Daftar kasus: baris zig-zag */
-.pf-list{max-width:var(--container);margin:0 auto;padding:4rem clamp(1rem,4vw,3rem) 6rem;display:flex;flex-direction:column;gap:5rem}
+.pf-list{max-width:var(--container);margin:0 auto;padding:4rem clamp(1rem,4vw,3rem) 6rem}
+.pf-track{display:flex;flex-direction:column;gap:5rem}
 .p-item{display:grid;grid-template-columns:1.25fr 1fr;gap:3.5rem;align-items:center;color:inherit}
 .p-item:nth-child(even){grid-template-columns:1fr 1.25fr}
 .p-item:nth-child(even) .p-thumb{order:2}
@@ -119,7 +120,8 @@ if ($portfolio) {
 @media(max-width:900px){
   .p-item,.p-item:nth-child(even){grid-template-columns:1fr;gap:1.5rem}
   .p-item:nth-child(even) .p-thumb{order:0}
-  .pf-list{gap:3.5rem;padding-top:2.5rem}
+  .pf-list{padding-top:2.5rem}
+  .pf-track{gap:3.5rem}
 }
 @media(max-width:480px){
   .p-facts{grid-template-columns:1fr 1fr}
@@ -178,6 +180,8 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
 
 <!-- DAFTAR STUDI KASUS -->
 <section class="pf-list" id="portfolio-grid">
+  <div>
+  <div class="pf-track">
   <?php
   foreach ($portfolio as $i => $item):
     [$cBg, $cFg] = site_case_cover($item['category_slug'] ?? null);
@@ -217,6 +221,8 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
       </div>
     </a>
   <?php endforeach; ?>
+  </div>
+  </div>
 
   <?php if (!$portfolio): ?>
     <div class="p-empty">
@@ -258,6 +264,7 @@ function filterPortfolio(btn, filterId) {
     item.hidden = !(filterId === 'all' || item.dataset.cat === filterId);
     if (!item.hidden) item.classList.add('visible');
   });
+  document.dispatchEvent(new Event('portfolio:filter'));
 }
 </script>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>
