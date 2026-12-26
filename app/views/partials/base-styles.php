@@ -45,7 +45,7 @@ img{max-width:100%;display:block}
 
 /* LATAR KERTAS — garis 4 kolom (sama dengan hero & footer) + butir halus seperti kertas cetak */
 body{background-image:repeating-linear-gradient(90deg,rgba(12,59,43,.06) 0 1px,transparent 1px 25%),linear-gradient(90deg,transparent calc(100% - 1px),rgba(12,59,43,.06) 0);background-size:min(var(--container),calc(100% - 2 * clamp(1rem,4vw,3rem))) 100%;background-position:center top;background-repeat:repeat-y}
-body::after{content:'';position:fixed;inset:0;z-index:998;pointer-events:none;opacity:.05;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:'';position:fixed;inset:0;z-index:998;pointer-events:none;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 @media(max-width:560px){body{background-image:linear-gradient(90deg,rgba(12,59,43,.06) 1px,transparent 1px)}}
 
 /* NAV — bar ink menyatu dengan hero & footer; tautan bernomor, teks "roll" saat hover */

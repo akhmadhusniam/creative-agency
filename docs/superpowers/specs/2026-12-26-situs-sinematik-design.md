@@ -32,4 +32,5 @@ Teknis:
 
 ## 4. Pengujian (26 Desember 2026, Chrome headless)
 - Lolos: 1920, 1440, 1366x650, 1024, 800, dan 390px; ubah ukuran bolak-balik; roda mouse; jangkar dan tautan ber-hash; fokus keyboard di galeri; filter; accordion; tombol kembali; menu HP; ringkasan brief; "kurangi gerakan"; `tests/selfcheck.php`.
-- Belum: Safari, Firefox, HP sungguhan, dan kelancaran (fps) di perangkat lambat.
+- Lolos: galeri dengan enam karya. Kelancaran dengan CPU diperlambat 4x: median 7 ms, p95 21 ms per frame (setelah `mix-blend-mode` pada butir kertas dihapus; sebelumnya median 14 ms).
+- Belum: Safari, Firefox, dan HP sungguhan.
