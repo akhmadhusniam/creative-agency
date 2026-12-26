@@ -271,27 +271,6 @@
     return undo;
   });
 
-  // ── Tentang: linimasa ──
-  mm.add(DESK, () => {
-    const track = $('.ab-track');
-    if (!track) return;
-    const items = $$('li', track);
-    const year = document.createElement('div');
-    year.className = 'ab-year-big';
-    year.setAttribute('aria-hidden', 'true');
-    track.before(year);
-    track.removeAttribute('tabindex'); // tidak lagi bergulir sendiri
-    const undo = horizontal(track.closest('section'), track.parentElement, track, { onUpdate: (p) => {
-      const i = Math.round(p * (items.length - 1));
-      const y = $('.ab-ty', items[i]).textContent;
-      if (year.textContent !== y) year.textContent = y;
-      setOn(items, i, true);
-    } });
-    const clean = () => { undo?.(); year.remove(); track.tabIndex = 0; };
-    if (!undo) { clean(); return; }
-    return clean;
-  });
-
   // ── Tinggi halaman berubah (accordion, font, formulir): hitung ulang ──
   let h = 0, timer;
   new ResizeObserver(() => {

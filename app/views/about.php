@@ -1,7 +1,7 @@
 <?php
 $seo = [
     'title'       => 'Tentang Kami',
-    'description' => 'BTMD adalah studio desain dan web development di Jakarta, berdiri sejak 2019. Kenali tim, prinsip kerja, dan perjalanan kami.',
+    'description' => 'BTMD adalah studio desain dan web development di Jakarta, berdiri sejak 2019. Kenali tim dan prinsip kerja kami.',
     'canonical'   => APP_URL . '/about',
 ];
 $publicStats  = site_stats();
@@ -19,15 +19,6 @@ $team = [
   ['Sinta Maharani','Lead UI/UX Designer','UI/UX'],
   ['Budi Setiawan','Motion & Multimedia','Motion'],
   ['Reza Aulia','Brand Strategist','Strategy'],
-];
-$milestones = [
-  ['2019','Studio didirikan','Proyek pertamanya logo untuk seorang teman. Selesai dalam semalam, dibayar dengan makan malam.'],
-  ['2020','Klien berbayar pertama','Salah satunya brand kecantikan lokal. Dari proyek itu kami belajar menjaga visual tetap konsisten di semua materi.'],
-  ['2021','Tim bertambah','Desainer UI/UX pertama bergabung, dan studio pindah dari kamar kos ke co-working space.'],
-  ['2022','Fokus UI/UX','Mulai mengerjakan desain produk digital dan menyusun design system internal yang dipakai ulang antarproyek.'],
-  ['2023','Portal proyek','Membangun portal internal untuk mencatat brief, penugasan desainer, dan konfirmasi pembayaran di satu tempat.'],
-  ['2024','Layanan bertambah','Menambahkan layanan Motion & Video serta Print Design, dengan spesialis baru di tiap bidang.'],
-  ['2025+','Sekarang','Layanan kini mencakup front end dan back end development, jadi brand dan website bisa dikerjakan satu tim.'],
 ];
 $industries = ['F&B','Beauty & Skincare','Technology','Property','FMCG','Retail','Healthcare','Education','Professional Services','Hospitality','Fashion','Community'];
 $stats = array_merge(
@@ -97,17 +88,6 @@ $stats = array_merge(
 .ab-member h3{margin-top:1rem;font-family:var(--fh);font-weight:600;font-size:1.1rem;letter-spacing:-.01em}
 .ab-member p{margin-top:.2rem;font-size:.84rem;color:#A9B8AE}
 
-/* Perjalanan: linimasa horizontal dengan snap */
-.ab-hint{font-family:var(--fm);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);justify-self:end}
-.ab-track{list-style:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,300px);overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:1.5rem;scrollbar-width:thin;scrollbar-color:var(--ink) var(--cream-2)}
-.ab-track:focus-visible{outline:3px solid var(--accent2);outline-offset:6px}
-.ab-track li{scroll-snap-align:start;position:relative;padding:2.5rem 2rem 0 0;border-top:1.5px solid var(--ink)}
-.ab-track li::before{content:'';position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);transition:background .25s}
-.ab-track li:hover::before{background:var(--accent)}
-.ab-ty{display:block;font-family:var(--fh);font-weight:700;font-size:2.6rem;letter-spacing:-.02em;line-height:1;color:var(--green)}
-.ab-track h3{margin:1rem 0 .5rem;font-family:var(--fh);font-weight:600;font-size:1.05rem}
-.ab-track p{font-size:.86rem;line-height:1.75;color:var(--muted)}
-
 /* Industri: daftar tipografis */
 .ab-ind{background:var(--cream-2);border-top:1px solid var(--line)}
 .ab-ind-list{font-family:var(--fh);font-weight:600;font-size:clamp(1.6rem,3.8vw,3.1rem);line-height:1.25;letter-spacing:-.015em;color:#9FB0A6}
@@ -126,7 +106,7 @@ $stats = array_merge(
   .ab-hero-foot{grid-template-columns:1fr;gap:1.5rem}
   .ab-down{grid-column:1;padding-left:0}
   .ab-cols,.ab-head{grid-template-columns:1fr}
-  .ab-head .ssub,.ab-hint{justify-self:start}
+  .ab-head .ssub{justify-self:start}
   .ab-stats{grid-auto-flow:row;grid-template-columns:1fr 1fr}
   .ab-stats > div:nth-child(odd){padding-left:0;border-left:0}
   .ab-stats > div:nth-child(n+3){border-top:1px solid var(--line);margin-top:1.5rem}
@@ -225,24 +205,6 @@ $stats = array_merge(
         </li>
       <?php endforeach; ?>
     </ul>
-  </div>
-</section>
-
-<!-- PERJALANAN -->
-<section class="section">
-  <div class="s-inner">
-    <div class="ab-head reveal">
-      <div>
-        <div class="eyebrow">Perjalanan</div>
-        <h2 class="stitle">Perjalanan yang membentuk kami.</h2>
-      </div>
-      <span class="ab-hint">Geser untuk melihat semua →</span>
-    </div>
-    <ol class="ab-track reveal" tabindex="0" aria-label="Linimasa perjalanan BTMD">
-      <?php foreach ($milestones as [$year, $title, $desc]): ?>
-        <li><span class="ab-ty"><?= e($year) ?></span><h3><?= e($title) ?></h3><p><?= e($desc) ?></p></li>
-      <?php endforeach; ?>
-    </ol>
   </div>
 </section>
 

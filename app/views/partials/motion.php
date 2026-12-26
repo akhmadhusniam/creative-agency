@@ -23,14 +23,6 @@ html.lenis,html.lenis body{height:auto}
 .m-bar{position:absolute;left:0;right:0;bottom:2rem;height:2px;background:rgba(12,59,43,.15)}
 .m-bar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 
-.ab-year-big{font-family:var(--fh);font-weight:800;font-size:min(22vw,38svh);line-height:.85;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px var(--ink);margin:0 0 1.5rem;user-select:none}
-.m-hz .ab-head{margin-bottom:1.5rem}
-.m-hz .ab-hint{display:none}
-.ab-track.m-track{overflow:visible;padding-bottom:0}
-.ab-track.m-track li{width:380px;flex:none}
-.ab-track.m-track li::before{transition:background .3s}
-.ab-track.m-track li.is-on::before{background:var(--accent)}
-
 /* Desain + development bertemu */
 .m-duo .duo-grid{overflow:clip}
 .m-duo .duo-plus{transition:none}

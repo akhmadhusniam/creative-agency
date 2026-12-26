@@ -20,7 +20,7 @@ Status fase: 1 Kebutuhan ✔ · 2 Desain ✔ · 3 Implementasi ✔ · 4 Pengujia
 | Studi kasus | Sampul parallax; tangkapan layar tertahan dan berganti mengikuti bab. |
 | Layanan | Empat aturan main bertumpuk. Katalog harga dan pemilih paket tetap diam, karena isinya dibuka-tutup dan dibandingkan. |
 | Detail layanan | Alur kerja pinned dengan garis progres. |
-| Tentang | Linimasa horizontal dengan tahun raksasa. |
+| Tentang | Kalimat pembuka menyala per kata. Linimasa horizontal dihapus 26 Desember 2026 karena isinya bawaan templat. |
 | Kontak | Ringkasan brief tersusun saat formulir diisi. |
 | Semua | Hero parallax, transisi antarhalaman (View Transitions), smooth scroll di desktop. |
 
