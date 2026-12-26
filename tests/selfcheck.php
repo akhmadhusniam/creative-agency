@@ -131,6 +131,7 @@ check(staffChangeError('owner', 1, $des, 'designer', 3) === null, 'ubah divisi t
 check(staffChangeError('owner', 1, $des, 'client', 0) !== null, 'role client tidak bisa dipilih');
 check(staffChangeError('owner', 1, ['id' => 7, 'role' => 'client', 'name' => 'K'], 'designer', 0) !== null, 'akun klien bukan akun staf');
 check(staffFieldsError(['department' => 'Design', 'hire_date' => '2026-01-31']) === null, 'isian staf valid');
+check(staffFieldsError(['department' => str_repeat('a', 50)]) === null && staffFieldsError(['department' => str_repeat('a', 51)]) !== null, 'divisi maksimal 50, sama dengan kolomnya');
 check(staffFieldsError(['hire_date' => '2026-02-31']) !== null, 'tanggal mulai kerja tidak ada ditolak');
 
 // --- Paket layanan ---

@@ -191,8 +191,8 @@ function staffChangeError(string $actorRole, int $actorId, array $target, ?strin
 /** Validasi isian divisi & tanggal mulai kerja staf. */
 function staffFieldsError(array $in): ?string
 {
-    if (mb_strlen((string) ($in['department'] ?? '')) > 100) {
-        return 'Divisi maksimal 100 karakter.';
+    if (mb_strlen((string) ($in['department'] ?? '')) > 50) {
+        return 'Divisi maksimal 50 karakter.';
     }
     $date = (string) ($in['hire_date'] ?? '');
     $parsed = DateTime::createFromFormat('!Y-m-d', $date);

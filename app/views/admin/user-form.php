@@ -37,7 +37,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
     </div>
     <div class="field">
       <label for="department">Divisi</label>
-      <input id="department" name="department" maxlength="100" placeholder="Mis. Design, Operations, Finance" value="<?= e($v('department')) ?>">
+      <input id="department" name="department" maxlength="50" placeholder="Mis. Design, Operations, Finance" value="<?= e($v('department')) ?>">
     </div>
     <div class="field">
       <label for="hire_date">Mulai kerja</label>
