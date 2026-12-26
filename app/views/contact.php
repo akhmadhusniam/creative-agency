@@ -325,7 +325,7 @@ $seo = [
 
         <div class="sent-actions">
           <a href="<?= e(site_wa_url($sentWaText)) ?>" class="btn-submit" target="_blank" rel="noopener" data-cta="contact-sent-wa">
-            Chat via WhatsApp →
+            Chat WhatsApp →
           </a>
           <a href="<?= APP_URL ?>/services" class="sent-secondary" data-cta="contact-sent-services">Lihat layanan</a>
         </div>
@@ -374,18 +374,20 @@ $seo = [
     <?php
     $errors = Session::getFlash('errors', []);
     $old = Session::getFlash('old', []);
-    $requestedSubject = '';
+    // Kategori dari tautan "Minta penawaran" (?category=); nilai di luar peta diabaikan.
+    $subjectMap = [
+        'branding' => 'Branding & Identity',
+        'uiux'     => 'UI/UX Design',
+        'socmed'   => 'Social Media Design',
+        'motion'   => 'Motion & Video',
+        'print'    => 'Print Design',
+        'webdev'   => 'Web Development',
+    ];
+    $requestedCategory = $_GET['category'] ?? '';
+    $requestedSubject = is_string($requestedCategory) ? ($subjectMap[$requestedCategory] ?? '') : '';
     $prefillBody = '';
 
     if ($requestedService) {
-        $subjectMap = [
-            'branding' => 'Branding & Identity',
-            'uiux'     => 'UI/UX Design',
-            'socmed'   => 'Social Media Design',
-            'motion'   => 'Motion & Video',
-            'print'    => 'Print Design',
-            'webdev'   => 'Web Development',
-        ];
         $requestedSubject = $subjectMap[$requestedService['category_slug'] ?? ''] ?? 'Lainnya';
 
         if (empty($old)) {

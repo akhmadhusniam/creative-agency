@@ -80,12 +80,16 @@ function site_wa_url(string $text = ''): string
  * Satu pintu masuk konversi utama: "Mulai Proyek".
  * Semua CTA primer publik diarahkan ke halaman kontak dengan konteks yang relevan.
  */
-function site_start_project_url(?string $serviceSlug = null): string
+function site_start_project_url(?string $serviceSlug = null, string $category = ''): string
 {
     $url = APP_URL . '/contact?intent=project';
 
     if ($serviceSlug !== null && $serviceSlug !== '') {
         $url .= '&service=' . rawurlencode($serviceSlug);
+    }
+
+    if ($category !== '') {
+        $url .= '&category=' . rawurlencode($category);
     }
 
     return $url . '#form-konsultasi';

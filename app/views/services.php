@@ -345,7 +345,7 @@ $seo = [
           <div class="custom-row">
             <span class="pkg-code"><?= $num ?>.—</span>
             <p><b>Belum ada paket tetap</b>Lingkup dan harga disusun dari brief Anda — penawaran tertulis dikirim sebelum pengerjaan.</p>
-            <a href="<?= e(site_start_project_url()) ?>" class="btn btn-outline btn-sm" data-cta="services-custom-<?= e($slug) ?>">Minta penawaran →</a>
+            <a href="<?= e(site_start_project_url(null, $slug)) ?>" class="btn btn-outline btn-sm" data-cta="services-custom-<?= e($slug) ?>">Minta penawaran →</a>
           </div>
         <?php else: ?>
           <div class="ledger-head mono" aria-hidden="true"><span>Paket</span><span>Untuk</span><span>Waktu</span><span>Harga<?= $introPricing ? ' perkenalan' : '' ?></span></div>

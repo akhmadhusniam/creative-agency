@@ -467,7 +467,7 @@ html:not(.js) .proc-step::before,.stagger.visible .proc-step::before{transform:n
       <p>Konsultasinya gratis dan tidak mengikat. Dari brief pertama, kami dampingi sampai desain final diserahkan atau website online.</p>
       <div class="cta-big-btns">
         <a href="<?= e(site_start_project_url()) ?>" class="btn-cta-p" data-cta="home-cta-start">Konsultasi Gratis →</a>
-        <a href="<?= e(site_wa_url('Halo BTMD, saya ingin memulai proyek.')) ?>" class="btn-cta-g" target="_blank" rel="noopener" data-cta="home-cta-wa">Chat via WhatsApp</a>
+        <a href="<?= e(site_wa_url('Halo BTMD, saya ingin memulai proyek.')) ?>" class="btn-cta-g" target="_blank" rel="noopener" data-cta="home-cta-wa">Chat WhatsApp</a>
       </div>
     </div>
   </div>

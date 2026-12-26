@@ -56,7 +56,7 @@ foreach ($orders as $o) {
   <div class="quick">
     <a href="<?= APP_URL ?>/services"><span class="num">01</span>Pesan layanan baru<i>→</i></a>
     <a href="<?= APP_URL ?>/portfolio"><span class="num">02</span>Lihat portfolio<i>→</i></a>
-    <a href="<?= e(site_wa_url('Halo BTMD, saya ingin menanyakan proyek saya.')) ?>" target="_blank" rel="noopener"><span class="num">03</span>Chat via WhatsApp<i>↗</i></a>
+    <a href="<?= e(site_wa_url('Halo BTMD, saya ingin menanyakan proyek saya.')) ?>" target="_blank" rel="noopener"><span class="num">03</span>Chat WhatsApp<i>↗</i></a>
     <a href="<?= APP_URL ?>/dashboard/profile"><span class="num">04</span>Edit profil<i>→</i></a>
   </div>
 </div>

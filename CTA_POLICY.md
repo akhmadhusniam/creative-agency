@@ -11,6 +11,7 @@ Policy ini memastikan semua tombol ajakan action di website konsisten, jelas, da
 5. Prioritaskan CTA utama di area paling terlihat: hero, banner, atau sidebar.
 
 ## Target routing yang disepakati
+- CTA konsultasi selalu dibuat dengan `site_start_project_url()`; isi slug paket atau kategori supaya layanan di formulir sudah terpilih.
 - Halaman kontak umum: `<?= APP_URL ?>/contact`
 - Form konsultasi pada halaman kontak: `<?= APP_URL ?>/contact#form-konsultasi`
 - WhatsApp konsultasi: `site_wa_url(...)`
@@ -54,11 +55,11 @@ Label:
 Digunakan untuk percakapan cepat dan spontan.
 
 Pola:
-- `site_wa_url('Halo Creative Studio, ...')`
+- `site_wa_url('Halo BTMD, ...')`
 
 Label:
-- `💬 Konsultasi via WhatsApp →`
 - `Chat WhatsApp`
+- `Tanya via WhatsApp` (bila konteksnya pertanyaan, misalnya FAQ)
 
 ## Aturan posisi CTA
 
@@ -118,6 +119,8 @@ Semua file PHP yang memuat CTA konsultasi harus mengikuti pola berikut:
 - Jika CTA ke halaman umum: `APP_URL . '/contact'`
 
 ## Audit checklist
+Audit terakhir: 26 Desember 2026, dari HTML yang ter-render di semua halaman publik. Anchor, label, dan tujuan CTA sudah konsisten. Pengecualian: tombol form berulang di beberapa halaman (nav, hero, penutup, bar HP), dan di detail layanan "Minta penawaran" muncul di hero, bar, dan penutup.
+
 Sebelum menutup task UI/landing page, cek:
 - [ ] CTA konsultasi ke halaman kontak punya anchor `#form-konsultasi`
 - [ ] Tidak ada dua CTA form yang seri same action di satu halaman

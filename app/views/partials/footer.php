@@ -23,7 +23,7 @@ $ftEmail = site_setting('site_email');
       <div class="ft-col">
         <h3>Kontak</h3>
         <?php if ($ftEmail): ?><a class="ft-mail ft-link" href="mailto:<?= e($ftEmail) ?>"><?= e($ftEmail) ?></a><?php endif; ?>
-        <a class="ft-link" href="<?= e(site_wa_url()) ?>" target="_blank" rel="noopener">WhatsApp <?= e(site_setting('site_phone')) ?> ↗</a>
+        <a class="ft-link" href="<?= e(site_wa_url()) ?>" target="_blank" rel="noopener" data-cta="footer-wa">WhatsApp <?= e(site_setting('site_phone')) ?> ↗</a>
         <?php if (site_setting('site_address')): ?><address><?= e(site_setting('site_address')) ?></address><?php endif; ?>
       </div>
       <div class="ft-col">
@@ -66,7 +66,7 @@ $ftEmail = site_setting('site_email');
       <span class="ft-social">
         <?php if (site_setting('site_instagram')): ?><a class="ft-link" href="<?= e(site_setting('site_instagram')) ?>" target="_blank" rel="noopener">Instagram ↗</a><?php endif; ?>
         <?php if (site_setting('site_linkedin')): ?><a class="ft-link" href="<?= e(site_setting('site_linkedin')) ?>" target="_blank" rel="noopener">LinkedIn ↗</a><?php endif; ?>
-        <a class="ft-link" href="<?= e(site_wa_url()) ?>" target="_blank" rel="noopener">WhatsApp ↗</a>
+        <a class="ft-link" href="<?= e(site_wa_url()) ?>" target="_blank" rel="noopener" data-cta="footer-bottom-wa">WhatsApp ↗</a>
       </span>
       <a class="ft-top" href="#">Kembali ke atas ↑</a>
     </div>
