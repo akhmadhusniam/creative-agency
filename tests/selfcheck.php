@@ -123,6 +123,12 @@ check(staffChangeError('admin', 9, $adm, null, 0) !== null, 'admin tidak bisa me
 check(staffChangeError('admin', 9, $own, 'owner', 0) !== null, 'admin tidak bisa mengubah owner');
 check(staffChangeError('owner', 1, $des, 'admin', 0) === null, 'owner bisa mengangkat admin');
 check(staffChangeError('admin', 9, $des, 'cs', 0) === null, 'admin bisa memindah staf ke customer service');
+$site = ['site_email' => 'halo@btmd.id', 'site_phone' => '0812', 'site_whatsapp' => '+62 812-3456-7890', 'site_instagram' => ''];
+check(settingsError($site) === null && settingsError([]) === null, 'pengaturan yang benar atau tidak dikirim diterima');
+foreach (['site_email' => 'halo', 'site_whatsapp' => '0812abc34567', 'site_phone' => '', 'site_instagram' => 'https://', 'site_meeting_url' => 'javascript://x.id/%0aalert(1)', 'about_founded' => '3000', 'about_lead' => str_repeat('a', 601)] as $k => $bad) {
+    check(settingsError([$k => $bad] + $site) !== null, "pengaturan $k yang salah ditolak");
+}
+check(settingsError(['about_lead' => str_repeat("a\r\n", 300)]) === null, 'ganti baris dihitung satu karakter');
 check(staffChangeError('owner', 1, $own, 'admin', 0) !== null, 'owner tidak bisa menurunkan role sendiri');
 check(staffChangeError('owner', 1, $own, null, 0) !== null, 'tidak bisa menonaktifkan akun sendiri');
 check(staffChangeError('owner', 1, $des, null, 3) !== null, 'designer dengan pesanan aktif tidak bisa dinonaktifkan');

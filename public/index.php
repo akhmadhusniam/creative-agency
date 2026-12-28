@@ -132,6 +132,7 @@ $routes = [
         '/admin/users/store'        => ['AdminController','storeUser'],
         '/admin/users/{id}/toggle'  => ['AdminController','toggleUserStatus'],
         '/admin/users/{id}/invite'  => ['AdminController','inviteUser'],
+        '/admin/users/{id}/reset-2fa' => ['AdminController','resetTwoFactor'],
         '/admin/settings'           => ['AdminController','updateSettings'],
         '/admin/services/store'       => ['AdminController','storeService'],
         '/admin/services/{id}/update' => ['AdminController','updateService'],

@@ -180,6 +180,8 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
   pemulihan (format `XXXX-XXXX`, sekali pakai).
 - `owner`/`admin` tidak dapat menonaktifkan 2FA; staff lain dapat
   menonaktifkannya dengan konfirmasi password.
+- HP dan kode pemulihan hilang: owner/admin memakai **Reset 2FA** di halaman edit staf; untuk owner
+  sendiri, `php bin/owner.php email "Nama" --reset-2fa` di server. Password lama ikut dimatikan.
 
 > Secret TOTP disimpan di `users.twofa_secret`; kode pemulihan disimpan ter-hash
 > (`bcrypt`) di `users.twofa_recovery`.

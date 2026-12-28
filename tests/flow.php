@@ -84,6 +84,16 @@ function submit(string $who, string $page, string $action, array $fields, ?strin
     return $body;
 }
 
+/** Jalankan skrip CLI dengan environment server uji. */
+function run_cli(array $cmd): string
+{
+    global $tmp, $env;
+    $p = proc_open($cmd, [1 => ['pipe', 'w']], $pipes, $tmp, $env);
+    $out = stream_get_contents($pipes[1]);
+    check(proc_close($p) === 0, basename($cmd[1]) . ' berjalan');
+    return $out;
+}
+
 function login(string $who, string $email, string $home): void
 {
     submit($who, '/login', '/login', ['email' => $email, 'password' => PASSWORD], null);
@@ -332,6 +342,70 @@ foreach ($pages as $who => $paths) {
         check($code === 200 && !preg_match('/<b>(Warning|Notice|Deprecated|Fatal error)<\/b>/', $html), "$who membuka $path tanpa error (HTTP $code)");
     }
 }
+// ── Panel admin: yang disimpan benar-benar tersimpan dan tampil ──
+// Staf: dibuat tanpa password, masuk lewat link undangan, lalu dinonaktifkan.
+$staff = ['name' => 'Sari Staf', 'email' => 'sari@uji.test', 'role' => 'cs', 'department' => 'Layanan', 'hire_date' => '2026-01-05'];
+submit('owner', '/admin/users/create', '/admin/users/store', ['email' => 'cs@uji.test'] + $staff, 'Email sudah terdaftar');
+$html = submit('owner', '/admin/users/create', '/admin/users/store', $staff, 'Link atur password untuk Sari Staf');
+check((bool) preg_match('/reset-password\?token=([a-f0-9]+)/', $html, $m), 'link undangan tampil');
+submit('sari', "/reset-password?token=$m[1]", '/reset-password', ['token' => $m[1], 'password' => PASSWORD, 'password_confirm' => PASSWORD], 'Password berhasil diubah');
+login('sari', 'sari@uji.test', '/admin/orders');
+check(str_ends_with(http('sari2', "/reset-password?token=$m[1]")[1], '/forgot-password'), 'link undangan hanya sekali pakai');
+$sari = (int) $one('SELECT id FROM users WHERE email = "sari@uji.test" AND department = "Layanan" AND hire_date = "2026-01-05"');
+check($sari > 0, 'divisi dan tanggal mulai kerja tersimpan');
+submit('owner', '/admin/users', "/admin/users/$sari/toggle", [], 'Sari Staf dinonaktifkan');
+check(http('sari', '/admin/orders')[0] === 302, 'staf nonaktif langsung keluar');
+submit('sari', '/login', '/login', ['email' => 'sari@uji.test', 'password' => PASSWORD], 'dinonaktifkan');
+submit('owner', '/admin/users', "/admin/users/$sari/toggle", [], 'diaktifkan kembali');
+submit('owner', "/admin/users/$sari/edit", "/admin/users/$sari/update", ['role' => 'finance', 'department' => '', 'hire_date' => ''], 'diperbarui');
+login('sari', 'sari@uji.test', '/finance/dashboard');
+
+// Portfolio: draft tidak bocor, sampul tersimpan, diganti, lalu ikut terhapus.
+$covers = fn() => count(glob("$tmp/public/uploads/portfolio/*"));
+$work3 = ['title' => 'Karya Uji Alur', 'slug' => '', 'description' => 'Sampul untuk pengujian.', 'year' => '2026', 'category_id' => '', 'sort_order' => '1'];
+$cover = fn() => new CURLFile($png, 'image/png', 'sampul.png');
+submit('owner', '/admin/portfolio/create', '/admin/portfolio', ['year' => '26'] + $work3, 'Tahun harus berupa angka');
+submit('owner', '/admin/portfolio/create', '/admin/portfolio', ['duration' => str_repeat('x', 51), 'cover_image' => $cover()] + $work3, 'maksimal 50 karakter');
+file_put_contents("$tmp/palsu.png", '<?php echo 1;');
+submit('owner', '/admin/portfolio/create', '/admin/portfolio', ['cover_image' => new CURLFile("$tmp/palsu.png", 'image/png', 'palsu.png')] + $work3, 'tidak dikenali sebagai gambar');
+check($covers() === 0, 'kiriman yang ditolak tidak meninggalkan file');
+submit('owner', '/admin/portfolio/create', '/admin/portfolio', ['cover_image' => $cover()] + $work3, 'berhasil ditambahkan');
+$pid = (int) $one('SELECT id FROM portfolio WHERE slug = "karya-uji-alur" AND is_published = 0');
+check($pid > 0 && $covers() === 1, 'karya tersimpan sebagai draft beserta sampulnya');
+check(http('tamu', '/portfolio/karya-uji-alur')[0] === 404 && !str_contains(http('tamu', '/portfolio')[2], 'Karya Uji Alur'), 'draft tidak terlihat publik');
+submit('owner', '/admin/portfolio', "/admin/portfolio/$pid/toggle", [], 'dipublikasikan');
+check(str_contains(http('tamu', '/portfolio/karya-uji-alur')[2], 'Karya Uji Alur'), 'karya yang dipublikasikan terbuka untuk umum');
+submit('owner', "/admin/portfolio/$pid/edit", "/admin/portfolio/$pid/update", ['title' => 'Karya Diganti', 'slug' => 'karya-uji-alur', 'is_published' => '1', 'cover_image' => $cover()] + $work3, 'berhasil disimpan');
+check(str_contains(http('tamu', '/portfolio')[2], 'Karya Diganti') && $covers() === 1, 'perubahan tampil dan sampul lama terhapus');
+submit('owner', '/admin/portfolio', "/admin/portfolio/$pid/delete", [], 'berhasil dihapus');
+check(http('tamu', '/portfolio/karya-uji-alur')[0] === 404 && $covers() === 0, 'karya dan sampulnya terhapus');
+
+// Layanan: harga dan isi paket tampil; paket yang disembunyikan tidak kembali tampil karena isian salah.
+$pack = ['category_id' => $one('SELECT MIN(id) FROM service_categories'), 'name' => 'Paket Uji Alur', 'short_desc' => 'Paket untuk pengujian.', 'price_type' => 'fixed',
+    'price' => '1234000', 'delivery_days' => '5', 'sort_order' => '9', 'features' => "Fitur satu\r\nFitur dua", 'is_active' => '1'];
+submit('owner', '/admin/services/create', '/admin/services/store', ['price' => '1.234.000'] + $pack, 'tanpa titik atau koma');
+submit('owner', '/admin/services/create', '/admin/services/store', $pack, 'Layanan ditambahkan');
+$html = http('tamu', '/services/paket-uji-alur')[2];
+check(str_contains($html, '1.234.000') && str_contains($html, 'Fitur dua'), 'harga dan isi paket tampil di halaman publik');
+$sid = (int) $one('SELECT id FROM services WHERE slug = "paket-uji-alur"');
+unset($pack['is_active']);
+$html = submit('owner', "/admin/services/$sid/edit", "/admin/services/$sid/update", ['price' => 'x'] + $pack, 'Harga harus angka bulat');
+check(!preg_match('/name="is_active"[^>]*checked/', $html), 'pilihan "sembunyikan" tidak hilang saat isian lain salah');
+submit('owner', "/admin/services/$sid/edit", "/admin/services/$sid/update", ['price' => '2000000'] + $pack, 'Perubahan layanan disimpan');
+check(http('tamu', '/services/paket-uji-alur')[0] === 404 && (int) $one('SELECT price FROM services WHERE id = ?', [$sid]) === 2000000, 'paket tersembunyi dan harga baru tersimpan');
+
+// Pengaturan: kontak yang salah ditolak tanpa menyimpan sebagian; rekening yang diganti tercatat.
+$set = ['site_name' => 'BTMD', 'site_email' => 'halo@uji.test', 'site_phone' => '0812 1111 2222', 'site_whatsapp' => '0812-1111-2222', 'site_instagram' => 'https://instagram.com/uji', 'payment_info' => 'Bank Uji 123 a.n. BTMD'];
+foreach ([['site_email' => ''], ['site_whatsapp' => ''], ['site_instagram' => 'javascript:alert(1)']] as $bad) {
+    $html = submit('owner', '/admin/settings', '/admin/settings', $bad + ['site_name' => 'Nama Baru'] + $set, null);
+    check(str_contains($html, 'Nama Baru') && !str_contains($html, 'berhasil disimpan'), 'pengaturan ditolak dan isian tidak hilang: ' . key($bad));
+    check(!$one('SELECT COUNT(*) FROM settings WHERE value = "Nama Baru"'), 'tidak ada pengaturan yang tersimpan sebagian');
+}
+submit('owner', '/admin/settings', '/admin/settings', $set, 'Pengaturan berhasil disimpan');
+$html = http('tamu', '/contact')[2];
+check(str_contains($html, 'halo@uji.test') && str_contains($html, 'wa.me/6281211112222'), 'kontak baru tampil di situs');
+check((int) $one('SELECT COUNT(*) FROM audit_logs WHERE action = "update_payment_info"') === 1, 'penggantian rekening tercatat');
+
 // ── 2FA menyala: kode aplikasi, kode pemulihan, dan wajib untuk owner ──
 require "$root/app/helpers/Totp.php";
 start_server('1');
@@ -350,6 +424,25 @@ submit('kode-c', '/login', '/login', $ask, 'Verifikasi Dua Faktor');
 submit('kode-c', '/admin/2fa', '/admin/2fa', ['code' => $codes[1][0]], 'Kode 2FA tidak valid');
 submit('bos', '/login', '/login', ['email' => 'owner@uji.test', 'password' => PASSWORD], 'Aktifkan Verifikasi Dua Faktor');
 check(http('bos', '/admin/dashboard')[0] !== 200, 'owner tidak bisa masuk panel sebelum memasang 2FA');
+
+// HP hilang: owner mereset 2FA. Password lama ikut mati, jadi pencuri password tidak bisa memasang 2FA-nya sendiri.
+$html = submit('owner-2fa', '/login', '/login', ['email' => 'owner@uji.test', 'password' => PASSWORD], null);
+$html = http('owner-2fa', '/admin/2fa/setup')[2];
+preg_match('/class="secret">([A-Z2-7]+)</', $html, $m);
+submit('owner-2fa', '/admin/2fa/setup', '/admin/2fa/setup', ['code' => Totp::code($m[1], intdiv(time(), 30))], null);
+$d2 = $ids['designer2'];
+check(!str_contains(http('owner-2fa', '/admin/users/' . $one('SELECT id FROM users WHERE role = "owner"') . '/edit')[2], '/reset-2fa'), 'owner tidak bisa mereset 2FA sendiri dari panel');
+$html = submit('owner-2fa', "/admin/users/$d2/edit", "/admin/users/$d2/reset-2fa", [], 'Link atur password untuk');
+preg_match('/reset-password\?token=([a-f0-9]+)/', $html, $m);
+check(http('kode-b', '/designer/dashboard')[0] === 302, 'sesi lama keluar setelah 2FA direset');
+submit('kode-d', '/login', '/login', $ask, 'Email atau password salah');
+submit('kode-d', "/reset-password?token=$m[1]", '/reset-password', ['token' => $m[1], 'password' => PASSWORD, 'password_confirm' => PASSWORD], 'Password berhasil diubah');
+login('kode-d', 'designer2@uji.test', '/designer/dashboard');
+$cli = fn(string $arg) => run_cli([PHP_BINARY, "$tmp/bin/owner.php", 'owner@uji.test', 'Uji Owner', ...($arg ? [$arg] : [])]);
+$cli('');
+check((int) $one('SELECT twofa_enabled FROM users WHERE role = "owner"') === 1, 'owner.php biasa tidak menyentuh 2FA');
+$cli('--reset-2fa');
+check((int) $one('SELECT twofa_enabled FROM users WHERE role = "owner"') === 0, 'owner.php --reset-2fa mematikan 2FA lama');
 
 // Lima kali salah mengunci akun, juga untuk password yang benar.
 for ($i = 0; $i < 5; $i++) {

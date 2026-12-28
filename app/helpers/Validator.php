@@ -224,6 +224,44 @@ function staffFieldsError(array $in): ?string
     return null;
 }
 
+/** Validasi pengaturan situs (nilai sudah di-trim); hanya memeriksa isian yang dikirim. */
+function settingsError(array $in): ?string
+{
+    // Dikosongkan = situs kembali menampilkan kontak contoh, jadi wajib diisi.
+    foreach (['site_name' => 'Nama situs', 'site_email' => 'Email', 'site_phone' => 'Telepon', 'site_whatsapp' => 'Nomor WhatsApp'] as $key => $label) {
+        if (($in[$key] ?? 'x') === '') {
+            return "$label wajib diisi.";
+        }
+    }
+    if (isset($in['site_email']) && !filter_var($in['site_email'], FILTER_VALIDATE_EMAIL)) {
+        return 'Email tidak valid.';
+    }
+    if (isset($in['site_whatsapp'])) {
+        $digits = preg_replace('/[\s()+.\-]/', '', $in['site_whatsapp']);
+        if (!ctype_digit($digits) || strlen($digits) < 9 || strlen($digits) > 15) {
+            return 'Nomor WhatsApp harus 9 sampai 15 angka, misalnya 6281234567890.';
+        }
+    }
+    foreach (['site_meeting_url' => 'Link meeting', 'site_instagram' => 'Link Instagram', 'site_linkedin' => 'Link LinkedIn'] as $key => $label) {
+        $url = $in[$key] ?? '';
+        if ($url !== '' && (!preg_match('#^https?://#i', $url) || !filter_var($url, FILTER_VALIDATE_URL))) {
+            return "$label harus berupa alamat lengkap yang diawali https://.";
+        }
+    }
+    $year = $in['about_founded'] ?? '';
+    if ($year !== '' && (!ctype_digit($year) || (int) $year < 1900 || (int) $year > (int) date('Y'))) {
+        return 'Tahun berdiri tidak valid.';
+    }
+    $limits = ['site_name' => 100, 'about_city' => 60, 'about_heading' => 120, 'about_lead' => 600, 'about_team' => 2000, 'payment_info' => 1000];
+    foreach ($limits as $key => $max) {
+        // Browser menghitung ganti baris sebagai satu karakter.
+        if (mb_strlen(str_replace("\r\n", "\n", $in[$key] ?? '')) > $max) {
+            return "Salah satu isian terlalu panjang (maks. $max karakter).";
+        }
+    }
+    return null;
+}
+
 const SERVICE_PRICE_TYPES = ['fixed' => 'Harga tetap', 'starting_from' => 'Mulai dari', 'custom' => 'Sesuai brief (tanpa harga)'];
 
 /** Isian "termasuk dalam paket": satu baris = satu fitur, baris kosong dibuang. */

@@ -538,6 +538,7 @@ class AdminController
             $stmt->execute($data);
         } catch (PDOException $e) {
             error_log('[portfolio.store] ' . $e->getMessage());
+            $this->deletePortfolioCover($data['cover_image']);
             Session::flash('error', 'Portfolio gagal disimpan. Periksa kembali data Anda.');
             Session::flash('old', $_POST);
             redirect(APP_URL . '/admin/portfolio/create');
@@ -637,6 +638,7 @@ class AdminController
             $stmt->execute($data);
         } catch (PDOException $e) {
             error_log('[portfolio.update] ' . $e->getMessage());
+            $this->deletePortfolioCover((string) $upload['path']);
             Session::flash('error', 'Perubahan gagal disimpan. Periksa kembali data Anda.');
             Session::flash('old', $_POST);
             redirect(APP_URL . '/admin/portfolio/' . $id . '/edit');
@@ -771,7 +773,8 @@ class AdminController
     private function portfolioPayload(int $ignoreId = 0): ?array
     {
         $v = new Validator($_POST);
-        $v->required(['title', 'description']);
+        $v->required(['title', 'description'])
+          ->maxLength(['title' => 120, 'client_name' => 100, 'services_used' => 255, 'duration' => 50, 'tags' => 255, 'meta_title' => 160, 'meta_description' => 255]);
         $errors = $v->errors();
 
         $year = null;
@@ -1061,6 +1064,27 @@ class AdminController
     }
 
     /**
+     * Staf kehilangan HP dan kode pemulihan: matikan 2FA-nya sekaligus password lamanya, lalu buat link baru.
+     * Tanpa itu, siapa pun yang tahu password lama bisa memasang 2FA miliknya sendiri.
+     */
+    public function resetTwoFactor(int $id): void
+    {
+        Session::requirePermission('manage_users');
+        verifyCsrf();
+        $user = $this->staffOrBack($id, false);
+        if ($id === (int) Session::userId()) {
+            Session::flash('error', 'Anda tidak dapat mereset 2FA akun sendiri.');
+            redirect(APP_URL . '/admin/users');
+        }
+
+        $this->userModel->clearTwoFactor($id);
+        $this->userModel->update($id, ['password' => '!']);
+        logAudit('user', $id, 'reset_2fa', []);
+        $this->flashInvite($id, $user['name']);
+        redirect(APP_URL . '/admin/users');
+    }
+
+    /**
      * Ambil akun staf dan cek boleh dikelola oleh user ini; kalau tidak, kembali ke daftar.
      * $toggle = cek untuk nonaktif/aktifkan (termasuk pesanan aktif saat menonaktifkan).
      */
@@ -1113,7 +1137,7 @@ class AdminController
     public function settings(): void
     {
         Session::requirePermission('manage_settings');
-        $settings = site_settings();
+        $settings = (Session::getFlash('old') ?? []) + site_settings();
         $title = 'Pengaturan Situs';
         require VIEW_PATH . '/admin/settings.php';
     }
@@ -1133,6 +1157,12 @@ class AdminController
             'site_meeting_url', 'site_instagram', 'site_linkedin', 'payment_info',
             'about_founded', 'about_city', 'about_heading', 'about_lead', 'about_team',
         ];
+        $in = array_map(static fn($v) => is_string($v) ? trim($v) : '', array_intersect_key($_POST, array_flip($allowedKeys)));
+        if ($error = settingsError($in)) {
+            Session::flash('error', $error);
+            Session::flash('old', $in);
+            redirect(APP_URL . '/admin/settings');
+        }
         $oldPaymentInfo = site_setting('payment_info');
 
         $stmt = $this->db->prepare('
@@ -1140,18 +1170,14 @@ class AdminController
             ON DUPLICATE KEY UPDATE `value` = :value2
         ');
 
-        foreach ($allowedKeys as $key) {
-            if (!array_key_exists($key, $_POST)) {
-                continue;
-            }
-            $value = trim($_POST[$key]);
+        foreach ($in as $key => $value) {
             $stmt->execute(['key' => $key, 'value' => $value, 'value2' => $value]);
         }
 
         if (function_exists('logAudit')) {
             logAudit('settings', 0, 'update', ['keys' => $allowedKeys]);
             // Rekening tujuan diganti = uang klien pindah arah; nilai lama & baru harus bisa dilacak.
-            $newPaymentInfo = trim($_POST['payment_info'] ?? $oldPaymentInfo);
+            $newPaymentInfo = $in['payment_info'] ?? $oldPaymentInfo;
             if ($newPaymentInfo !== $oldPaymentInfo) {
                 logAudit('settings', 0, 'update_payment_info', ['payment_info' => $newPaymentInfo], ['payment_info' => $oldPaymentInfo]);
             }

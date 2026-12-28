@@ -14,7 +14,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
       <div class="card-head"><h2>Identitas Situs</h2></div>
       <div class="field">
         <label for="site_name">Nama Situs</label>
-        <input type="text" id="site_name" name="site_name" value="<?= e($settings['site_name']) ?>">
+        <input type="text" id="site_name" name="site_name" required value="<?= e($settings['site_name']) ?>">
       </div>
       <div class="field">
         <label for="site_tagline">Tagline</label>
@@ -27,16 +27,16 @@ require VIEW_PATH . '/partials/admin-nav.php';
       <div class="form-grid">
         <div class="field">
           <label for="site_email">Email</label>
-          <input type="email" id="site_email" name="site_email" value="<?= e($settings['site_email']) ?>">
+          <input type="email" id="site_email" name="site_email" required value="<?= e($settings['site_email']) ?>">
         </div>
         <div class="field">
           <label for="site_phone">Telepon</label>
-          <input type="text" id="site_phone" name="site_phone" value="<?= e($settings['site_phone']) ?>">
+          <input type="text" id="site_phone" name="site_phone" required value="<?= e($settings['site_phone']) ?>">
         </div>
       </div>
       <div class="field">
-        <label for="site_whatsapp">Nomor WhatsApp (format 62xxx, tanpa spasi/strip)</label>
-        <input type="text" id="site_whatsapp" name="site_whatsapp" value="<?= e($settings['site_whatsapp']) ?>">
+        <label for="site_whatsapp">Nomor WhatsApp</label>
+        <input type="text" id="site_whatsapp" name="site_whatsapp" required value="<?= e($settings['site_whatsapp']) ?>">
       </div>
       <div class="field">
         <label for="site_address">Alamat</label>

@@ -95,3 +95,4 @@ sudo tar -C /var/www/btmd -xzf /var/backups/btmd/TANGGAL/files.tar.gz
 
 - Log error: `sudo tail -f /var/log/apache2/btmd-error.log`. Kode referensi di halaman error sama dengan `[req ...]` di log.
 - Owner lupa password dan email tidak jalan: ulangi `php bin/owner.php`.
+- Owner kehilangan HP dan kode pemulihan 2FA: `php bin/owner.php email@anda.com "Nama Anda" --reset-2fa`. Untuk staf lain, owner memakai tombol **Reset 2FA** di `/admin/users`.

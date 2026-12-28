@@ -64,6 +64,14 @@ require VIEW_PATH . '/partials/admin-nav.php';
     <p class="hint">Staf lupa password atau link undangannya kedaluwarsa? Buat link baru lalu kirimkan ke <?= e($user['name']) ?>.</p>
     <div class="form-actions"><span></span><div class="right"><button type="submit" class="btn btn-ghost">Buat link atur password</button></div></div>
   </form>
+  <?php if (!empty($user['twofa_enabled']) && (int) $user['id'] !== (int) Session::userId()): ?>
+    <form method="POST" action="<?= APP_URL ?>/admin/users/<?= (int) $user['id'] ?>/reset-2fa" class="card" onsubmit="return confirm('Reset 2FA? Password lama ikut dimatikan dan semua perangkatnya keluar.')">
+      <?= csrfField() ?>
+      <div class="card-head"><h2>Reset 2FA</h2></div>
+      <p class="hint">Untuk staf yang kehilangan HP dan kode pemulihannya. Pastikan dulu permintaannya benar dari <?= e($user['name']) ?>. Password lama ikut dimatikan, lalu muncul link untuk membuat yang baru.</p>
+      <div class="form-actions"><span></span><div class="right"><button type="submit" class="btn btn-danger">Reset 2FA</button></div></div>
+    </form>
+  <?php endif; ?>
 <?php endif; ?>
 
 </div></main>
