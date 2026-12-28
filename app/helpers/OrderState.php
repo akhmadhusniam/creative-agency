@@ -128,7 +128,7 @@ final class OrderState
                 return null;
             }
 
-            $db->prepare('UPDATE orders SET status = ?, updated_at = NOW() WHERE id = ?')->execute([$target, $id]);
+            $db->prepare('UPDATE orders SET status = ?, review_reminded_at = NULL, updated_at = NOW() WHERE id = ?')->execute([$target, $id]);
             $db->commit();
         } catch (Throwable $e) {
             $db->rollBack();
@@ -148,6 +148,9 @@ final class OrderState
         $set = [];
         foreach (array_keys($columns) as $col) {
             $set[] = "$col = :$col";
+        }
+        if (($columns['status'] ?? $expectedStatus) !== $expectedStatus) {
+            $set[] = 'review_reminded_at = NULL';
         }
         $stmt = $db->prepare('UPDATE orders SET ' . implode(', ', $set) . ', updated_at = NOW() WHERE id = :id AND status = :expected');
         $stmt->execute($columns + ['id' => $id, 'expected' => $expectedStatus]);

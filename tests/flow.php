@@ -124,7 +124,7 @@ foreach (['designer', 'manager', 'finance', 'cs', 'designer2' => 'designer', 'cl
 }
 $notified = fn(int $user, string $title) => (int) $one('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = ?', [$user, $title]) > 0;
 
-foreach (['app', 'config', 'public'] as $dir) {
+foreach (['app', 'bin', 'config', 'public'] as $dir) {
     copy_dir("$root/$dir", "$tmp/$dir");
 }
 mkdir("$tmp/storage");
@@ -245,6 +245,35 @@ foreach (['/finance/dashboard', '/finance/reports'] as $path) {
     check(str_contains(http('finance', $path)[2], 'Rp 1.000.000'), "$path menghitung pendapatan bersih (750.000 + 250.000)");
 }
 check(str_contains(http('manager', '/manager/analytics')[2], 'Rp 1.000.000'), 'analytics manager menghitung pendapatan bersih');
+
+// ── Tugas harian: ingatkan setelah 14 hari, selesaikan 7 hari kemudian ──
+$daily = function () use ($tmp, $env): void {
+    $p = proc_open([PHP_BINARY, '-d', 'sendmail_path=' . (PHP_OS_FAMILY === 'Windows' ? 'more' : 'cat'), "$tmp/bin/daily.php"], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $io, $tmp, $env);
+    $out = stream_get_contents($io[1]) . stream_get_contents($io[2]);
+    check(proc_close($p) === 0 && !str_contains($out, 'PHP '), "bin/daily.php berjalan: $out");
+};
+$review = [];
+foreach (['baru' => 13, 'diam' => 15, 'menjawab' => 15] as $key => $days) {
+    submit('cs', '/admin/orders/create', '/admin/orders/store', $form, 'dibuat. Tagihan menunggu');
+    $review[$key] = (int) $one('SELECT MAX(id) FROM orders');
+    $pdo->exec("UPDATE orders SET status = 'client_review', updated_at = NOW() - INTERVAL $days DAY WHERE id = {$review[$key]}");
+}
+submit('rina', "/dashboard/orders/{$review['menjawab']}", "/orders/{$review['menjawab']}/comments", ['body' => 'Saya cek dulu minggu ini.'], 'Komentar terkirim');
+$pdo->exec('DELETE FROM notifications');
+$reminded = fn(string $key) => (int) $one('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = "Hasil menunggu persetujuan Anda" AND related_entity_id = ?', [$rina, $review[$key]]);
+$daily();
+$daily();
+check($reminded('diam') === 1, 'klien yang diam diingatkan tepat sekali');
+check($reminded('baru') === 0 && $reminded('menjawab') === 0, 'belum 14 hari atau sudah berkomentar: tidak diingatkan');
+check($one('SELECT status FROM orders WHERE id = ?', [$review['diam']]) === 'client_review', 'pesanan belum selesai tepat setelah pengingat');
+$pdo->exec("UPDATE orders SET review_reminded_at = NOW() - INTERVAL 8 DAY WHERE id = {$review['diam']}");
+$daily();
+check($one('SELECT status FROM orders WHERE id = ?', [$review['diam']]) === 'completed' && $notified($rina, 'Pesanan ditandai selesai') && $notified($ids['manager'], 'Pesanan ditandai selesai'),
+    'pesanan selesai 7 hari setelah pengingat, klien dan manager diberi tahu');
+check((int) $one('SELECT COUNT(*) FROM orders WHERE id IN (?, ?) AND status = "client_review"', [$review['baru'], $review['menjawab']]) === 2, 'pesanan lain tetap menunggu klien');
+$pdo->exec("UPDATE orders SET review_reminded_at = NOW() - INTERVAL 8 DAY WHERE id = {$review['baru']}");
+submit('rina', "/dashboard/orders/{$review['baru']}", "/dashboard/orders/{$review['baru']}/review", ['action' => 'revision', 'note' => 'Tolong rapikan jarak hurufnya.'], 'Permintaan revisi terkirim');
+check($one('SELECT review_reminded_at FROM orders WHERE id = ?', [$review['baru']]) === null, 'pengingat diulang dari awal setelah revisi');
 
 // ── Akses: orang luar ditolak, semua halaman staf terbuka ──
 login('client2', 'client2@uji.test', '/dashboard');

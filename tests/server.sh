@@ -78,6 +78,10 @@ ok "web server tidak bisa mengubah kode"
 sudo ufw status | grep 'Apache Full' > "$LOG"
 ok "firewall menyala"
 
+test -s /etc/cron.d/btmd-daily
+sudo -u www-data php bin/daily.php > "$LOG" 2>&1
+ok "tugas harian berjalan sebagai www-data"
+
 php bin/owner.php "bos@$D" "Bos" > "$LOG"
 same "$(code "$(grep -o 'https://.*' "$LOG")")" "200 " "link password owner terbuka"
 

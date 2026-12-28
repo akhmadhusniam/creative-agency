@@ -68,6 +68,10 @@ Urutannya: backup, migrasi database, ambil kode dari `main`, self-check, preflig
 
 **Kembali ke versi lama** (hash-nya dicetak oleh `deploy.sh`): `git reset --hard HASH`. Migrasi hanya menambah kolom dan tabel, jadi kode lama tetap berjalan.
 
+## Tugas harian
+
+Setiap hari pukul 01.00 waktu server (08.00 WIB bila jam server UTC), `bin/daily.php` mengingatkan klien yang belum menanggapi hasil selama 14 hari, lalu menandai pesanannya selesai 7 hari setelah pengingat, sesuai Syarat Layanan. Klien yang menulis komentar tidak diproses otomatis. Catatannya: `journalctl -t btmd-daily`.
+
 ## Backup dan pemulihan
 
 Setiap hari pukul 02.30 ke `/var/backups/btmd/TANGGAL/`, disimpan 14 hari. Isinya database, file upload, dan `.env`.

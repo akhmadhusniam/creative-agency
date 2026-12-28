@@ -148,5 +148,9 @@ install -m 755 "$APP_DIR/deploy/backup.sh" /usr/local/sbin/btmd-backup
 echo "30 2 * * * root /usr/local/sbin/btmd-backup '$APP_DIR' > /dev/null" > /etc/cron.d/btmd-backup
 /usr/local/sbin/btmd-backup "$APP_DIR"
 
+echo "== Tugas harian (pengingat klien)"
+# 01.00 UTC = 08.00 WIB di VPS yang jamnya UTC; hasilnya di journalctl -t btmd-daily.
+echo "0 1 * * * www-data php '$APP_DIR/bin/daily.php' 2>&1 | logger -t btmd-daily" > /etc/cron.d/btmd-daily
+
 echo
 echo "Server siap. Langkah berikutnya ada di deploy/README.md (isi SMTP, akun owner, preflight)."

@@ -62,7 +62,7 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
   <div class="card">
     <div class="card-head"><h2>Menunggu persetujuan klien</h2></div>
     <div class="review">
-      <p>Klien sedang meninjau hasil. Bila klien sudah menyetujui lewat WhatsApp atau telepon, tandai selesai di sini.</p>
+      <p>Klien sedang meninjau hasil. Klien yang diam 14 hari diingatkan otomatis, dan pesanan selesai 7 hari kemudian. Bila klien sudah menyetujui lewat WhatsApp atau telepon, tandai selesai di sini.</p>
       <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="complete">
         <button type="submit" class="btn btn-primary">Tandai selesai</button>
