@@ -20,6 +20,9 @@ function check(bool $ok, string $what): void
     $checks++;
     if (!$ok) {
         fwrite(STDERR, "GAGAL: $what\n" . implode('', array_slice(@file("$tmp/server.log") ?: [], -5)));
+        if (getenv('CI')) {
+            echo "::error::Gagal: $what\n"; // terbaca di ringkasan run tanpa membuka log
+        }
         exit(1); // pembersihan ada di shutdown function
     }
 }
@@ -133,13 +136,15 @@ file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfF
 $free = stream_socket_server('tcp://127.0.0.1:0');
 $port = (int) substr(strrchr(stream_socket_get_name($free, false), ':'), 1);
 fclose($free);
-$env = ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => '0', 'SMTP_HOST' => ''] + getenv();
+$env = ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => '0', 'SMTP_HOST' => ''] + getenv()
+    + ['DB_HOST' => '127.0.0.1']; // bukan localhost: di Linux itu socket, yang tidak ada bila MariaDB di container
 $sendmail = PHP_OS_FAMILY === 'Windows' ? 'more' : 'cat'; // email dibaca dari storage/mail-log, tidak dikirim
 $server = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
     [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']], $pipes, $tmp, $env);
 for ($i = 0; $i < 50 && http('tamu', '/')[0] !== 200; $i++) {
     usleep(100000);
 }
+check(http('tamu', '/')[0] === 200, 'situs uji menyala dan tersambung ke database');
 
 // ── Pesan masuk → pesanan ──────────────────────────────────
 submit('tamu', '/contact', '/contact', ['name' => 'Rina Uji', 'email' => 'rina@uji.test', 'subject' => 'Logo kedai', 'body' => 'Butuh logo untuk kedai kopi.'], null);
