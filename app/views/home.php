@@ -219,7 +219,8 @@ $workBy = fn(array $p): string => implode(', ', array_filter([$p['client_name'] 
 $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['slug']);
 ?>
 <!-- ── HERO ──────────────────────────────────────────────── -->
-<section class="hero" id="main">
+<main id="main">
+<section class="hero">
   <canvas class="hero-shader" aria-hidden="true"></canvas>
   <?php // Hiasan: tiap simbol bergeser mengikuti kursor dengan kedalaman berbeda (public/js/motion.js). [bentuk, kiri, atas, ukuran, kedalaman]
   $floaters = [
@@ -461,6 +462,8 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
     </div>
   </div>
 </section>
+
+</main>
 
 <?php require VIEW_PATH . '/partials/footer.php'; ?>
 

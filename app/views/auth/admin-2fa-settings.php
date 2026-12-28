@@ -9,7 +9,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?> — <?= e(APP_NAME) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<?php require VIEW_PATH . '/partials/fonts.php'; ?>
 <style>
 :root{--ink:#0C3B2B;--paper:#FBFBF8;--line:#DFE3DE;--green:#17744F;--accent:#9DF5B4;--muted:#50605A;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -44,7 +44,7 @@ input:focus{border-color:var(--green);outline:3px solid var(--green);outline-off
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <a href="<?= APP_URL ?>/" class="auth-logo">btmd<span>.</span></a>
   <div class="card">
     <h1>Keamanan Akun</h1>
@@ -84,6 +84,6 @@ input:focus{border-color:var(--green);outline:3px solid var(--green);outline-off
 
     <p class="footer"><a href="<?= $dashboardUrl ?>">← Kembali ke dashboard</a></p>
   </div>
-</div>
+</main>
 </body>
 </html>

@@ -406,6 +406,14 @@ $html = http('tamu', '/contact')[2];
 check(str_contains($html, 'halo@uji.test') && str_contains($html, 'wa.me/6281211112222'), 'kontak baru tampil di situs');
 check((int) $one('SELECT COUNT(*) FROM audit_logs WHERE action = "update_payment_info"') === 1, 'penggantian rekening tercatat');
 
+// ── Halaman publik: satu <main>, dan tidak ada file dari server lain ──
+foreach (['/', '/services', '/services/' . $one('SELECT slug FROM services WHERE is_active = 1 LIMIT 1'), '/portfolio', '/about', '/contact', '/terms', '/privacy', '/login', '/register', '/forgot-password', '/tidak-ada'] as $path) {
+    $html = http('pengunjung', $path)[2];
+    check(preg_match_all('/<main[ >]/', $html) === 1 && substr_count($html, '</main>') === 1, "$path punya satu <main>");
+    check(!preg_match('#<(?:script|img|iframe)[^>]+src="(?:https?:)?//(?!127\.0\.0\.1)|<link[^>]+rel="(?:stylesheet|preload|preconnect)"[^>]+href="(?:https?:)?//(?!127\.0\.0\.1)#', $html), "$path tidak memuat file dari server lain");
+}
+check(http('tamu', '/fonts/bricolage-v10-latin.woff2')[0] === 200 && http('tamu', '/fonts/instrument-v4-latin.woff2')[0] === 200, 'file huruf tersedia');
+
 // ── 2FA menyala: kode aplikasi, kode pemulihan, dan wajib untuk owner ──
 require "$root/app/helpers/Totp.php";
 start_server('1');

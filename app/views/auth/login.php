@@ -10,7 +10,7 @@ $success = Session::getFlash('success');
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?> — <?= e(APP_NAME) ?></title>
 <meta name="description" content="Masuk ke portal klien BTMD untuk memantau proyek, pesanan, dan komunikasi desain Anda.">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<?php require VIEW_PATH . '/partials/fonts.php'; ?>
 <style>
 :root{
   --ink:#0C3B2B; --paper:#FBFBF8; --cream:#D5DCD6; --cream-2:#F0F4F0; --green:#17744F;

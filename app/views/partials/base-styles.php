@@ -7,9 +7,7 @@ if (!('IntersectionObserver' in window)) {
   document.documentElement.classList.remove('js');
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<?php require VIEW_PATH . '/partials/fonts.php'; ?>
 <style>
 :root {
   --ink:    #0C3B2B; --ink-2: #072A1E; --ink-soft:#165A41; --paper: #FBFBF8; --cream: #D5DCD6;

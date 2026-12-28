@@ -9,7 +9,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?> — <?= e(APP_NAME) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<?php require VIEW_PATH . '/partials/fonts.php'; ?>
 <style>
 :root{--ink:#0C3B2B;--paper:#FBFBF8;--line:#DFE3DE;--green:#17744F;--cream:#E4E9E5;--accent:#9DF5B4;--muted:#50605A;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -42,7 +42,7 @@ body{font-family:var(--ff-body);background:var(--paper);color:var(--ink);min-hei
 </style>
 </head>
 <body>
-<div class="wrap">
+<main class="wrap">
   <a href="<?= APP_URL ?>/" class="auth-logo">btmd<span>.</span></a>
   <div class="card">
     <h1>Aktifkan Verifikasi Dua Faktor</h1>
@@ -91,7 +91,7 @@ body{font-family:var(--ff-body);background:var(--paper);color:var(--ink);min-hei
 
     <p class="footer"><a href="<?= APP_URL ?>/login">Batal &amp; kembali ke login</a></p>
   </div>
-</div>
+</main>
 <script src="<?= APP_URL ?>/js/qrcode.min.js"></script>
 <script>
 (function () {

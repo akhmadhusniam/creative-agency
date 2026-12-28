@@ -31,7 +31,7 @@ p{font-size:.95rem;color:var(--muted);line-height:1.8;margin-bottom:2.25rem;max-
 <body>
 <div class="bg-num" aria-hidden="true"><?= $status ?></div>
 <a href="<?= APP_URL ?>/" class="nav-logo err-logo" aria-label="BTMD — beranda">btmd<span>.</span></a>
-<div class="content">
+<main class="content">
   <div class="label"><span class="label-line"></span>Error <?= $status ?><span class="label-line"></span></div>
   <h1><?= e($heading) ?></h1>
   <p><?= e($message) ?></p>
@@ -54,6 +54,6 @@ p{font-size:.95rem;color:var(--muted);line-height:1.8;margin-bottom:2.25rem;max-
     <a href="<?= APP_URL ?>/portfolio">Portfolio</a>
     <a href="<?= APP_URL ?>/contact">Kontak</a>
   </div>
-</div>
+</main>
 </body>
 </html>

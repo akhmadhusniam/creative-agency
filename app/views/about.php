@@ -128,7 +128,8 @@ $stats = array_merge(
 <?php $activeNav = 'about'; require VIEW_PATH . '/partials/nav.php'; ?>
 
 <!-- HERO -->
-<section class="page-hero ab-hero" id="main">
+<main id="main">
+<section class="page-hero ab-hero">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
@@ -244,6 +245,8 @@ $stats = array_merge(
     </div>
   </div>
 </section>
+
+</main>
 
 <?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>

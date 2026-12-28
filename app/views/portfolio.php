@@ -138,7 +138,8 @@ $years = array_filter(array_map('intval', array_column($portfolio, 'year')));
 $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min($years) . '–' . max($years)) : '—';
 ?>
 <!-- HERO -->
-<section class="page-hero pf-hero" id="main">
+<main id="main">
+<section class="page-hero pf-hero">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
@@ -248,6 +249,8 @@ $yearRange = $years ? (min($years) === max($years) ? (string) min($years) : min(
     </div>
   </div>
 </section>
+
+</main>
 
 <?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 

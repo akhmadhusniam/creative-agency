@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= e($title) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<?php require VIEW_PATH . '/partials/fonts.php'; ?>
 <style>
 :root {--ink:#0C3B2B;--paper:#FBFBF8;--cream:#D5DCD6;--accent:#9DF5B4;--green:#17744F;--muted:#50605A;--white:#FFFFFF;--ff-head:'Bricolage Grotesque','Instrument Sans',sans-serif;--ff-body:'Instrument Sans',sans-serif;}
 *,*::before,*::after {box-sizing:border-box;margin:0;padding:0;}
@@ -34,7 +34,7 @@ input[type="password"]:focus {outline:none;border-color:var(--green);box-shadow:
 </head>
 <body>
 
-<div class="container">
+<main class="container">
   <div class="logo">btmd<span>.</span></div>
 
   <div class="card">
@@ -71,7 +71,7 @@ input[type="password"]:focus {outline:none;border-color:var(--green);box-shadow:
       <a href="<?= APP_URL ?>/login">← Kembali ke Login</a>
     </div>
   </div>
-</div>
+</main>
 
 </body>
 </html>

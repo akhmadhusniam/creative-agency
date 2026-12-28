@@ -172,7 +172,8 @@ $seo = [
 <?php $activeNav = 'contact'; require VIEW_PATH . '/partials/nav.php'; ?>
 
 <!-- HERO -->
-<section class="page-hero ct-hero" id="main">
+<main id="main">
+<section class="page-hero ct-hero">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
@@ -569,6 +570,8 @@ $seo = [
     </div>
   </div>
 </section>
+
+</main>
 
 <?php require VIEW_PATH . '/partials/footer.php'; ?>
 

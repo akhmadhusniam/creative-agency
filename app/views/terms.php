@@ -30,7 +30,8 @@ $seo = [
 
 <?php $activeNav = ''; require VIEW_PATH . '/partials/nav.php'; ?>
 
-<section class="page-hero" id="main">
+<main id="main">
+<section class="page-hero">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
@@ -93,6 +94,8 @@ $seo = [
     </div>
   </div>
 </section>
+
+</main>
 
 <?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 <?php require VIEW_PATH . '/partials/nav-script.php'; ?>

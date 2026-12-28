@@ -31,7 +31,8 @@ $seo = [
 
 <?php $activeNav = ''; require VIEW_PATH . '/partials/nav.php'; ?>
 
-<section class="page-hero" id="main">
+<main id="main">
+<section class="page-hero">
   <div class="s-inner">
     <div class="breadcrumb">
       <a href="<?= APP_URL ?>/">Beranda</a>
@@ -39,7 +40,7 @@ $seo = [
       <span>Kebijakan Privasi</span>
     </div>
     <h1>Kebijakan Privasi</h1>
-    <p>Berlaku sejak 16 Desember 2026.</p>
+    <p>Berlaku sejak 28 Desember 2026.</p>
   </div>
 </section>
 
@@ -63,7 +64,6 @@ $seo = [
       <ul>
         <li>Penyedia server, tempat data dan cadangannya disimpan.</li>
         <li>Penyedia layanan email, untuk mengirim verifikasi akun dan kabar pesanan.</li>
-        <li>Google Fonts. Browser Anda mengambil huruf dari server Google, sehingga Google menerima alamat IP Anda.</li>
         <li>WhatsApp dan Google Maps, hanya bila Anda membuka tautannya.</li>
       </ul>
       <p>Data juga bisa kami serahkan bila diwajibkan oleh hukum.</p>
@@ -83,6 +83,8 @@ $seo = [
     </div>
   </div>
 </section>
+
+</main>
 
 <?php $hideFooterCta = true; require VIEW_PATH . '/partials/footer.php'; ?>
 <?php require VIEW_PATH . '/partials/nav-script.php'; ?>
