@@ -18,7 +18,7 @@ Status fase: 1 Kebutuhan ✔ · 2 Desain ✔ · 3 Implementasi ✔ · 4 Pengujia
 | Beranda | Proses pinned: satu layar website dirakit dari brief sampai tayang. Karya bergerak horizontal. Kolom desain dan development bertemu. Judul penutup menyala per kata. Pratinjau ilustrasi mengikuti kursor di daftar layanan. |
 | Portfolio | Galeri horizontal. |
 | Studi kasus | Sampul parallax; tangkapan layar tertahan dan berganti mengikuti bab. |
-| Layanan | Empat aturan main bertumpuk. Katalog harga dan pemilih paket tetap diam, karena isinya dibuka-tutup dan dibandingkan. |
+| Layanan | Aturan main, katalog harga, dan pemilih paket tetap diam, karena isinya dibaca, dibuka-tutup, dan dibandingkan. |
 | Detail layanan | Alur kerja pinned dengan garis progres. |
 | Tentang | Kalimat pembuka menyala per kata. Linimasa horizontal dihapus 26 Desember 2026 karena isinya bawaan templat. |
 | Kontak | Ringkasan brief tersusun saat formulir diisi. |
@@ -41,7 +41,11 @@ Menggantikan rancangan beranda di atas. Referensi: Significa (karya di layar per
 - **Urutan:** hero, karya, layanan dan harga mulai, proses, janji kerja, testimoni (bila ada), FAQ, ajakan.
 - **Hero:** di kiri nilai utama (satu tim dari logo sampai website), alasan, tombol, lalu konsultasi gratis dan harga mulai; di kanan animasi logo rekaan yang digambar, diwarnai, lalu dipakai di tas, kartu nama, dan aplikasi (sengaja tidak menyerupai halaman web supaya tidak mirip hero itu sendiri), berjalan sendiri dan berulang, tanpa tombol jeda atas permintaan pemilik (yang memakai "kurangi gerakan" melihat adegan akhirnya). Tidak menampilkan proyek, atas pilihan pemilik. Di HP jadi satu kolom.
 - **Adegan:** kartu karya bertumpuk; proses "brief sampai online" tetap.
-- **Dihapus:** hero teks saja, galeri horizontal beranda, panel desain + development, label hias dan nomor.
+- **Latar hero:** kabut hijau muda yang mengalir pelan dan condong ke kursor (WebGL, `public/js/hero-shader.js`); berhenti saat tidak terlihat, satu frame diam bila "kurangi gerakan", latar polos bila WebGL tidak ada.
+- **Simbol di hero:** tujuh simbol garis kecil di ruang kosong hero bergeser tipis mengikuti kursor dengan kedalaman berbeda (desktop saja; diam bila "kurangi gerakan").
+- **Label dan judul bagian:** tiap bagian punya label pendek berwarna di atas judul, dan kata kunci judulnya memakai warna yang sama. Warnanya bergantian: hijau `#17744F`, oranye `#B8401C`, kuning tua `#8A5A00` (kelas `tone-*` di `partials/base-styles.php`), atas permintaan pemilik.
+- **Layanan, aturan main:** daftar ringkas enam ketentuan dari Syarat Layanan dengan tautan ke `/terms`; menggantikan kartu bertumpuk yang terlalu panjang digulir.
+- **Dihapus:** hero teks saja, galeri horizontal beranda, panel desain + development, nomor hias.
 - **Bukti:** hanya karya asli dan harga dari database. Tidak ada logo klien, angka, atau testimoni karangan.
 - **Isi:** karya diambil dari yang unggulan dan tayang, menurut urutan di `/admin/portfolio`. Empat pertama tampil di bawah hero.
 

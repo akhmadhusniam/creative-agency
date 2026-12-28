@@ -81,7 +81,11 @@ img{max-width:100%;display:block}
 /* SHARED SECTION */
 .section{padding:6rem clamp(1rem,4vw,3rem)}
 .s-inner{max-width:1200px;margin:0 auto}
-.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--fm);font-size:.82rem;font-weight:500;color:var(--green);margin-bottom:1rem}
+.eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-family:var(--fm);font-size:.88rem;font-weight:600;color:var(--tone,var(--green));margin-bottom:1rem}
+/* Warna label dan kata kunci judul, bergantian per bagian; versi gelap dari oranye & kuning di ilustrasi hero. */
+.tone-coral{--tone:#B8401C}
+.tone-amber{--tone:#8A5A00}
+h2 em{font-style:normal;color:var(--tone,var(--green))}
 .eyebrow-line{display:none}
 h2.stitle{font-family:var(--fh);font-weight:800;font-size:clamp(1.9rem,3.6vw,2.8rem);letter-spacing:-.01em;line-height:1.1;margin-bottom:.75rem}
 .ssub{color:var(--muted);font-size:.95rem;max-width:52ch;line-height:1.8}

@@ -86,7 +86,6 @@ $stats = array_merge(
 .ab-team{background:var(--cream-2);color:var(--ink)}
 .ab-team .stitle{color:var(--ink)}
 .ab-team .ssub{color:var(--muted)}
-.ab-team .eyebrow{color:var(--green)}
 .ab-team-grid{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
 .ab-ph{position:relative;aspect-ratio:4/5;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center;background:var(--white);transition:border-color .3s}
 .ab-ini{font-family:var(--fh);font-weight:800;font-size:clamp(4rem,8vw,6.5rem);letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1.5px rgba(26,127,87,.55);transition:color .45s,-webkit-text-stroke-color .45s,transform .6s cubic-bezier(.2,.8,.2,1)}
@@ -177,12 +176,12 @@ $stats = array_merge(
 </section>
 
 <!-- PRINSIP -->
-<section class="section" style="padding-top:2rem">
+<section class="section tone-amber" style="padding-top:2rem">
   <div class="s-inner">
     <div class="ab-head reveal">
       <div>
         <div class="eyebrow">Nilai Kami</div>
-        <h2 class="stitle">Cara kami mengambil keputusan.</h2>
+        <h2 class="stitle">Cara kami <em>mengambil keputusan.</em></h2>
       </div>
       <p class="ssub">Enam hal yang kami pegang dari brief pertama sampai file terakhir diserahkan.</p>
     </div>
@@ -196,12 +195,12 @@ $stats = array_merge(
 
 <?php if ($team): ?>
 <!-- TIM -->
-<section class="section ab-team">
+<section class="section ab-team tone-coral">
   <div class="s-inner">
     <div class="ab-head reveal">
       <div>
         <div class="eyebrow">Tim Kami</div>
-        <h2 class="stitle">Yang mengerjakan proyek Anda.</h2>
+        <h2 class="stitle">Yang <em>mengerjakan proyek Anda.</em></h2>
       </div>
       <p class="ssub">Orang yang akan Anda temui selama proyek berjalan.</p>
     </div>

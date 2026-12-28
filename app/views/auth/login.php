@@ -43,7 +43,7 @@ a{color:inherit;}
 .form-side{display:flex;align-items:center;justify-content:center;padding:3rem clamp(1.5rem,4vw,4rem);}
 .form-wrap{width:100%;max-width:400px;}
 .form-head{margin-bottom:2rem;}
-.form-head .eyebrow{font-size:.82rem;font-weight:500;color:var(--muted);margin-bottom:.6rem;}
+.form-head .eyebrow{font-size:.88rem;font-weight:600;color:var(--green);margin-bottom:.6rem;}
 .form-head h1{font-family:var(--fh);font-weight:800;font-size:2rem;letter-spacing:-.005em;margin-bottom:.5rem;}
 .form-head p{color:var(--muted);font-size:.9rem;line-height:1.6;}
 

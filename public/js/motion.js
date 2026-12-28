@@ -111,6 +111,26 @@
     return () => { Object.entries(on).forEach(([k, f]) => list.removeEventListener(k, f)); img.remove(); };
   });
 
+  // ── Beranda: simbol di hero mengikuti kursor, tiap simbol beda kedalaman ──
+  mm.add(DESK + ' and (hover: hover)', () => {
+    const sec = $('.hero');
+    if (!sec) return;
+    const items = $$('.hero-float [data-depth]', sec).map((el) => ({
+      depth: el.dataset.depth * 12,
+      x: gsap.quickTo(el, 'x', { duration: 0.9, ease: 'power3' }),
+      y: gsap.quickTo(el, 'y', { duration: 0.9, ease: 'power3' }),
+    }));
+    const to = (px, py) => items.forEach((i) => { i.x(px * i.depth); i.y(py * i.depth); });
+    const move = (e) => {
+      const r = sec.getBoundingClientRect();
+      to((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+    };
+    const leave = () => to(0, 0);
+    sec.addEventListener('pointermove', move);
+    sec.addEventListener('pointerleave', leave);
+    return () => { sec.removeEventListener('pointermove', move); sec.removeEventListener('pointerleave', leave); };
+  });
+
   // ── Beranda: karya bertumpuk, latar mengikuti warna sampul ──
   mm.add(DESK, () => {
     const list = $('.cases');
@@ -217,18 +237,6 @@
     setOn(shots, 0);
     chaps.forEach((c, i) => ScrollTrigger.create({ trigger: c, start: 'top 55%', end: 'bottom 55%', onToggle: (s) => s.isActive && setOn(shots, i) }));
     return () => { body.classList.remove('m-split'); box.remove(); };
-  });
-
-  // ── Layanan: aturan main bertumpuk ──
-  mm.add(DESK, () => {
-    const sec = $('.rules');
-    if (!sec) return;
-    const cards = $$('li', sec);
-    sec.classList.add('m-stack');
-    cards.forEach((c, i) => c.style.setProperty('--n', i));
-    gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: $('ol', sec), start: 'top 30%', end: 'bottom 80%', scrub: true } })
-      .to(cards.slice(0, -1), { scale: (i) => 1 - (cards.length - 1 - i) * 0.03, stagger: 0.3 });
-    return () => sec.classList.remove('m-stack');
   });
 
   // ── Detail layanan: alur kerja ──

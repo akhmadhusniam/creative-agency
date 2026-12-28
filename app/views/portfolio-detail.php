@@ -285,7 +285,7 @@ $others = array_slice($related, 1);
   <section class="cs-cta reveal">
     <div class="cs-cta-in">
       <div>
-        <h2>Punya proyek serupa?</h2>
+        <h2>Punya <em>proyek serupa?</em></h2>
         <p>Ceritakan kebutuhan Anda. Kami balas dengan langkah kerja, perkiraan waktu, dan kisaran biaya, tanpa ikatan.</p>
       </div>
       <div class="cs-cta-btns">

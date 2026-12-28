@@ -19,15 +19,6 @@ html.lenis,html.lenis body{height:auto}
 .m-bar{position:absolute;left:0;right:0;bottom:2rem;height:2px;background:rgba(12,59,43,.15)}
 .m-bar i{display:block;height:100%;background:var(--ink);transform:scaleX(0);transform-origin:0 50%}
 
-/* Aturan main bertumpuk */
-.m-stack .wrap{display:grid;grid-template-rows:auto 1fr;grid-template-columns:1fr 1.1fr;column-gap:4rem}
-.m-stack h2{grid-column:1;position:sticky;top:calc(var(--nav-h) + 5rem);align-self:start}
-.m-stack ol{grid-column:2;grid-row:1/3;display:block;margin:0;border:0}
-.m-stack li{position:sticky;top:calc(var(--nav-h) + 5rem + var(--n) * 1rem);min-height:260px;margin-bottom:22vh;padding:2rem;border:1px solid var(--line);border-radius:20px;background:var(--white);transform-origin:50% 0}
-.m-stack li:last-child{margin-bottom:0}
-.m-stack li b{font-size:clamp(1.5rem,2.4vw,2.1rem);margin:3rem 0 .75rem}
-.m-stack li p{font-size:.98rem;max-width:44ch}
-
 /* Alur kerja pinned */
 .m-flow .flow::after{content:'';position:absolute;left:0;right:0;top:2.1rem;height:2px;background:var(--green);transform:scaleX(var(--p,0));transform-origin:0 50%}
 .m-flow .flow li{transition:opacity .4s}
@@ -110,7 +101,8 @@ html.js .m-proc .proc-grid .proc-step.is-on{opacity:1}
   html.js .m-proc .proc-grid .proc-step{position:absolute;inset:0;opacity:0;align-content:start}
   .m-proc .proc-step::before{background:none}
   .m-proc .proc-d{max-height:none}
-  .sc-view{height:min(20rem,calc(100svh - 29rem))}
+  .m-proc .eyebrow{margin-bottom:.35rem}
+  .sc-view{height:min(20rem,calc(100svh - 31rem))}
   .sc-brief p{font-size:.82rem;max-width:88%}
   .sc-code{width:74%;font-size:.6rem}
 }

@@ -552,11 +552,11 @@ $seo = [
 </div><!-- /.contact-layout -->
 
 <!-- FAQ -->
-<section class="section ct-faq">
+<section class="section ct-faq tone-amber">
   <div class="s-inner ct-faq-grid">
     <div class="reveal">
       <div class="eyebrow">Pertanyaan Umum</div>
-      <h2 class="stitle">Sebelum menghubungi kami.</h2>
+      <h2 class="stitle">Sebelum <em>menghubungi kami.</em></h2>
       <p class="ssub">Pertanyaan lain bisa langsung ditulis di formulir di atas, sekecil apa pun.</p>
     </div>
     <div class="ct-faq-list reveal">

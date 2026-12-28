@@ -52,8 +52,12 @@ html.js .stagger > *{opacity:0;transform:translateY(18px);transition:opacity .55
 html.js .stagger.visible > *{opacity:1;transform:none}
 
 /* ── HERO: teks, lalu ilustrasi sketsa ke hasil jadi ─────────── */
-.hero{padding:clamp(1.5rem,5vh,3rem) var(--edge) 5rem;overflow:clip}
-.hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3.5rem;align-items:center}
+.hero{padding:clamp(1.5rem,5vh,3rem) var(--edge) 5rem;position:relative;overflow:clip}
+.hero-shader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 72%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 72%,transparent)}
+.hero-float{position:absolute;inset:0;pointer-events:none;color:var(--green)}
+.hero-float svg{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);fill:none;stroke:currentColor;stroke-width:1.25;stroke-linejoin:round;opacity:.35}
+@media(max-width:1000px){.hero-float{display:none}}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:3.5rem;align-items:center}
 .hero h1{max-width:14ch;font-weight:600;font-size:clamp(2.7rem,5vw,4.4rem);line-height:1.02;letter-spacing:-.03em}
 /* Tiap kata naik dari balik garisnya; padding menjaga ekor huruf g/p tidak terpotong */
 .hw{display:inline-block;overflow:clip;padding-bottom:.16em;margin-bottom:-.16em;vertical-align:top}
@@ -216,6 +220,22 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 ?>
 <!-- ── HERO ──────────────────────────────────────────────── -->
 <section class="hero" id="main">
+  <canvas class="hero-shader" aria-hidden="true"></canvas>
+  <?php // Hiasan: tiap simbol bergeser mengikuti kursor dengan kedalaman berbeda (public/js/motion.js). [bentuk, kiri, atas, ukuran, kedalaman]
+  $floaters = [
+      ['<path d="M12 2 22 12 12 22 2 12Z"/><path d="M12 8l4 4-4 4-4-4Z" fill="currentColor"/>', '3%', '93%', '1.5rem', 0.5],
+      ['<path d="M12 2 21 7v10l-9 5-9-5V7Z"/>', '46%', '8%', '1.4rem', 1],
+      ['<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4.5"/>', '62%', '4%', '1.6rem', 1.5],
+      ['<path d="M12 2 22 12 12 22 2 12Z"/>', '72%', '93%', '1.2rem', 1.5],
+      ['<path d="M12 3 22 21H2Z"/>', '88%', '88%', '1.6rem', 1.2],
+      ['<path d="M3 3h18v18H3Z"/>', '56%', '90%', '1rem', 2],
+      ['<path d="M12 2 22 9.5 18 21H6L2 9.5Z"/>', '90%', '5%', '1.4rem', 1],
+  ]; ?>
+  <div class="hero-float" aria-hidden="true">
+    <?php foreach ($floaters as [$shape, $x, $y, $size, $depth]): ?>
+      <svg viewBox="0 0 24 24" data-depth="<?= $depth ?>" style="--x:<?= $x ?>;--y:<?= $y ?>;--s:<?= $size ?>"><?= $shape ?></svg>
+    <?php endforeach; ?>
+  </div>
   <div class="hero-in">
     <div class="hero-txt">
       <h1><?php foreach (explode(' ', 'Dari logo sampai website bisnis Anda, cukup satu tim') as $i => $w): ?><?= $i ? ' ' : '' ?><span class="hw"><span style="--i:<?= $i ?>"><?= e($w) ?></span></span><?php endforeach; ?></h1>
@@ -254,10 +274,13 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 
 <?php if ($caseWorks): ?>
 <!-- ── KARYA ──────────────────────────────────────────────── -->
-<section class="section" id="karya">
+<section class="section tone-coral" id="karya">
   <div class="s-inner">
     <div class="section-head reveal">
-      <h2 class="stitle">Yang sudah kami kerjakan</h2>
+      <div>
+        <div class="eyebrow">Karya pilihan</div>
+        <h2 class="stitle">Yang sudah <em>kami kerjakan</em></h2>
+      </div>
       <a href="<?= APP_URL ?>/portfolio" class="btn btn-outline">Semua Portfolio →</a>
     </div>
     <div class="cases">
@@ -288,7 +311,8 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
   <div class="s-inner">
     <div class="section-head reveal">
       <div>
-        <h2 class="stitle">Layanan dan harga mulainya</h2>
+        <div class="eyebrow">Desain dan development</div>
+        <h2 class="stitle">Layanan dan <em>harga mulainya</em></h2>
         <p class="ssub">Harga akhir tertulis di penawaran sebelum pengerjaan dimulai.<?php if (site_setting('pricing_intro') === '1'): ?> Yang tampil di sini harga perkenalan.<?php endif; ?></p>
       </div>
       <a href="<?= APP_URL ?>/services" class="btn btn-outline">Lihat paket & harga →</a>
@@ -309,10 +333,11 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 </section>
 
 <!-- ── PROCESS ────────────────────────────────────────────── -->
-<section class="section" id="proses">
+<section class="section tone-amber" id="proses">
   <div class="s-inner">
     <div class="reveal">
-      <h2 class="stitle">Dari obrolan pertama sampai online</h2>
+      <div class="eyebrow">Cara kerja</div>
+      <h2 class="stitle">Dari obrolan pertama <em>sampai online</em></h2>
     </div>
     <div class="proc-lay">
     <ol class="proc-grid reveal stagger">
@@ -352,9 +377,12 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 </section>
 
 <!-- ── JANJI KERJA ────────────────────────────────────────── -->
-<section class="duo">
+<section class="duo tone-coral">
   <div class="duo-inner">
-    <h2 class="stitle reveal">Yang Anda dapat di setiap proyek</h2>
+    <div class="reveal">
+      <div class="eyebrow">Janji kerja</div>
+      <h2 class="stitle">Yang Anda dapat di <em>setiap proyek</em></h2>
+    </div>
     <ul class="why-list reveal stagger">
       <?php
       $whys = [
@@ -377,7 +405,8 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 <section class="section" style="background:var(--cream-2)">
   <div class="s-inner">
     <div class="reveal">
-      <h2 class="stitle">Kata klien kami</h2>
+      <div class="eyebrow">Testimoni</div>
+      <h2 class="stitle">Kata <em>klien kami</em></h2>
     </div>
     <div class="testi-grid reveal stagger">
       <?php foreach ($homeTestimonials as $i => $t): ?>
@@ -399,10 +428,11 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 <?php endif; ?>
 
 <!-- ── FAQ ────────────────────────────────────────────────── -->
-<section class="section"<?= $homeTestimonials ? '' : ' style="background:var(--cream-2)"' ?>>
+<section class="section tone-amber"<?= $homeTestimonials ? '' : ' style="background:var(--cream-2)"' ?>>
   <div class="s-inner faq-grid">
     <div class="faq-side reveal">
-      <h2 class="stitle">Pertanyaan yang sering ditanya</h2>
+      <div class="eyebrow">Tanya jawab</div>
+      <h2 class="stitle">Pertanyaan yang <em>sering ditanya</em></h2>
       <p>Kalau pertanyaan Anda tidak ada di daftar ini, tanyakan langsung ke kami.</p>
       <a href="<?= e(site_wa_url('Halo BTMD, saya punya pertanyaan yang belum ada di FAQ.')) ?>" class="btn btn-outline" target="_blank" rel="noopener" data-cta="home-faq-wa">Tanya via WhatsApp →</a>
     </div>
@@ -418,9 +448,10 @@ $workUrl = fn(array $p): string => APP_URL . '/portfolio/' . rawurlencode($p['sl
 </section>
 
 <!-- ── CTA ────────────────────────────────────────────────── -->
-<section class="cta-big">
+<section class="cta-big tone-coral">
   <div class="cta-big-inner reveal">
-    <h2 data-words>Punya brief? Kirim ke kami</h2>
+    <div class="eyebrow">Mulai proyek</div>
+    <h2 data-words>Punya brief? <em>Kirim ke kami</em></h2>
     <div class="cta-big-row">
       <p>Konsultasinya gratis dan tidak mengikat. Kami dampingi dari brief pertama sampai Anda menerima desain final atau website Anda online.</p>
       <div class="cta-big-btns">
@@ -452,6 +483,7 @@ const flash = document.querySelector('.flash-success');
 if (flash) setTimeout(() => flash.style.opacity = '0', 3500);
 </script>
 
+<script src="<?= APP_URL ?>/js/hero-shader.js?v=<?= filemtime(ROOT_PATH . '/public/js/hero-shader.js') ?>"></script>
 <?php require VIEW_PATH . '/partials/mobile-cta.php'; ?>
 <?php require VIEW_PATH . '/partials/nav-script.php'; ?>
 </body>

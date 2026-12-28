@@ -164,14 +164,14 @@ $seo = [
 
 /* ── PRINSIP ──────────────────────────────────────────────── */
 .rules{margin-top:6rem;background:var(--cream-2);color:var(--ink)}
-.rules .wrap{padding-top:4.5rem;padding-bottom:4.5rem}
-.rules h2{font-weight:600;font-size:clamp(1.8rem,3.6vw,3rem);line-height:1.05;letter-spacing:-.02em;max-width:18ch}
-.rules h2 em{font-style:normal;color:var(--green)}
-.rules ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:3rem;border-top:1px solid rgba(12,59,43,.14)}
-.rules li{padding:1.5rem 1.5rem 0 0}
-.rules li .mono{color:var(--green)}
-.rules li b{display:block;margin:.8rem 0 .5rem;font-family:var(--fh);font-weight:600;font-size:1.1rem}
-.rules li p{font-size:.86rem;color:var(--muted);line-height:1.65}
+.rules .wrap{padding-top:4.5rem;padding-bottom:4.5rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:4rem;align-items:start}
+.rules h2{margin-top:.8rem;font-weight:600;font-size:clamp(1.8rem,3.1vw,2.6rem);line-height:1.08;letter-spacing:-.02em}
+.rules h2 em{display:block}
+.rules-lede{margin:1.1rem 0 1.5rem;max-width:38ch;color:var(--muted);line-height:1.7}
+.rules dl{border-top:1px solid var(--ink)}
+.rules dl div{display:grid;grid-template-columns:12rem 1fr;gap:.35rem 2rem;padding:1.35rem 0;border-bottom:1px solid rgba(12,59,43,.14)}
+.rules dt{font-family:var(--fh);font-weight:600;font-size:1.15rem;line-height:1.3}
+.rules dd{max-width:56ch;color:var(--muted);line-height:1.65}
 
 /* ── KUALIFIKASI ──────────────────────────────────────────── */
 .qual{padding-block:5.5rem;scroll-margin-top:calc(var(--nav-h) + 3.5rem)}
@@ -207,7 +207,7 @@ $seo = [
   .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
   .spec section:nth-child(3){border-left:0}
   .spec section:nth-child(n+3){border-top:1px solid var(--line)}
-  .rules ol{grid-template-columns:repeat(2,1fr)}
+  .rules .wrap{grid-template-columns:1fr;gap:2.5rem}
   .qual-grid{grid-template-columns:1fr;gap:1.5rem}
 }
 @media(max-width:760px){
@@ -237,7 +237,7 @@ $seo = [
   .spec{grid-template-columns:1fr}
   .spec section{border-left:0!important;border-top:1px solid var(--line)}
   .spec section:first-child{border-top:0}
-  .rules ol{grid-template-columns:1fr}
+  .rules dl div{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -290,8 +290,8 @@ $seo = [
   <!-- PEMILIH (muncul hanya dengan JS; tanpa JS semua paket tetap terbaca) -->
   <section class="finder" id="pemilih" aria-labelledby="finder-title" hidden>
     <div>
-      <div class="mono" style="color:var(--green)">Pemilih paket</div>
-      <h2 id="finder-title">Berapa anggaran dan kapan harus jadi?</h2>
+      <div class="eyebrow" style="margin-bottom:0">Pemilih paket</div>
+      <h2 id="finder-title">Berapa <em>anggaran</em> dan <em>kapan harus jadi?</em></h2>
       <p>Paket yang masuk ditandai ●. Yang tidak masuk tetap tampil — diredam, dengan alasannya.</p>
     </div>
     <div class="finder-controls">
@@ -386,25 +386,32 @@ $seo = [
 </main>
 
 <!-- PRINSIP: berlaku di semua paket -->
-<section class="rules" aria-labelledby="rules-title">
+<section class="rules tone-coral" aria-labelledby="rules-title">
   <div class="wrap">
-    <div class="mono" style="color:var(--green)">Berlaku di semua paket</div>
-    <h2 id="rules-title" class="reveal" style="margin-top:.8rem">Aturan mainnya sama, <em>apa pun paketnya.</em></h2>
-    <ol class="reveal">
-      <li><span class="mono">01</span><b>Lingkup disepakati dulu</b><p>Yang termasuk dan tidak termasuk tertulis di penawaran. Tambahan di luar itu dibicarakan sebelum dikerjakan.</p></li>
-      <li><span class="mono">02</span><b>Bayar di awal, dikonfirmasi</b><p>Pembayaran penuh sesuai penawaran, dikonfirmasi tim finance sebelum pengerjaan dimulai.</p></li>
-      <li><span class="mono">03</span><b>Revisi sesuai paket</b><p>Jumlah putaran revisi tercantum di tiap paket, jadi tidak ada tebak-tebakan di akhir proyek.</p></li>
-      <li><span class="mono">04</span><b>Penawaran ≤24 jam</b><p>Target kami membalas brief dengan penawaran tertulis dalam satu hari kerja.</p></li>
-    </ol>
+    <div class="reveal">
+      <div class="eyebrow" style="margin-bottom:0">Berlaku di semua paket</div>
+      <h2 id="rules-title">Aturan mainnya sama, <em>apa pun paketnya.</em></h2>
+      <p class="rules-lede">Ini ringkasan ketentuan proyek yang perlu Anda tahu sebelum memesan.</p>
+      <a href="<?= APP_URL ?>/terms" class="btn btn-outline">Baca Syarat Layanan →</a>
+    </div>
+    <?php // Ringkasan dari terms.php: bila syaratnya berubah, ubah juga di sini. ?>
+    <dl class="reveal">
+      <div><dt>Lingkup dan harga</dt><dd>Tertulis di penawaran sebelum pengerjaan dimulai. Tambahan di luar itu baru dikerjakan setelah Anda menyetujui biayanya.</dd></div>
+      <div><dt>Pembayaran</dt><dd>Penuh di awal. Hosting, domain, cetak, dan lisensi pihak ketiga tidak termasuk, kecuali tertulis di penawaran.</dd></div>
+      <div><dt>Waktu pengerjaan</dt><dd>Dihitung dalam hari kerja sejak pembayaran dikonfirmasi. Bisa bergeser bila bahan atau tanggapan dari Anda terlambat.</dd></div>
+      <div><dt>Revisi</dt><dd>Jumlahnya mengikuti paket, untuk menyesuaikan konsep yang sudah disetujui. Perubahan arah desain dikenakan biaya tambahan.</dd></div>
+      <div><dt>Pembatalan</dt><dd>Uang kembali penuh sebelum pengerjaan dimulai. Setelah itu, dikurangi nilai pekerjaan yang sudah dikerjakan, lengkap dengan rinciannya.</dd></div>
+      <div><dt>Hak atas hasil</dt><dd>Setelah pesanan lunas dan selesai, Anda berhak penuh memakai dan mengubah hasil akhirnya. File sumber diserahkan bila tercantum di paket atau penawaran.</dd></div>
+    </dl>
   </div>
 </section>
 
 <!-- KUALIFIKASI -->
-<section class="qual wrap" id="kualifikasi-klien" aria-labelledby="qual-title">
+<section class="qual wrap tone-amber" id="kualifikasi-klien" aria-labelledby="qual-title">
   <div class="qual-grid">
     <div class="reveal">
-      <div class="mono" style="color:var(--green)">Kualifikasi klien</div>
-      <h2 id="qual-title">Kami tidak menerima semua proyek.</h2>
+      <div class="eyebrow" style="margin-bottom:0">Kualifikasi klien</div>
+      <h2 id="qual-title">Kami <em>tidak menerima</em> semua proyek.</h2>
       <p class="qual-lede">Kriteria ini membantu Anda menilai kecocokan sebelum mengirim brief — dan membantu kami menjanjikan hasil serta timeline yang realistis.</p>
     </div>
     <div class="qual-cols reveal">
