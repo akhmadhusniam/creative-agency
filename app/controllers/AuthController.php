@@ -58,7 +58,8 @@ class AuthController
         }
 
         if ($this->userModel->findByEmail($_POST['email'])) {
-            Session::flash('error', 'Email sudah terdaftar.');
+            Session::flash('error', 'Email sudah terdaftar. Silakan masuk. Bila akun ini kami buatkan bersama pesanan Anda, buat password lewat "Lupa password" di halaman Masuk.');
+            Session::flash('old', array_diff_key($_POST, ['password' => 1, 'password_confirm' => 1]));
             redirect(APP_URL . '/register');
         }
 
@@ -418,6 +419,7 @@ class AuthController
         Session::set('user_department', $user['department']);
         Session::set('user_is_active',  $user['is_active']);
         Session::set('user_avatar',     $user['avatar']);
+        Session::set('user_password_mark', Session::passwordMark($user['password']));
 
         // Bersihkan state autentikasi sementara
         foreach (['2fa_pending_user_id', '2fa_pending_expires',
@@ -426,7 +428,9 @@ class AuthController
             Session::remove($key);
         }
 
-        redirect($this->roleDashboardUrl($user['role']));
+        $path = Session::get('after_login');
+        Session::remove('after_login');
+        redirect($path && $user['role'] === 'client' ? APP_URL . $path : $this->roleDashboardUrl($user['role']));
     }
 
     /**

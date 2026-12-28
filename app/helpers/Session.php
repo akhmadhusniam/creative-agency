@@ -31,24 +31,34 @@ class Session
             return;
         }
 
-        $stmt = db()->prepare('SELECT role, is_active FROM users WHERE id = ?');
+        $stmt = db()->prepare('SELECT role, is_active, password FROM users WHERE id = ?');
         $stmt->execute([self::userId()]);
         $row = $stmt->fetch();
 
         // Role berubah -> wajib login ulang, supaya 2FA (admin/owner) & menu role baru benar-benar diterapkan.
         $roleChanged = $row && $row['role'] !== ($_SESSION['user_role'] ?? null);
-        if (!$row || !$row['is_active'] || $roleChanged) {
-            foreach (['user_id', 'user_name', 'user_role', 'user_email', 'user_department', 'user_is_active'] as $key) {
+        // Password diganti atau direset -> perangkat lain yang masih masuk ikut keluar.
+        $passwordChanged = $row && self::passwordMark($row['password']) !== ($_SESSION['user_password_mark'] ?? null);
+        if (!$row || !$row['is_active'] || $roleChanged || $passwordChanged) {
+            foreach (['user_id', 'user_password_mark', 'user_name', 'user_role', 'user_email', 'user_department', 'user_is_active'] as $key) {
                 unset($_SESSION[$key]);
             }
             session_regenerate_id(true);
-            self::flash('error', $roleChanged && $row['is_active']
-                ? 'Role akun Anda berubah. Silakan masuk kembali.'
-                : 'Akun Anda telah dinonaktifkan.');
+            self::flash('error', match (true) {
+                !$row || !$row['is_active'] => 'Akun Anda telah dinonaktifkan.',
+                $roleChanged                => 'Role akun Anda berubah. Silakan masuk kembali.',
+                default                     => 'Sesi Anda berakhir. Silakan masuk kembali.',
+            });
             return;
         }
 
         $_SESSION['user_is_active'] = $row['is_active'];
+    }
+
+    /** Penanda password yang sedang berlaku; hash aslinya tidak ikut tersimpan di file sesi. */
+    public static function passwordMark(string $passwordHash): string
+    {
+        return hash('sha256', $passwordHash);
     }
 
     public static function set(string $key, mixed $value): void
@@ -133,6 +143,11 @@ class Session
     public static function requireLogin(string $redirect = ''): void
     {
         if (!self::isLoggedIn()) {
+            // Link pesanan dari email: setelah masuk, klien diantar ke halaman itu (AuthController::completeLogin).
+            $path = substr($_SERVER['REQUEST_URI'], strlen(parse_url(APP_URL, PHP_URL_PATH) ?: ''));
+            if ($_SERVER['REQUEST_METHOD'] === 'GET' && str_starts_with($path, '/dashboard/')) {
+                self::set('after_login', $path);
+            }
             $redirect = $redirect ?: APP_URL . '/login';
             redirect($redirect);
         }

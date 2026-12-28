@@ -356,6 +356,9 @@ class ClientController
             delete_avatar($oldAvatar);
             Session::set('user_avatar', $data['avatar']);
         }
+        if (isset($data['password'])) {
+            Session::set('user_password_mark', Session::passwordMark($data['password'])); // perangkat ini tetap masuk
+        }
         Session::set('user_name', $data['name']);
         Session::flash('success', 'Profil berhasil diperbarui.');
         redirect(APP_URL . '/dashboard/profile');

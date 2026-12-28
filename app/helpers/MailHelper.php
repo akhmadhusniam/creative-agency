@@ -26,7 +26,7 @@ class MailHelper
             "Terima kasih sudah mendaftar di " . e(APP_NAME) . ". Klik tombol di bawah untuk memverifikasi email Anda:",
             $link,
             'Verifikasi Email',
-            'Link ini berlaku selama 24 jam. Jika Anda tidak merasa mendaftar, abaikan email ini.'
+            'Link ini hanya bisa dipakai sekali. Jika Anda tidak merasa mendaftar, jangan klik tombolnya dan abaikan email ini.'
         );
 
         return self::send($toEmail, $toName, $subject, $body);

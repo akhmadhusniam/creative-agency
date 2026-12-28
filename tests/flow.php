@@ -93,13 +93,13 @@ function login(string $who, string $email, string $home): void
 // ── Siapkan database, salinan kode, dan server ─────────────
 $pdo = new PDO('mysql:host=' . (getenv('DB_HOST') ?: '127.0.0.1') . ';port=' . (getenv('DB_PORT') ?: '3306') . ';charset=utf8mb4',
     getenv('DB_USER') ?: 'root', getenv('DB_PASS') ?: '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => true]);
-$server = null;
-register_shutdown_function(function () use (&$server, $pdo, $tmp) {
-    if ($server) {
+$servers = [];
+register_shutdown_function(function () use (&$servers, $pdo, $tmp) {
+    foreach ($servers as $server) {
         proc_terminate($server);
         proc_close($server);
-        usleep(300000); // Windows melepas kunci server.log sesaat setelah proses mati
     }
+    usleep(300000); // Windows melepas kunci server.log sesaat setelah proses mati
     $pdo->exec('DROP DATABASE IF EXISTS ' . TEST_DB);
     remove_dir($tmp);
 });
@@ -133,17 +133,24 @@ $_SERVER["SCRIPT_NAME"] = "/index.php"; require __DIR__ . "/public/index.php";')
 $png = "$tmp/bukti.png";
 file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='));
 
-$free = stream_socket_server('tcp://127.0.0.1:0');
-$port = (int) substr(strrchr(stream_socket_get_name($free, false), ':'), 1);
-fclose($free);
-$env = ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => '0', 'SMTP_HOST' => ''] + getenv()
-    + ['DB_HOST' => '127.0.0.1']; // bukan localhost: di Linux itu socket, yang tidak ada bila MariaDB di container
+$env = [];
 $sendmail = PHP_OS_FAMILY === 'Windows' ? 'more' : 'cat'; // email dibaca dari storage/mail-log, tidak dikirim
-$server = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
-    [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']], $pipes, $tmp, $env);
-for ($i = 0; $i < 50 && http('tamu', '/')[0] !== 200; $i++) {
-    usleep(100000);
+/** Nyalakan server uji dan arahkan request berikutnya ke sana. */
+function start_server(string $twofa): void
+{
+    global $servers, $port, $env, $tmp, $sendmail;
+    $free = stream_socket_server('tcp://127.0.0.1:0');
+    $port = (int) substr(strrchr(stream_socket_get_name($free, false), ':'), 1);
+    fclose($free);
+    $env = ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => $twofa, 'SMTP_HOST' => ''] + getenv()
+        + ['DB_HOST' => '127.0.0.1']; // bukan localhost: di Linux itu socket, yang tidak ada bila MariaDB di container
+    $servers[] = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
+        [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']], $pipes, $tmp, $env);
+    for ($i = 0; $i < 50 && http('tamu', '/')[0] !== 200; $i++) {
+        usleep(100000);
+    }
 }
+start_server('0');
 check(http('tamu', '/')[0] === 200, 'situs uji menyala dan tersambung ke database');
 
 // ── Pesan masuk → pesanan ──────────────────────────────────
@@ -247,8 +254,8 @@ foreach (['/finance/dashboard', '/finance/reports'] as $path) {
 check(str_contains(http('manager', '/manager/analytics')[2], 'Rp 1.000.000'), 'analytics manager menghitung pendapatan bersih');
 
 // ── Tugas harian: ingatkan setelah 14 hari, selesaikan 7 hari kemudian ──
-$daily = function () use ($tmp, $env): void {
-    $p = proc_open([PHP_BINARY, '-d', 'sendmail_path=' . (PHP_OS_FAMILY === 'Windows' ? 'more' : 'cat'), "$tmp/bin/daily.php"], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $io, $tmp, $env);
+$daily = function () use ($tmp, $env, $sendmail): void {
+    $p = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", "$tmp/bin/daily.php"], [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $io, $tmp, $env);
     $out = stream_get_contents($io[1]) . stream_get_contents($io[2]);
     check(proc_close($p) === 0 && !str_contains($out, 'PHP '), "bin/daily.php berjalan: $out");
 };
@@ -274,6 +281,28 @@ check((int) $one('SELECT COUNT(*) FROM orders WHERE id IN (?, ?) AND status = "c
 $pdo->exec("UPDATE orders SET review_reminded_at = NOW() - INTERVAL 8 DAY WHERE id = {$review['baru']}");
 submit('rina', "/dashboard/orders/{$review['baru']}", "/dashboard/orders/{$review['baru']}/review", ['action' => 'revision', 'note' => 'Tolong rapikan jarak hurufnya.'], 'Permintaan revisi terkirim');
 check($one('SELECT review_reminded_at FROM orders WHERE id = ?', [$review['baru']]) === null, 'pengingat diulang dari awal setelah revisi');
+
+// ── Pendaftaran dan sesi ─────────────────────────────
+$new = ['name' => 'Dewi Uji', 'email' => 'dewi@uji.test', 'phone' => '', 'password' => PASSWORD, 'password_confirm' => PASSWORD];
+submit('dewi', '/register', '/register', ['email' => 'rina@uji.test'] + $new, 'Lupa password');
+submit('dewi', '/register', '/register', $new, 'Cek email Anda');
+submit('dewi', '/login', '/login', ['email' => 'dewi@uji.test', 'password' => PASSWORD], 'belum diverifikasi');
+$token = $one('SELECT verify_token FROM users WHERE email = "dewi@uji.test"');
+check(str_contains(implode('', array_map('file_get_contents', glob("$tmp/storage/mail-log/*dewi*"))), $token), 'email verifikasi berisi link-nya');
+http('dewi', "/verify-email?token=$token");
+login('dewi', 'dewi@uji.test', '/dashboard');
+
+// Link pesanan dari email: setelah masuk, klien mendarat di pesanan itu; link staf tidak diikuti.
+check(str_ends_with(http('rina-hp', $page)[1], '/login'), 'klien yang belum masuk diarahkan ke login');
+$html = submit('rina-hp', '/login', '/login', ['email' => 'rina@uji.test', 'password' => PASSWORD], null);
+check(str_contains($html, "$page/invoice"), 'setelah masuk, klien langsung ke pesanan yang dituju');
+http('rina-tablet', '/admin/orders');
+submit('rina-tablet', '/login', '/login', ['email' => 'rina@uji.test', 'password' => PASSWORD], 'Halo, Rina');
+
+// Ganti password mengeluarkan perangkat lain, tetapi bukan perangkat yang dipakai mengganti.
+submit('rina', '/dashboard/profile', '/dashboard/profile', ['name' => 'Rina Uji', 'phone' => '', 'current_password' => PASSWORD, 'password' => PASSWORD . '2'], 'berhasil diperbarui');
+check(http('rina', $page)[0] === 200, 'perangkat yang mengganti password tetap masuk');
+check(http('rina-hp', $page)[0] === 302 && http('rina-tablet', '/dashboard')[0] === 302, 'perangkat lain keluar setelah password diganti');
 
 // ── Akses: orang luar ditolak, semua halaman staf terbuka ──
 login('client2', 'client2@uji.test', '/dashboard');
@@ -303,6 +332,31 @@ foreach ($pages as $who => $paths) {
         check($code === 200 && !preg_match('/<b>(Warning|Notice|Deprecated|Fatal error)<\/b>/', $html), "$who membuka $path tanpa error (HTTP $code)");
     }
 }
+// ── 2FA menyala: kode aplikasi, kode pemulihan, dan wajib untuk owner ──
+require "$root/app/helpers/Totp.php";
+start_server('1');
+submit('kode', '/login', '/login', ['email' => 'designer2@uji.test', 'password' => PASSWORD], null);
+$html = http('kode', '/admin/2fa/setup')[2];
+check(preg_match('/class="secret">([A-Z2-7]+)</', $html, $m) && preg_match_all('/<code>([^<]+)<\/code>/', $html, $codes) === 8, 'setup 2FA menampilkan secret dan 8 kode');
+$code = Totp::code($m[1], intdiv(time(), 30));
+submit('kode', '/admin/2fa/setup', '/admin/2fa/setup', ['code' => $code], null);
+$ask = ['email' => 'designer2@uji.test', 'password' => PASSWORD];
+submit('kode-b', '/login', '/login', $ask, 'Verifikasi Dua Faktor');
+check(http('kode-b', '/designer/dashboard')[0] !== 200, 'password saja tidak cukup saat 2FA aktif');
+submit('kode-b', '/admin/2fa', '/admin/2fa', ['code' => $code], 'Kode 2FA tidak valid'); // sudah terpakai saat setup
+submit('kode-b', '/admin/2fa', '/admin/2fa', ['code' => $codes[1][0]], null);
+check(http('kode-b', '/designer/dashboard')[0] === 200, 'kode pemulihan bisa dipakai masuk');
+submit('kode-c', '/login', '/login', $ask, 'Verifikasi Dua Faktor');
+submit('kode-c', '/admin/2fa', '/admin/2fa', ['code' => $codes[1][0]], 'Kode 2FA tidak valid');
+submit('bos', '/login', '/login', ['email' => 'owner@uji.test', 'password' => PASSWORD], 'Aktifkan Verifikasi Dua Faktor');
+check(http('bos', '/admin/dashboard')[0] !== 200, 'owner tidak bisa masuk panel sebelum memasang 2FA');
+
+// Lima kali salah mengunci akun, juga untuk password yang benar.
+for ($i = 0; $i < 5; $i++) {
+    submit('penebak', '/login', '/login', ['email' => 'client2@uji.test', 'password' => 'salah'], 'Email atau password salah');
+}
+submit('penebak', '/login', '/login', ['email' => 'client2@uji.test', 'password' => PASSWORD], 'Akun dikunci sementara');
+
 $log = file_get_contents("$tmp/server.log");
 check(!preg_match('/PHP (Warning|Notice|Deprecated|Fatal)[^\n]*/', $log, $m), 'log server bersih: ' . ($m[0] ?? ''));
 
