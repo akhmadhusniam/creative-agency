@@ -48,15 +48,25 @@ class NotificationHelper
         }
     }
 
-    /** Kabari klien dan designer bahwa pesanan dibatalkan. */
+    /** Kabari klien dan designer bahwa pesanan dibatalkan; finance juga bila uangnya sudah masuk. */
     public static function orderCancelled(int $orderId): void
     {
-        $order = db()->prepare('SELECT order_code, user_id, assigned_to FROM orders WHERE id = ?');
+        $order = db()->prepare('SELECT o.order_code, o.user_id, o.assigned_to, p.id AS payment_id, p.status AS payment_status
+            FROM orders o LEFT JOIN payments p ON p.order_id = o.id WHERE o.id = ?');
         $order->execute([$orderId]);
         $order = $order->fetch();
-        self::notify((int) $order['user_id'], 'Pesanan dibatalkan', "Pesanan {$order['order_code']} dibatalkan. Hubungi kami bila ada pertanyaan.", 'order', 'order', $orderId);
+        $refundDue = $order['payment_status'] === 'paid';
+        self::notify((int) $order['user_id'], 'Pesanan dibatalkan', "Pesanan {$order['order_code']} dibatalkan. "
+            . ($refundDue ? 'Pengembalian dana Anda kami proses sesuai Syarat Layanan.' : 'Hubungi kami bila ada pertanyaan.'), 'order', 'order', $orderId);
         if ($order['assigned_to']) {
             self::notify((int) $order['assigned_to'], 'Pesanan dibatalkan', "Order {$order['order_code']} dibatalkan. Pengerjaannya bisa dihentikan.", 'order', 'order', $orderId);
+        }
+        if ($refundDue) {
+            $finance = db()->query('SELECT id FROM users WHERE role = "finance" AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN)
+                ?: db()->query('SELECT id FROM users WHERE role IN ("admin", "owner") AND is_active = 1')->fetchAll(PDO::FETCH_COLUMN);
+            foreach ($finance as $userId) {
+                self::notify((int) $userId, 'Perlu pengembalian dana', "Order {$order['order_code']} sudah lunas lalu dibatalkan. Transfer dananya, lalu catat di halaman pembayaran.", 'payment', 'payment', (int) $order['payment_id']);
+            }
         }
     }
 

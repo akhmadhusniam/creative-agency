@@ -192,19 +192,19 @@ class MailHelper
 <!DOCTYPE html>
 <html lang="id">
 <head><meta charset="UTF-8"></head>
-<body style="margin:0;padding:0;background:#F7F5F0;font-family:Arial,Helvetica,sans-serif;">
+<body style="margin:0;padding:0;background:#FBFBF8;font-family:Arial,Helvetica,sans-serif;">
   <div style="max-width:480px;margin:0 auto;padding:32px 16px;">
     <div style="text-align:center;font-weight:800;font-size:20px;letter-spacing:-0.02em;margin-bottom:24px;">
       {$siteName}
     </div>
-    <div style="background:#FFFFFF;border:1px solid #EDEBE4;border-radius:10px;padding:32px;">
+    <div style="background:#FFFFFF;border:1px solid #DFE3DE;border-radius:10px;padding:32px;">
       <h1 style="font-size:18px;margin:0 0 16px;">{$heading}</h1>
-      <p style="font-size:14px;color:#0D0D0D;line-height:1.6;margin:0 0 24px;">{$intro}</p>
+      <p style="font-size:14px;color:#0C3B2B;line-height:1.6;margin:0 0 24px;">{$intro}</p>
       <div style="text-align:center;margin:0 0 24px;">
-        <a href="{$ctaUrl}" style="display:inline-block;background:#C8412B;color:#FFFFFF;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:700;font-size:14px;">{$ctaLabel}</a>
+        <a href="{$ctaUrl}" style="display:inline-block;background:#0C3B2B;color:#FFFFFF;text-decoration:none;padding:12px 28px;border-radius:6px;font-weight:700;font-size:14px;">{$ctaLabel}</a>
       </div>
-      <p style="font-size:12.5px;color:#7A7570;line-height:1.6;margin:0;">{$footnote}</p>
-      <p style="font-size:12px;color:#7A7570;word-break:break-all;margin:16px 0 0;">
+      <p style="font-size:12.5px;color:#50605A;line-height:1.6;margin:0;">{$footnote}</p>
+      <p style="font-size:12px;color:#50605A;word-break:break-all;margin:16px 0 0;">
         Atau salin link ini: {$ctaUrl}
       </p>
     </div>

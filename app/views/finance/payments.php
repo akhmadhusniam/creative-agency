@@ -6,6 +6,7 @@ $pageSubtitle = 'Cocokkan transfer yang masuk, lalu konfirmasi atau tandai gagal
 require VIEW_PATH . '/finance/_shell.php';
 
 $queue = array_filter($payments, static fn($p) => $p['status'] === 'pending');
+$refunds = array_filter($payments, static fn($p) => $p['status'] === 'paid' && $p['order_status'] === 'cancelled');
 $today = date('Y-m-d');
 ?>
 <style>
@@ -85,6 +86,38 @@ $today = date('Y-m-d');
   </div>
 <?php endif; ?>
 
+<?php if ($refunds): ?>
+  <div class="card">
+    <div class="card-head"><h2>Perlu pengembalian dana (<?= count($refunds) ?>)</h2></div>
+    <?php foreach ($refunds as $p): $pid = (int) $p['id']; ?>
+      <div class="bill" id="pay-<?= $pid ?>">
+        <div>
+          <h3><?= e($p['order_code']) ?></h3>
+          <div class="meta"><?= e($p['client_name']) ?> · <?= e($p['service_name']) ?><br>Pesanan dibatalkan setelah lunas</div>
+          <div class="amount"><?= formatRupiah((float) $p['amount']) ?></div>
+          <a href="<?= APP_URL ?>/finance/invoice/<?= $pid ?>" target="_blank" class="meta">Lihat invoice ↗</a>
+        </div>
+        <form method="POST" action="<?= APP_URL ?>/finance/payments/<?= $pid ?>/refund" data-async>
+          <?= csrfField() ?>
+          <div class="field">
+            <label for="ra-<?= $pid ?>">Jumlah dikembalikan (Rp) <span class="req">*</span></label>
+            <input type="number" id="ra-<?= $pid ?>" name="refund_amount" min="1" max="<?= (float) $p['amount'] ?>" step="any" value="<?= (float) $p['amount'] ?>" required>
+          </div>
+          <div class="field">
+            <label for="rd-<?= $pid ?>">Tanggal transfer <span class="req">*</span></label>
+            <input type="date" id="rd-<?= $pid ?>" name="refund_date" value="<?= $today ?>" max="<?= $today ?>" required>
+          </div>
+          <div class="field full">
+            <label for="rn-<?= $pid ?>">Rincian untuk klien (wajib bila tidak kembali penuh)</label>
+            <input id="rn-<?= $pid ?>" name="refund_note" maxlength="1000" placeholder="Mis. sketsa awal Rp 250.000 sudah dikerjakan">
+          </div>
+          <div class="acts"><button type="submit" class="btn btn-accent">Catat pengembalian</button></div>
+        </form>
+      </div>
+    <?php endforeach; ?>
+  </div>
+<?php endif; ?>
+
 <div class="card">
   <div class="card-head"><h2><?= $statusFilter !== '' ? e(PAYMENT_STATUS_LABELS[$statusFilter] ?? 'Tagihan') : 'Semua tagihan' ?></h2></div>
   <?php if (!$payments): ?>
@@ -98,7 +131,7 @@ $today = date('Y-m-d');
             <tr>
               <td><b><?= e($p['order_code']) ?></b></td>
               <td><?= e($p['client_name']) ?></td>
-              <td><?= formatRupiah((float) $p['amount']) ?></td>
+              <td><?= formatRupiah((float) $p['amount']) ?><?php if ($p['status'] === 'refunded'): ?><br><small class="num">kembali <?= formatRupiah((float) $p['refund_amount']) ?></small><?php endif; ?></td>
               <td><?= e($p['payment_method'] ?: '—') ?></td>
               <td><span class="badge badge-<?= e($p['status']) ?>"><?= e(PAYMENT_STATUS_LABELS[$p['status']] ?? $p['status']) ?></span></td>
               <td><span class="badge badge-<?= e($p['order_status']) ?>"><?= e(ORDER_STATUS_LABELS[$p['order_status']] ?? $p['order_status']) ?></span></td>
@@ -106,7 +139,9 @@ $today = date('Y-m-d');
               <td>
                 <?php if ($p['status'] === 'pending'): ?>
                   <a href="#pay-<?= (int) $p['id'] ?>" class="btn btn-sm btn-primary">Proses</a>
-                <?php elseif ($p['status'] === 'paid'): ?>
+                <?php elseif ($p['status'] === 'paid' && $p['order_status'] === 'cancelled'): ?>
+                  <a href="#pay-<?= (int) $p['id'] ?>" class="btn btn-sm btn-primary">Kembalikan dana</a>
+                <?php elseif (in_array($p['status'], ['paid', 'refunded'], true)): ?>
                   <a href="<?= APP_URL ?>/finance/invoice/<?= (int) $p['id'] ?>" class="btn btn-sm" target="_blank">Invoice</a>
                 <?php endif; ?>
               </td>

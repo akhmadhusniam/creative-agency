@@ -327,9 +327,9 @@ class ManagerController
         $monthlyRevenue = $this->db->query('
             SELECT
                 DATE_FORMAT(COALESCE(p.paid_date, p.paid_at, p.created_at), "%Y-%m") AS month,
-                SUM(p.amount) AS total
+                SUM(p.amount - p.refund_amount) AS total
             FROM payments p
-            WHERE p.status = "paid" AND COALESCE(p.paid_date, p.paid_at, p.created_at) >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+            WHERE p.status IN ("paid", "refunded") AND p.amount > p.refund_amount AND COALESCE(p.paid_date, p.paid_at, p.created_at) >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
             GROUP BY month
             ORDER BY month DESC
         ')->fetchAll();

@@ -10,7 +10,7 @@ $info = [
     'Klien'      => $order['client_name'],
     'Layanan'    => $order['service_name'],
     'Total'      => formatRupiah((float) $order['total']),
-    'Pembayaran' => ($order['payment_status'] ?? '') === 'paid' ? 'Lunas' : 'Belum dikonfirmasi finance',
+    'Pembayaran' => in_array($order['payment_status'] ?? '', ['paid', 'refunded'], true) ? PAYMENT_STATUS_LABELS[$order['payment_status']] : 'Belum dikonfirmasi finance',
     'Revisi terpakai' => (int) $order['revision_count'] . ' dari ' . (int) $order['max_revisions'],
 ];
 $statusOptions = OrderState::formOptions('manager', $order['status']);

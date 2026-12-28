@@ -224,6 +224,28 @@ foreach (['owner' => 'admin', 'manager' => 'manager'] as $who => $area) {
     check($notified($rina, 'Pesanan dibatalkan') && $notified($ids['designer'], 'Pesanan dibatalkan'), "pembatalan oleh $who dikabarkan");
 }
 
+// ── Pesanan lunas yang dibatalkan: dana kembali, laporan bersih ──
+submit('cs', '/admin/orders/create', '/admin/orders/store', $form, 'dibuat. Tagihan menunggu');
+$cancelled = (int) $one('SELECT MAX(id) FROM orders');
+$refund    = (int) $one('SELECT id FROM payments WHERE order_id = ?', [$cancelled]);
+submit('finance', '/finance/payments', "/finance/payments/$refund/approve", $pay, 'disetujui, invoice');
+check(!str_contains(http('finance', '/finance/payments')[2], "/finance/payments/$refund/refund"), 'dana hanya bisa dikembalikan setelah pesanan dibatalkan');
+submit('manager', "/manager/orders/$cancelled/edit", "/manager/orders/$cancelled/update", ['assigned_to' => $ids['designer'], 'manager_id' => $ids['manager'],
+    'priority' => 'medium', 'deadline_date' => '', 'status' => 'cancelled'], 'berhasil diperbarui');
+check($notified($ids['finance'], 'Perlu pengembalian dana'), 'finance diberi tahu saat pesanan lunas dibatalkan');
+$back = ['refund_amount' => '500000', 'refund_date' => date('Y-m-d'), 'refund_note' => 'Sketsa awal Rp 250.000 sudah dikerjakan.'];
+submit('finance', '/finance/payments', "/finance/payments/$refund/refund", ['refund_amount' => '750001'] + $back, 'tidak boleh lebih dari');
+submit('finance', '/finance/payments', "/finance/payments/$refund/refund", ['refund_note' => ''] + $back, 'Tulis rincian');
+submit('finance', '/finance/payments', "/finance/payments/$refund/refund", $back, 'Pengembalian dana');
+check($one('SELECT status FROM payments WHERE id = ?', [$refund]) === 'refunded' && $notified($rina, 'Dana dikembalikan'), 'pengembalian tercatat dan klien diberi tahu');
+$html = http('rina', "/dashboard/orders/$cancelled")[2];
+check(str_contains($html, 'Rp 500.000') && str_contains($html, 'Sketsa awal'), 'klien melihat nominal dan rincian pengembalian');
+check(str_contains(http('rina', "/dashboard/orders/$cancelled/invoice")[2], 'Rp 500.000'), 'invoice memuat pengembalian dana');
+foreach (['/finance/dashboard', '/finance/reports'] as $path) {
+    check(str_contains(http('finance', $path)[2], 'Rp 1.000.000'), "$path menghitung pendapatan bersih (750.000 + 250.000)");
+}
+check(str_contains(http('manager', '/manager/analytics')[2], 'Rp 1.000.000'), 'analytics manager menghitung pendapatan bersih');
+
 // ── Akses: orang luar ditolak, semua halaman staf terbuka ──
 login('client2', 'client2@uji.test', '/dashboard');
 login('designer2', 'designer2@uji.test', '/designer/dashboard');

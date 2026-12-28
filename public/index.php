@@ -145,6 +145,7 @@ $routes = [
         '/dashboard/orders/{id}/testimonial' => ['ClientController', 'submitTestimonial'],
         '/finance/payments/{id}/approve' => ['FinanceController', 'approvePayment'],
         '/finance/payments/{id}/fail'    => ['FinanceController', 'failPayment'],
+        '/finance/payments/{id}/refund'  => ['FinanceController', 'refundPayment'],
         '/notifications/{id}/read' => ['NotificationController', 'markRead'],
         '/notifications/read-all'  => ['NotificationController', 'markAllRead'],
 

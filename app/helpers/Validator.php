@@ -159,6 +159,28 @@ function paymentApprovalError(array $in, string $today): ?string
     return null;
 }
 
+/** Aturan mencatat pengembalian dana; rincian wajib bila dana tidak kembali penuh (dijanjikan di /terms). */
+function refundError(array $in, float $paid, string $today): ?string
+{
+    $amount = $in['refund_amount'] ?? '';
+    if (!is_numeric($amount) || (float) $amount <= 0) {
+        return 'Jumlah pengembalian harus lebih dari 0.';
+    }
+    if ((float) $amount > $paid) {
+        return 'Jumlah pengembalian tidak boleh lebih dari ' . formatRupiah($paid) . '.';
+    }
+    $date   = (string) ($in['refund_date'] ?? '');
+    $parsed = DateTime::createFromFormat('!Y-m-d', $date);
+    if (!$parsed || $parsed->format('Y-m-d') !== $date || $date > $today) {
+        return 'Tanggal transfer tidak valid atau di masa depan.';
+    }
+    $note = trim((string) ($in['refund_note'] ?? ''));
+    if ($note === '' && (float) $amount < $paid) {
+        return 'Tulis rincian potongannya, karena dana tidak kembali penuh.';
+    }
+    return mb_strlen($note) > 1000 ? 'Rincian maksimal 1000 karakter.' : null;
+}
+
 const STAFF_ROLES = ['designer', 'manager', 'finance', 'cs', 'admin', 'owner'];
 
 /**

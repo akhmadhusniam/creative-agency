@@ -1,5 +1,5 @@
 <?php
-$isPaid = $payment['status'] === 'paid';
+$isPaid = in_array($payment['status'], ['paid', 'refunded'], true); // dana yang dikembalikan tetap punya invoice
 $studio = site_setting('site_name', 'BTMD');
 ?>
 <!DOCTYPE html>
@@ -64,7 +64,7 @@ $studio = site_setting('site_name', 'BTMD');
                 <?php if ($isPaid && $payment['paid_date']): ?><br>Tanggal lunas: <?= tgl('d M Y', $payment['paid_date']) ?><?php endif; ?>
                 <div>
                     <?php $st = $payment['status']; ?>
-                    <span class="status-tag <?= $isPaid ? 'status-paid' : ($st === 'pending' ? 'status-pending' : 'status-other') ?>">
+                    <span class="status-tag <?= $st === 'paid' ? 'status-paid' : ($st === 'pending' ? 'status-pending' : 'status-other') ?>">
                         <?= e(strtoupper(PAYMENT_STATUS_LABELS[$st] ?? $st)) ?>
                     </span>
                 </div>
@@ -120,6 +120,10 @@ $studio = site_setting('site_name', 'BTMD');
             <div class="total-box">
                 <div class="total-label"><?= $isPaid ? 'Total Dibayar' : 'Total Tagihan' ?></div>
                 <div class="total-amount"><?= formatRupiah((float) $payment['amount']) ?></div>
+                <?php if ($payment['status'] === 'refunded'): ?>
+                    <div class="total-label">Dikembalikan <?= formatRupiah((float) $payment['refund_amount']) ?> pada <?= tgl('d M Y', $payment['refund_date']) ?></div>
+                    <?php if ($payment['refund_note']): ?><div class="total-label"><?= e($payment['refund_note']) ?></div><?php endif; ?>
+                <?php endif; ?>
             </div>
         </div>
 

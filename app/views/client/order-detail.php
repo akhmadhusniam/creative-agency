@@ -8,7 +8,7 @@ $pageActions  = '<a href="' . APP_URL . '/dashboard/orders" class="btn btn-ghost
 require VIEW_PATH . '/client/_shell.php';
 
 $status = $order['status'];
-$isPaid = ($order['payment_status'] ?? '') === 'paid';
+$isPaid = in_array($order['payment_status'], ['paid', 'refunded'], true);
 // Revisi dihitung sebagai tahap "Dikerjakan" — pesanan kembali ke desainer.
 $steps = ['pending' => 'Pembayaran', 'confirmed' => 'Dikonfirmasi', 'in_progress' => 'Dikerjakan', 'client_review' => 'Tinjau hasil', 'completed' => 'Selesai'];
 $reached = array_search($status === 'revision' ? 'in_progress' : $status, array_keys($steps), true);
@@ -157,6 +157,14 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
       <a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/proof" class="btn btn-ghost" target="_blank" rel="noopener">Lihat bukti transfer</a>
     <?php endif; ?>
   </div>
+  <?php if ($order['payment_status'] === 'refunded'): ?>
+    <div class="pay-to">
+      <b>Dana dikembalikan: <?= formatRupiah((float) $order['refund_amount']) ?></b>
+      <p>Ditransfer <?= tgl('d M Y', $order['refund_date']) ?>.<?php if ($order['refund_note']): ?> <?= e($order['refund_note']) ?><?php endif; ?></p>
+    </div>
+  <?php elseif ($isPaid && $status === 'cancelled'): ?>
+    <div class="pay-to"><p>Pengembalian dana sedang diproses sesuai <a href="<?= APP_URL ?>/terms" target="_blank" rel="noopener">Syarat Layanan</a>.</p></div>
+  <?php endif; ?>
   <?php if (in_array($order['payment_status'], ['pending', 'failed'], true) && $status !== 'cancelled'): ?>
     <div class="pay-to">
       <p>Dengan membayar, Anda menyetujui <a href="<?= APP_URL ?>/terms" target="_blank" rel="noopener">Syarat Layanan</a> kami, termasuk aturan revisi dan pengembalian dana.</p>

@@ -224,7 +224,7 @@ class ClientController
             'order_code' => $order['order_code'], 'brief' => $order['brief'], 'service_name' => $order['service_name'],
             'client_name' => $order['client_name'], 'client_email' => $order['client_email'], 'client_phone' => $order['client_phone'],
         ];
-        $title = $payment['status'] === 'paid' ? 'Invoice ' . $payment['invoice_number'] : 'Tagihan ' . $order['order_code'];
+        $title = in_array($payment['status'], ['paid', 'refunded'], true) ? 'Invoice ' . $payment['invoice_number'] : 'Tagihan ' . $order['order_code'];
         require VIEW_PATH . '/finance/invoice.php';
     }
 
@@ -281,7 +281,7 @@ class ClientController
             SELECT o.*, s.name AS service_name, s.slug AS service_slug,
                    u.name AS client_name, u.email AS client_email, u.phone AS client_phone,
                    p.id AS payment_id, p.status AS payment_status, p.amount AS payment_amount,
-                   p.proof_path, p.proof_uploaded_at
+                   p.proof_path, p.proof_uploaded_at, p.refund_amount, p.refund_date, p.refund_note
             FROM orders o
             JOIN services s ON o.service_id = s.id
             JOIN users u ON o.user_id = u.id

@@ -363,6 +363,10 @@ ALTER TABLE payments ADD COLUMN IF NOT EXISTS notes TEXT DEFAULT NULL AFTER appr
 -- Bukti transfer dari klien; file di storage/ (privat), bukan public/uploads.
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS proof_path VARCHAR(255) DEFAULT NULL AFTER notes;
 ALTER TABLE payments ADD COLUMN IF NOT EXISTS proof_uploaded_at DATETIME DEFAULT NULL AFTER proof_path;
+-- Pengembalian dana (penuh atau sebagian) untuk pesanan lunas yang dibatalkan.
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS refund_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00 AFTER proof_uploaded_at;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS refund_date DATE DEFAULT NULL AFTER refund_amount;
+ALTER TABLE payments ADD COLUMN IF NOT EXISTS refund_note TEXT DEFAULT NULL AFTER refund_date;
 
 -- Foreign key untuk approver
 ALTER TABLE payments DROP FOREIGN KEY IF EXISTS fk_payments_approver_id;

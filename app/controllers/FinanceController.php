@@ -30,12 +30,12 @@ class FinanceController
     {
         Session::requirePermission('view_all_payments');
         $totalRevenue = $this->db->query('
-            SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = "paid"
+            SELECT COALESCE(SUM(amount - refund_amount), 0) FROM payments WHERE status IN ("paid", "refunded")
         ')->fetchColumn();
 
         $monthRevenue = $this->db->query('
-            SELECT COALESCE(SUM(amount), 0) FROM payments
-            WHERE status = "paid" AND MONTH(paid_date) = MONTH(NOW()) AND YEAR(paid_date) = YEAR(NOW())
+            SELECT COALESCE(SUM(amount - refund_amount), 0) FROM payments
+            WHERE status IN ("paid", "refunded") AND MONTH(paid_date) = MONTH(NOW()) AND YEAR(paid_date) = YEAR(NOW())
         ')->fetchColumn();
 
         // Tagihan dari pesanan yang sudah dibatalkan tidak perlu ditindaklanjuti.
@@ -211,6 +211,41 @@ class FinanceController
         send_private_file($this->findPayment($id)['proof_path']);
     }
 
+    /** Catat dana yang sudah ditransfer balik — hanya untuk pesanan lunas yang dibatalkan, sekali per tagihan. */
+    public function refundPayment(int $id): void
+    {
+        Session::requirePermission('approve_payments');
+        verifyCsrf();
+        $back = APP_URL . '/finance/payments';
+
+        $payment = $this->findPayment($id);
+        if ($error = refundError($_POST, (float) $payment['amount'], date('Y-m-d'))) {
+            Session::flash('error', $error);
+            redirect($back);
+        }
+        $note = trim($_POST['refund_note'] ?? '');
+
+        $stmt = $this->db->prepare('
+            UPDATE payments p JOIN orders o ON o.id = p.order_id SET
+                p.status = "refunded", p.refund_amount = ?, p.refund_date = ?, p.refund_note = ?
+            WHERE p.id = ? AND p.status = "paid" AND o.status = "cancelled"
+        ');
+        $stmt->execute([$_POST['refund_amount'], $_POST['refund_date'], $note ?: null, $id]);
+        if ($stmt->rowCount() !== 1) {
+            Session::flash('error', 'Dana hanya bisa dikembalikan untuk pesanan lunas yang sudah dibatalkan.');
+            redirect($back);
+        }
+
+        $amount = formatRupiah((float) $_POST['refund_amount']);
+        NotificationHelper::notify((int) $payment['user_id'], 'Dana dikembalikan',
+            "Kami sudah mentransfer {$amount} untuk pesanan {$payment['order_code']} yang dibatalkan." . ($note !== '' ? "\n\nRincian: {$note}" : ''),
+            'payment', 'order', (int) $payment['order_id']);
+        logAudit('payment', $id, 'refund', ['refund_amount' => $_POST['refund_amount'], 'refund_date' => $_POST['refund_date'], 'refund_note' => $note]);
+
+        Session::flash('success', "Pengembalian dana {$payment['order_code']} sebesar {$amount} tercatat, klien diberi tahu.");
+        redirect($back);
+    }
+
     private function findPayment(int $id): array
     {
         $stmt = $this->db->prepare('
@@ -251,7 +286,7 @@ class FinanceController
         }
 
         // Belum lunas = tagihan; nomor invoice baru dibuat saat pembayaran disetujui (GET tidak menulis data).
-        $isPaid = $payment['status'] === 'paid';
+        $isPaid = in_array($payment['status'], ['paid', 'refunded'], true);
         $title  = $isPaid ? 'Invoice ' . $payment['invoice_number'] : 'Tagihan ' . $payment['order_code'];
         require VIEW_PATH . '/finance/invoice.php';
     }
@@ -263,30 +298,30 @@ class FinanceController
     {
         Session::requirePermission('view_financial_reports');
         $monthlyRevenue = $this->db->query('
-            SELECT DATE_FORMAT(paid_date, "%Y-%m") AS month, SUM(amount) AS total, COUNT(*) AS count
+            SELECT DATE_FORMAT(paid_date, "%Y-%m") AS month, SUM(amount - refund_amount) AS total, COUNT(*) AS count
             FROM payments
-            WHERE status = "paid" AND paid_date >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
+            WHERE status IN ("paid", "refunded") AND amount > refund_amount AND paid_date >= DATE_SUB(NOW(), INTERVAL 12 MONTH)
             GROUP BY DATE_FORMAT(paid_date, "%Y-%m")
             ORDER BY month ASC
         ')->fetchAll();
 
         $revenueByService = $this->db->query('
-            SELECT s.name AS service_name, SUM(p.amount) AS total, COUNT(*) AS count
+            SELECT s.name AS service_name, SUM(p.amount - p.refund_amount) AS total, COUNT(*) AS count
             FROM payments p
             JOIN orders o ON p.order_id = o.id
             JOIN services s ON o.service_id = s.id
-            WHERE p.status = "paid"
+            WHERE p.status IN ("paid", "refunded") AND p.amount > p.refund_amount
             GROUP BY s.id
             ORDER BY total DESC
             LIMIT 10
         ')->fetchAll();
 
         $topClients = $this->db->query('
-            SELECT u.name AS client_name, SUM(p.amount) AS total, COUNT(*) AS count
+            SELECT u.name AS client_name, SUM(p.amount - p.refund_amount) AS total, COUNT(*) AS count
             FROM payments p
             JOIN orders o ON p.order_id = o.id
             JOIN users u ON o.user_id = u.id
-            WHERE p.status = "paid"
+            WHERE p.status IN ("paid", "refunded") AND p.amount > p.refund_amount
             GROUP BY u.id
             ORDER BY total DESC
             LIMIT 10

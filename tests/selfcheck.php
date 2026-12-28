@@ -199,6 +199,14 @@ defined('APP_URL') || define('APP_URL', '');
 check(str_ends_with(site_start_project_url(null, 'motion'), '/contact?intent=project&category=motion#form-konsultasi'), 'kategori ikut di tautan, anchor tetap di akhir');
 check(str_ends_with(site_start_project_url('a b'), '&service=a%20b#form-konsultasi'), 'slug paket di-encode');
 
+// --- Pengembalian dana ---
+$refund = ['refund_amount' => '500', 'refund_date' => '2026-12-26', 'refund_note' => 'Sketsa sudah jadi'];
+check(refundError($refund, 1000, '2026-12-26') === null, 'refund sebagian dengan rincian');
+check(refundError(['refund_amount' => '1000', 'refund_note' => ''] + $refund, 1000, '2026-12-26') === null, 'refund penuh tanpa rincian');
+foreach ([['refund_amount' => '1001'], ['refund_amount' => '0'], ['refund_amount' => 'abc'], ['refund_note' => ' '], ['refund_date' => '2026-12-27'], ['refund_date' => '2026-02-30']] as $bad) {
+    check(refundError($bad + $refund, 1000, '2026-12-26') !== null, 'refund ditolak: ' . json_encode($bad));
+}
+
 // --- Tanggal: bulan berbahasa Indonesia ---
 check(tgl('d M Y', '2026-12-14 10:00:00') === '14 Des 2026', 'tgl Desember');
 check(tgl('M Y', '2026-05-01') === 'Mei 2026' && tgl('M', '2026-08-01') === 'Agu' && tgl('M', '2026-10-01') === 'Okt', 'tgl Mei/Agu/Okt');

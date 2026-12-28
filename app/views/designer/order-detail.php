@@ -13,7 +13,7 @@ $info = [
     'Manager'    => $order['manager_name'] ?? '—',
     'Prioritas'  => ORDER_PRIORITY_LABELS[$order['priority']] ?? $order['priority'],
     'Deadline'   => !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date']) : '—',
-    'Pembayaran' => ($order['payment_status'] ?? '') === 'paid' ? 'Lunas' : 'Belum dikonfirmasi',
+    'Pembayaran' => in_array($order['payment_status'] ?? '', ['paid', 'refunded'], true) ? PAYMENT_STATUS_LABELS[$order['payment_status']] : 'Belum dikonfirmasi',
 ];
 ?>
 <style>

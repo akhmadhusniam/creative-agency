@@ -55,7 +55,7 @@ require VIEW_PATH . '/finance/_shell.php';
               <td>
                 <?php if ($p['status'] === 'pending'): ?>
                   <a href="<?= APP_URL ?>/finance/payments?status=pending#pay-<?= (int) $p['id'] ?>" class="btn btn-sm btn-primary">Proses</a>
-                <?php elseif ($p['status'] === 'paid'): ?>
+                <?php elseif (in_array($p['status'], ['paid', 'refunded'], true)): ?>
                   <a href="<?= APP_URL ?>/finance/invoice/<?= (int) $p['id'] ?>" class="btn btn-sm" target="_blank">Invoice</a>
                 <?php endif; ?>
               </td>
