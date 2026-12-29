@@ -125,6 +125,7 @@ while ($stmt->nextRowset()) {
 }
 $stmt = null;
 $pdo->exec('USE ' . TEST_DB);
+$pdo->exec('SET SESSION sql_mode = "STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION"'); // XAMPP longgar, server Linux ketat
 $one = fn(string $q, array $p = []) => (function () use ($pdo, $q, $p) { $s = $pdo->prepare($q); $s->execute($p); return $s->fetchColumn(); })();
 
 $hash = password_hash(PASSWORD, PASSWORD_BCRYPT, ['cost' => 4]);
@@ -529,7 +530,7 @@ foreach (['owner' => '/admin/orders', 'manager' => '/manager/orders', 'finance' 
     check(!str_contains($list('q=%25'), '</tbody>') && http($who, "$path?q[]=x&status[]=x")[0] === 200, "$who: tanda % dicari apa adanya, isian aneh tidak merusak halaman");
 }
 check(!str_contains(http('owner', '/admin/orders?status=cancelled')[2], ">{$target['order_code']}</b>"), 'filter status menyaring pesanan');
-$pdo->exec("INSERT INTO orders (order_code, user_id, service_id, status, total, created_at) SELECT CONCAT('UJI-', seq), {$ids['client2']}, $service, 'pending', 1000, '2020-01-01' + INTERVAL seq DAY FROM seq_1_to_210");
+$pdo->exec("INSERT INTO orders (order_code, user_id, service_id, status, subtotal, total, created_at) SELECT CONCAT('UJI-', seq), {$ids['client2']}, $service, 'pending', 1000, 1000, '2020-01-01' + INTERVAL seq DAY FROM seq_1_to_210");
 $pdo->exec("INSERT INTO payments (order_id, amount, status, created_at) SELECT id, total, 'pending', created_at FROM orders WHERE order_code LIKE 'UJI-%'");
 $html = http('owner', '/admin/orders')[2];
 check(str_contains($html, '200 terbaru') && !str_contains($html, '>UJI-1</b>'), 'daftar panjang dibatasi 200 terbaru');
