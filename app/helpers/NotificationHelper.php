@@ -48,8 +48,52 @@ class NotificationHelper
         }
     }
 
+    /** Setelah form edit pesanan disimpan: kabari designer baru, lalu semua pihak bila statusnya berpindah. */
+    public static function orderSaved(int $orderId, string $oldStatus, int $oldDesigner): void
+    {
+        $stmt = db()->prepare('SELECT order_code, status, priority, assigned_to FROM orders WHERE id = ?');
+        $stmt->execute([$orderId]);
+        $order = $stmt->fetch();
+        if ($order['assigned_to'] && (int) $order['assigned_to'] !== $oldDesigner && OrderState::nextStates($order['status']) !== []) {
+            self::notify((int) $order['assigned_to'], 'Tugas baru ditugaskan', "Kamu ditugaskan mengerjakan order {$order['order_code']}. Prioritas: "
+                . (ORDER_PRIORITY_LABELS[$order['priority']] ?? $order['priority']) . '.', 'assignment', 'order', $orderId);
+        }
+        if ($order['status'] !== $oldStatus) {
+            self::orderMoved($orderId, $order['status']);
+        }
+    }
+
+    /** Kabari klien dan designer bahwa staf memindahkan pesanan ke $status. */
+    public static function orderMoved(int $orderId, string $status): void
+    {
+        if ($status === 'cancelled') {
+            self::orderCancelled($orderId);
+            return;
+        }
+        // status => [judul+pesan untuk klien, judul+pesan untuk designer]
+        $messages = [
+            'client_review' => [['Hasil siap ditinjau', 'Hasil order %s siap. Setujui atau minta revisi di halaman pesanan Anda.'],
+                                ['Lolos review', 'Order %s lolos review manager, menunggu persetujuan klien.']],
+            'revision'      => [['Order direvisi', 'Order %s perlu revisi. Tim kami sedang mengerjakannya kembali.'],
+                                ['Perlu revisi', 'Manager meminta revisi untuk order %s.']],
+            'completed'     => [['Order selesai', 'Order %s selesai. File hasil bisa diunduh di halaman pesanan Anda.'],
+                                ['Order selesai', 'Order %s ditandai selesai.']],
+        ][$status] ?? null;
+        if ($messages === null) {
+            return;
+        }
+        $stmt = db()->prepare('SELECT order_code, user_id, assigned_to FROM orders WHERE id = ?');
+        $stmt->execute([$orderId]);
+        $order = $stmt->fetch();
+        [$toClient, $toDesigner] = $messages;
+        self::notify((int) $order['user_id'], $toClient[0], sprintf($toClient[1], $order['order_code']), 'approval', 'order', $orderId);
+        if ($order['assigned_to']) {
+            self::notify((int) $order['assigned_to'], $toDesigner[0], sprintf($toDesigner[1], $order['order_code']), 'approval', 'order', $orderId);
+        }
+    }
+
     /** Kabari klien dan designer bahwa pesanan dibatalkan; finance juga bila uangnya sudah masuk. */
-    public static function orderCancelled(int $orderId): void
+    private static function orderCancelled(int $orderId): void
     {
         $order = db()->prepare('SELECT o.order_code, o.user_id, o.assigned_to, p.id AS payment_id, p.status AS payment_status
             FROM orders o LEFT JOIN payments p ON p.order_id = o.id WHERE o.id = ?');

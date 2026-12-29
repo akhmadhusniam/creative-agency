@@ -156,8 +156,8 @@ class FinanceController
             'Pembayaran dikonfirmasi',
             "Pembayaran untuk order {$payment['order_code']} sudah kami konfirmasi. Invoice {$invoiceNumber} tersedia.",
             'payment',
-            'payment',
-            $id
+            'order',
+            (int) $payment['order_id']
         );
 
         logAudit('payment', $id, 'approve', [

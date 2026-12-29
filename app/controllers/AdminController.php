@@ -260,7 +260,7 @@ class AdminController
         verifyCsrf();
 
         $back = APP_URL . '/admin/orders/' . $id . '/edit';
-        $current = $this->db->prepare('SELECT status, revision_count, max_revisions, user_id, order_code FROM orders WHERE id = ?');
+        $current = $this->db->prepare('SELECT status, revision_count, max_revisions, user_id, order_code, assigned_to FROM orders WHERE id = ?');
         $current->execute([$id]);
         $current = $current->fetch();
         if (!$current) {
@@ -302,9 +302,7 @@ class AdminController
         }
 
         logAudit('order', $id, 'update', $updates, ['status' => $currentStatus, 'max_revisions' => (int) $current['max_revisions']]);
-        if ($status === 'cancelled' && $currentStatus !== 'cancelled') {
-            NotificationHelper::orderCancelled($id);
-        }
+        NotificationHelper::orderSaved($id, $currentStatus, (int) $current['assigned_to']);
 
         $success = 'Pesanan berhasil diperbarui.';
         // Pesanan yang sudah final tidak bisa direvisi lagi, jadi klien tidak perlu dikabari.

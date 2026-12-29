@@ -178,7 +178,7 @@ class ManagerController
         verifyCsrf();
         $back = APP_URL . '/manager/orders/' . $id . '/edit';
 
-        $current = $this->db->prepare('SELECT assigned_to, status, order_code FROM orders WHERE id = ?');
+        $current = $this->db->prepare('SELECT assigned_to, status FROM orders WHERE id = ?');
         $current->execute([$id]);
         $current = $current->fetch();
         if (!$current) {
@@ -200,9 +200,8 @@ class ManagerController
             redirect($back);
         }
 
-        $assignedTo = (int) $_POST['assigned_to'];
         $updates = [
-            'assigned_to' => $assignedTo,
+            'assigned_to' => (int) $_POST['assigned_to'],
             'priority'    => $_POST['priority'],
             'status'      => $status,
         ];
@@ -218,19 +217,7 @@ class ManagerController
             redirect($back);
         }
 
-        if ($status === 'cancelled' && $current['status'] !== 'cancelled') {
-            NotificationHelper::orderCancelled($id);
-        } elseif ($assignedTo !== (int) $current['assigned_to']) {
-            // Notifikasi tugas hanya bila designer-nya berganti, bukan setiap simpan.
-            NotificationHelper::notify(
-                $assignedTo,
-                'Tugas baru ditugaskan',
-                "Kamu ditugaskan mengerjakan order {$current['order_code']}. Prioritas: " . (ORDER_PRIORITY_LABELS[$updates['priority']] ?? $updates['priority']) . '.',
-                'assignment',
-                'order',
-                $id
-            );
-        }
+        NotificationHelper::orderSaved($id, $current['status'], (int) $current['assigned_to']);
 
         logAudit('order', $id, 'assign', $updates, ['status' => $current['status']]);
 
@@ -249,38 +236,24 @@ class ManagerController
         verifyCsrf();
         $back = APP_URL . '/manager/orders/' . $id . '/edit';
 
-        // aksi => [event, judul+pesan untuk klien, judul+pesan untuk designer, flash, error bila status tidak cocok]
+        // aksi => [event, flash, error bila status tidak cocok]
         $actions = [
-            'approve'  => ['send_to_client', ['Hasil siap ditinjau', 'Hasil order %s siap. Setujui atau minta revisi di halaman pesanan Anda.'],
-                           ['Lolos review', 'Order %s lolos review manager, menunggu persetujuan klien.'],
-                           'Hasil dikirim ke klien untuk disetujui.', 'Hanya pesanan berstatus "Dikerjakan" yang bisa dikirim ke klien.'],
-            'reject'   => ['request_revision', ['Order direvisi', 'Order %s perlu revisi. Tim kami sedang mengerjakannya kembali.'],
-                           ['Perlu revisi', 'Manager meminta revisi untuk order %s.'],
-                           'Pesanan dikembalikan ke designer untuk revisi.', 'Hanya pesanan berstatus "Dikerjakan" yang bisa dikembalikan untuk revisi.'],
-            'complete' => ['complete', ['Order selesai', 'Order %s selesai. File hasil bisa diunduh di halaman pesanan Anda.'],
-                           ['Order selesai', 'Order %s ditandai selesai.'],
-                           'Pesanan ditandai selesai.', 'Hanya pesanan yang menunggu persetujuan klien yang bisa ditandai selesai.'],
+            'approve'  => ['send_to_client', 'Hasil dikirim ke klien untuk disetujui.', 'Hanya pesanan berstatus "Dikerjakan" yang bisa dikirim ke klien.'],
+            'reject'   => ['request_revision', 'Pesanan dikembalikan ke designer untuk revisi.', 'Hanya pesanan berstatus "Dikerjakan" yang bisa dikembalikan untuk revisi.'],
+            'complete' => ['complete', 'Pesanan ditandai selesai.', 'Hanya pesanan yang menunggu persetujuan klien yang bisa ditandai selesai.'],
         ];
         $action = $actions[$_POST['action'] ?? ''] ?? null;
         if ($action === null) {
             Session::flash('error', 'Aksi tidak valid.');
             redirect($back);
         }
-        [$event, $toClient, $toDesigner, $success, $error] = $action;
+        [$event, $success, $error] = $action;
         if (OrderState::apply($this->db, $id, $event, Session::userRole()) === null) {
             Session::flash('error', $error);
             redirect($back);
         }
 
-        $orderRow = $this->db->prepare('SELECT user_id, assigned_to, order_code FROM orders WHERE id = ?');
-        $orderRow->execute([$id]);
-        $orderRow = $orderRow->fetch();
-
-        $code = $orderRow['order_code'];
-        NotificationHelper::notify((int) $orderRow['user_id'], $toClient[0], sprintf($toClient[1], $code), 'approval', 'order', $id);
-        if ($orderRow['assigned_to']) {
-            NotificationHelper::notify((int) $orderRow['assigned_to'], $toDesigner[0], sprintf($toDesigner[1], $code), 'approval', 'order', $id);
-        }
+        NotificationHelper::orderMoved($id, OrderState::EVENTS[$event][1]);
 
         Session::flash('success', $success);
         redirect($back);

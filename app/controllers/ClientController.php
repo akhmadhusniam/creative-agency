@@ -319,10 +319,7 @@ class ClientController
         }
 
         $userModel = new User();
-        $data = ['name' => trim($_POST['name'])];
-        if (!empty($_POST['phone'])) {
-            $data['phone'] = trim($_POST['phone']);
-        }
+        $data = ['name' => trim($_POST['name']), 'phone' => trim($_POST['phone'] ?? '') ?: null];
         // Update password jika diisi — wajib konfirmasi password lama agar sesi yang
         // tertinggal terbuka tidak bisa dipakai mengambil alih akun.
         if (!empty($_POST['password'])) {

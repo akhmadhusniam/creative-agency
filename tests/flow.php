@@ -198,6 +198,7 @@ $pay = ['payment_method' => 'Transfer bank', 'paid_date' => date('Y-m-d'), 'note
 submit('finance', '/finance/payments', "/finance/payments/$payment/approve", $pay, 'disetujui, invoice');
 check($status() === 'confirmed', 'pesanan siap dikerjakan setelah lunas');
 check($notified($ids['designer'], 'Siap dikerjakan') && $notified($ids['manager'], 'Siap dikerjakan'), 'designer dan manager diberi tahu setelah lunas');
+check((int) $one('SELECT related_entity_id FROM notifications WHERE user_id = ? AND title = "Pembayaran dikonfirmasi" AND related_entity_type = "order"', [$rina]) === $order, 'kabar pembayaran membuka pesanannya');
 check(http('rina', "$page/invoice")[0] === 200 && http('finance', "/finance/invoice/$payment")[0] === 200, 'invoice bisa dibuka');
 
 // ── Pengerjaan, review, dan revisi ─────────────────────────
@@ -240,6 +241,25 @@ foreach (['owner' => 'admin', 'manager' => 'manager'] as $who => $area) {
         'deadline_date' => '', 'max_revisions' => '1', 'status' => 'cancelled'], 'berhasil diperbarui');
     check($notified($rina, 'Pesanan dibatalkan') && $notified($ids['designer'], 'Pesanan dibatalkan'), "pembatalan oleh $who dikabarkan");
 }
+
+// ── Form admin mengabari klien dan designer, sama seperti jalur manager ──
+submit('cs', '/admin/orders/create', '/admin/orders/store', $form, 'dibuat. Tagihan menunggu');
+$id = (int) $one('SELECT MAX(id) FROM orders');
+$save = function (string $to, string $designer = 'designer') use ($pdo, $ids, $id): void {
+    $pdo->exec('DELETE FROM notifications');
+    submit('owner', "/admin/orders/$id/edit", "/admin/orders/$id/update", ['assigned_to' => $ids[$designer], 'manager_id' => $ids['manager'], 'priority' => 'medium',
+        'deadline_date' => '', 'max_revisions' => '1', 'status' => $to], 'berhasil diperbarui');
+};
+$pdo->exec("UPDATE orders SET status = 'in_progress' WHERE id = $id");
+$save('in_progress');
+check((int) $one('SELECT COUNT(*) FROM notifications') === 0, 'simpan tanpa perubahan tidak mengirim kabar');
+$save('client_review');
+check($notified($rina, 'Hasil siap ditinjau') && $notified($ids['designer'], 'Lolos review'), 'admin mengirim hasil: klien dan designer dikabari');
+$save('completed');
+check($notified($rina, 'Order selesai') && $notified($ids['designer'], 'Order selesai'), 'admin menandai selesai: klien dan designer dikabari');
+$pdo->exec("UPDATE orders SET status = 'in_progress' WHERE id = $id");
+$save('revision', 'designer2');
+check($notified($ids['designer2'], 'Tugas baru ditugaskan') && $notified($ids['designer2'], 'Perlu revisi') && !$notified($ids['designer'], 'Perlu revisi'), 'designer pengganti dikabari, yang lama tidak');
 
 // ── Pesanan lunas yang dibatalkan: dana kembali, laporan bersih ──
 submit('cs', '/admin/orders/create', '/admin/orders/store', $form, 'dibuat. Tagihan menunggu');
@@ -308,6 +328,10 @@ $html = submit('rina-hp', '/login', '/login', ['email' => 'rina@uji.test', 'pass
 check(str_contains($html, "$page/invoice"), 'setelah masuk, klien langsung ke pesanan yang dituju');
 http('rina-tablet', '/admin/orders');
 submit('rina-tablet', '/login', '/login', ['email' => 'rina@uji.test', 'password' => PASSWORD], 'Halo, Rina');
+
+submit('rina', '/dashboard/profile', '/dashboard/profile', ['name' => 'Rina Uji', 'phone' => '0812'], 'berhasil diperbarui');
+submit('rina', '/dashboard/profile', '/dashboard/profile', ['name' => 'Rina Uji', 'phone' => ''], 'berhasil diperbarui');
+check(!$one('SELECT phone FROM users WHERE id = ?', [$rina]), 'nomor HP bisa dikosongkan');
 
 // Ganti password mengeluarkan perangkat lain, tetapi bukan perangkat yang dipakai mengganti.
 submit('rina', '/dashboard/profile', '/dashboard/profile', ['name' => 'Rina Uji', 'phone' => '', 'current_password' => PASSWORD, 'password' => PASSWORD . '2'], 'berhasil diperbarui');
