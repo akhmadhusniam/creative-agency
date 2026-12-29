@@ -269,7 +269,8 @@ class AdminController
         $currentStatus = $current['status'];
 
         if ($error = orderUpdateError($_POST) ?? OrderState::formError(Session::userRole(), $currentStatus, $_POST['status'])
-            ?? revisionLimitError($_POST['max_revisions'] ?? '', (int) $current['revision_count'])) {
+            ?? revisionLimitError($_POST['max_revisions'] ?? '', (int) $current['revision_count'])
+            ?? ($_POST['status'] === 'client_review' && $currentStatus !== 'client_review' ? missing_result_error($id) : null)) {
             Session::flash('error', $error);
             redirect($back);
         }

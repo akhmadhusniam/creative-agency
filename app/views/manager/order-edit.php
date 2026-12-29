@@ -47,11 +47,15 @@ $statusOptions = OrderState::formOptions('manager', $order['status']);
   <div class="card">
     <div class="card-head"><h2>Tinjau hasil</h2></div>
     <div class="review">
+      <?php if ($files): ?>
       <p>Setujui bila hasil sudah sesuai brief — hasil dikirim ke klien untuk disetujui atau diminta revisi.</p>
       <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="approve">
         <button type="submit" class="btn btn-accent">Setujui — kirim ke klien</button>
       </form>
+      <?php else: ?>
+      <p>Hasil bisa dikirim ke klien setelah designer mengunggah minimal satu file.</p>
+      <?php endif; ?>
       <form method="POST" action="<?= APP_URL ?>/manager/orders/<?= (int) $order['id'] ?>/approve" data-async>
         <?= csrfField() ?><input type="hidden" name="action" value="reject">
         <button type="submit" class="btn btn-danger">Minta revisi</button>

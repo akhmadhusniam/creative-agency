@@ -319,6 +319,12 @@ function order_files(int $orderId, bool $fromClient = false): array
     return $stmt->fetchAll();
 }
 
+/** Hasil hanya boleh dikirim ke klien bila tim sudah mengunggah file; bahan dari klien tidak dihitung. */
+function missing_result_error(int $orderId): ?string
+{
+    return order_files($orderId) ? null : 'Belum ada file hasil. Designer perlu mengunggah minimal satu file sebelum hasil dikirim ke klien.';
+}
+
 /** Komentar sebuah pesanan, urut waktu (terlama dulu, seperti percakapan). */
 function order_comments(int $orderId): array
 {

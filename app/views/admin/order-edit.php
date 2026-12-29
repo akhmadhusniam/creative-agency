@@ -5,6 +5,10 @@ $designers = $designers ?? [];
 $managers = $managers ?? [];
 $priorities = ['low', 'medium', 'high', 'urgent'];
 $statuses = OrderState::formOptions(Session::userRole(), $order['status']);
+$noResult = $order['status'] === 'in_progress' && missing_result_error((int) $order['id']) !== null;
+if ($noResult) {
+    $statuses = array_diff($statuses, ['client_review']);
+}
 $errors = Session::getFlash('errors') ?? [];
 $activeAdmin  = 'orders';
 $pageTitle    = $title;
@@ -112,6 +116,7 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
               <option value="<?= $status ?>" <?= $order['status'] === $status ? 'selected' : '' ?>><?= e(ORDER_STATUS_LABELS[$status] ?? ucfirst($status)) ?></option>
             <?php endforeach; ?>
           </select>
+          <?php if ($noResult): ?><span class="hint">Hasil bisa dikirim ke klien setelah designer mengunggah minimal satu file.</span><?php endif; ?>
         </div>
       </div>
 

@@ -253,6 +253,16 @@ $save = function (string $to, string $designer = 'designer') use ($pdo, $ids, $i
 $pdo->exec("UPDATE orders SET status = 'in_progress' WHERE id = $id");
 $save('in_progress');
 check((int) $one('SELECT COUNT(*) FROM notifications') === 0, 'simpan tanpa perubahan tidak mengirim kabar');
+// Tanpa file hasil, pesanan tidak bisa dikirim ke klien; bahan dari klien tidak dihitung sebagai hasil.
+$addFile = fn(int $by, string $name) => $pdo->prepare('INSERT INTO order_files (order_id, uploaded_by, path, original_name, size_bytes) VALUES (?, ?, ?, ?, 1)')->execute([$id, $by, "deliverables/$name.png", "$name.png"]);
+$addFile($rina, 'bahan');
+submit('manager', "/manager/orders/$id/edit", "/manager/orders/$id/approve", ['action' => 'approve'], 'Belum ada file hasil');
+submit('owner', "/admin/orders/$id/edit", "/admin/orders/$id/update", ['assigned_to' => $ids['designer'], 'manager_id' => $ids['manager'], 'priority' => 'medium',
+    'deadline_date' => '', 'max_revisions' => '1', 'status' => 'client_review'], 'Belum ada file hasil');
+check($one('SELECT status FROM orders WHERE id = ?', [$id]) === 'in_progress' && !$notified($rina, 'Hasil siap ditinjau'), 'pesanan tanpa hasil tidak terkirim dan klien tidak dikabari');
+check(!str_contains(http('manager', "/manager/orders/$id/edit")[2], 'value="approve"') && !str_contains(http('owner', "/admin/orders/$id/edit")[2], 'value="client_review"'), 'pilihan kirim ke klien tidak ditawarkan tanpa hasil');
+$addFile($ids['designer'], 'hasil');
+check(str_contains(http('manager', "/manager/orders/$id/edit")[2], 'value="approve"') && str_contains(http('owner', "/admin/orders/$id/edit")[2], 'value="client_review"'), 'pilihan kirim ke klien muncul setelah ada hasil');
 $save('client_review');
 check($notified($rina, 'Hasil siap ditinjau') && $notified($ids['designer'], 'Lolos review'), 'admin mengirim hasil: klien dan designer dikabari');
 $save('completed');

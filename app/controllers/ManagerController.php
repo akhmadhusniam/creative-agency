@@ -248,6 +248,10 @@ class ManagerController
             redirect($back);
         }
         [$event, $success, $error] = $action;
+        if ($event === 'send_to_client' && ($missing = missing_result_error($id))) {
+            Session::flash('error', $missing);
+            redirect($back);
+        }
         if (OrderState::apply($this->db, $id, $event, Session::userRole()) === null) {
             Session::flash('error', $error);
             redirect($back);
