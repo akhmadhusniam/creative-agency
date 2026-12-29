@@ -10,7 +10,7 @@ $staffTotal = array_sum(array_map(static fn($r) => (int) $r['count'], $staffStat
 
 <div class="stats">
   <a class="stat is-dark" href="<?= APP_URL ?>/admin/orders"><b><?= (int) $totalOrders ?></b><span>Total pesanan</span></a>
-  <a class="stat<?= $pendingOrders ? ' is-alert' : '' ?>" href="<?= APP_URL ?>/admin/orders"><b><?= (int) $pendingOrders ?></b><span>Menunggu pembayaran</span></a>
+  <a class="stat<?= $pendingOrders ? ' is-alert' : '' ?>" href="<?= APP_URL ?>/admin/orders?status=pending"><b><?= (int) $pendingOrders ?></b><span>Menunggu pembayaran</span></a>
   <div class="stat"><b><?= (int) $paidOrders ?></b><span>Pembayaran lunas</span></div>
   <a class="stat" href="<?= APP_URL ?>/admin/users"><b><?= $staffTotal ?></b><span>Staf aktif</span></a>
 </div>

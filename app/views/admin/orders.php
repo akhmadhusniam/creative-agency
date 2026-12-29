@@ -8,10 +8,28 @@ require VIEW_PATH . '/partials/admin-nav.php';
 $canEdit = RolePermission::can('manage_orders');
 ?>
 
+<form class="filter-bar" method="GET">
+  <div class="filter-group">
+    <label for="q">Cari pesanan</label>
+    <input type="search" id="q" name="q" maxlength="150" placeholder="Kode, nama, email" value="<?= e($search) ?>">
+  </div>
+  <div class="filter-group">
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option value="">Semua status</option>
+      <?php foreach (ORDER_STATUS_LABELS as $key => $label): ?>
+        <option value="<?= $key ?>" <?= $statusFilter === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+  <button type="submit" class="btn btn-primary">Cari</button>
+  <?php if ($search !== '' || $statusFilter !== ''): ?><a href="<?= APP_URL ?>/admin/orders" class="btn btn-ghost">Reset</a><?php endif; ?>
+</form>
+
 <div class="card">
-  <div class="card-head"><h2>Daftar pesanan</h2><span class="num"><?= count($orders ?? []) ?> pesanan</span></div>
+  <div class="card-head"><h2>Daftar pesanan</h2><span class="num"><?= list_count($orders, 'pesanan') ?></span></div>
   <?php if (empty($orders)): ?>
-    <div class="empty"><div class="ic">Kosong</div><h3>Tidak ada pesanan</h3></div>
+    <div class="empty"><div class="ic">Kosong</div><h3><?= $search !== '' || $statusFilter !== '' ? 'Tidak ada pesanan yang cocok' : 'Tidak ada pesanan' ?></h3></div>
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">

@@ -39,12 +39,25 @@ class NotificationHelper
             if ($user && $user['role'] === 'client' && $user['is_active']) {
                 require_once ROOT_PATH . '/app/helpers/MailHelper.php';
                 // shortcut: dikirim langsung di request (SMTP ±1–2 dtk per email); pindah ke antrean + cron bila volume naik.
-                MailHelper::sendNotification($user['email'], $user['name'], $title, (string) $message,
+                $sent = MailHelper::sendNotification($user['email'], $user['name'], $title, (string) $message,
                     self::linkFor(['related_entity_type' => $relatedType, 'related_entity_id' => $relatedId], 'client'));
+                if (!$sent) {
+                    self::mailFailed($user['name'], $title, $relatedType, $relatedId);
+                }
             }
         } catch (\Throwable $e) {
             // Jangan sampai kegagalan notifikasi menggagalkan alur utama (checkout, assign, dll)
             error_log('[NotificationHelper] notify gagal: ' . $e->getMessage());
+        }
+    }
+
+    /** Email gagal terkirim: minta staf menyampaikannya dengan cara lain. CS hanya bisa membuka pesanan, bukan data akun. */
+    public static function mailFailed(string $name, string $subject, ?string $relatedType, ?int $relatedId): void
+    {
+        $roles = $relatedType === 'order' ? '"cs", "admin", "owner"' : '"admin", "owner"';
+        foreach (db()->query("SELECT id FROM users WHERE role IN ($roles) AND is_active = 1")->fetchAll(PDO::FETCH_COLUMN) as $userId) {
+            self::notify((int) $userId, 'Email gagal terkirim', "Email \"{$subject}\" untuk {$name} tidak terkirim. Hubungi langsung lewat WhatsApp atau telepon. Bila terjadi berulang, pengaturan SMTP perlu diperiksa.",
+                'system', $relatedType, $relatedId);
         }
     }
 
@@ -173,6 +186,8 @@ class NotificationHelper
                 default    => APP_URL,
             },
             'testimonial' => APP_URL . '/admin/testimonials',
+            'client' => APP_URL . '/admin/clients/' . $id,
+            'staff' => APP_URL . '/admin/users',
             'message' => APP_URL . '/admin/messages/' . $id,
             'payment' => match ($userRole) {
                 'finance', 'admin', 'owner' => APP_URL . '/finance/payments',

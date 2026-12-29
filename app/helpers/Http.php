@@ -51,6 +51,7 @@ function http_error_copy(int $status): array
         403 => ['Akses Ditolak', 'Akun Anda tidak memiliki izin untuk membuka halaman atau menjalankan aksi ini.'],
         404 => ['Halaman Tidak Ditemukan', 'Sepertinya halaman yang Anda cari sudah dipindahkan, dihapus, atau memang tidak pernah ada.'],
         405 => ['Metode Tidak Diizinkan', 'Alamat ini ada, tetapi tidak menerima cara akses yang dipakai. Buka lewat tombol atau tautan di situs.'],
+        413 => ['File Terlalu Besar', 'File yang dikirim melebihi batas, jadi tidak ada yang tersimpan. Pilih file yang lebih kecil lalu coba lagi.'],
         419 => ['Sesi Formulir Kedaluwarsa', 'Formulir terlalu lama terbuka sehingga token keamanannya habis. Muat ulang halaman lalu kirim lagi.'],
         429 => ['Terlalu Banyak Permintaan', 'Tunggu sebentar sebelum mencoba lagi.'],
         503 => ['Layanan Sedang Gangguan', 'Sistem kami sedang tidak dapat dihubungi. Coba lagi dalam beberapa menit.'],
@@ -129,6 +130,17 @@ function install_error_handlers(): void
             handle_uncaught(new ErrorException($err['message'], 0, $err['type'], $err['file'], $err['line']));
         }
     });
+}
+
+/** Kiriman melebihi post_max_size: PHP membuang seluruh isinya, termasuk token CSRF. */
+function upload_too_large(): never
+{
+    $back = $_SERVER['HTTP_REFERER'] ?? '';
+    if (wants_json() || !str_starts_with($back, rtrim(APP_URL, '/') . '/')) {
+        abort(413);
+    }
+    Session::flash('error', 'File terlalu besar, jadi tidak ada yang tersimpan. Pilih file sesuai batas ukuran di formulir, lalu kirim lagi.');
+    redirect($back);
 }
 
 /**

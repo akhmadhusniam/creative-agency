@@ -5,9 +5,10 @@ $pageTitle    = $title;
 $pageSubtitle = 'Cocokkan transfer yang masuk, lalu konfirmasi atau tandai gagal.';
 require VIEW_PATH . '/finance/_shell.php';
 
-$queue = array_filter($payments, static fn($p) => $p['status'] === 'pending');
-$refunds = array_filter($payments, static fn($p) => $p['status'] === 'paid' && $p['order_status'] === 'cancelled');
+$queue = array_filter($todo, static fn($p) => $p['status'] === 'pending');
+$refunds = array_filter($todo, static fn($p) => $p['status'] === 'paid');
 $today = date('Y-m-d');
+$filterUrl = static fn(string $status) => APP_URL . '/finance/payments?' . e(http_build_query(array_filter(['status' => $status, 'q' => $search], 'strlen')));
 ?>
 <style>
 .filters{display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1.25rem}
@@ -27,10 +28,20 @@ $today = date('Y-m-d');
 @media(max-width:760px){.bill,.bill form{grid-template-columns:1fr}}
 </style>
 
+<form class="filter-bar" method="GET">
+  <?php if ($statusFilter !== ''): ?><input type="hidden" name="status" value="<?= e($statusFilter) ?>"><?php endif; ?>
+  <div class="filter-group">
+    <label for="q">Cari tagihan</label>
+    <input type="search" id="q" name="q" maxlength="150" placeholder="Kode, invoice, nama, email" value="<?= e($search) ?>">
+  </div>
+  <button type="submit" class="btn btn-primary">Cari</button>
+  <?php if ($search !== ''): ?><a href="<?= APP_URL ?>/finance/payments" class="btn btn-ghost">Reset</a><?php endif; ?>
+</form>
+
 <div class="filters">
-  <a href="<?= APP_URL ?>/finance/payments" class="<?= $statusFilter === '' ? 'active' : '' ?>">Semua</a>
+  <a href="<?= $filterUrl('') ?>" class="<?= $statusFilter === '' ? 'active' : '' ?>">Semua</a>
   <?php foreach (PAYMENT_STATUS_LABELS as $key => $label): ?>
-    <a href="<?= APP_URL ?>/finance/payments?status=<?= $key ?>" class="<?= $statusFilter === $key ? 'active' : '' ?>"><?= e($label) ?></a>
+    <a href="<?= $filterUrl($key) ?>" class="<?= $statusFilter === $key ? 'active' : '' ?>"><?= e($label) ?></a>
   <?php endforeach; ?>
 </div>
 
@@ -119,7 +130,7 @@ $today = date('Y-m-d');
 <?php endif; ?>
 
 <div class="card">
-  <div class="card-head"><h2><?= $statusFilter !== '' ? e(PAYMENT_STATUS_LABELS[$statusFilter] ?? 'Tagihan') : 'Semua tagihan' ?></h2></div>
+  <div class="card-head"><h2><?= $statusFilter !== '' ? e(PAYMENT_STATUS_LABELS[$statusFilter] ?? 'Tagihan') : 'Semua tagihan' ?></h2><span class="num"><?= list_count($payments, 'tagihan') ?></span></div>
   <?php if (!$payments): ?>
     <div class="empty"><h3>Tidak ada tagihan untuk filter ini</h3></div>
   <?php else: ?>

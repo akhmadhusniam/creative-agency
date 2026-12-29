@@ -8,6 +8,8 @@ require_once ROOT_PATH . '/app/models/User.php';
 require_once ROOT_PATH . '/app/helpers/Session.php';
 require_once ROOT_PATH . '/app/helpers/Validator.php';
 require_once ROOT_PATH . '/app/helpers/MailHelper.php';
+require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
+require_once ROOT_PATH . '/app/helpers/AuditLog.php';
 require_once ROOT_PATH . '/app/helpers/Totp.php';
 require_once ROOT_PATH . '/app/helpers/RecoveryCodes.php';
 
@@ -78,7 +80,11 @@ class AuthController
             'verify_token' => $token,
         ]);
 
-        MailHelper::sendVerification(trim($_POST['email']), trim($_POST['name']), $token);
+        if (!MailHelper::sendVerification(trim($_POST['email']), trim($_POST['name']), $token)) {
+            NotificationHelper::mailFailed(trim($_POST['name']), 'Verifikasi Akun', 'client', (int) $userId);
+            Session::flash('error', 'Akun Anda sudah dibuat, tetapi email verifikasinya gagal terkirim. Coba masuk beberapa menit lagi supaya kami mengirim ulang, atau hubungi kami.');
+            redirect(APP_URL . '/login');
+        }
 
         Session::flash('success', 'Registrasi berhasil! Cek email Anda untuk verifikasi akun, lalu silakan login.');
         redirect(APP_URL . '/login');
@@ -157,7 +163,9 @@ class AuthController
         // Akun buatan admin tidak punya verify_token; kepemilikannya terbukti lewat link atur password.
         if (!$user['is_verified'] && $user['verify_token']) {
             if (!rate_limited('verify_email', $email, 3, 3600)) {
-                MailHelper::sendVerification($user['email'], $user['name'], $user['verify_token']);
+                if (!MailHelper::sendVerification($user['email'], $user['name'], $user['verify_token'])) {
+                    NotificationHelper::mailFailed($user['name'], 'Verifikasi Akun', 'client', (int) $user['id']);
+                }
             }
             Session::flash('error', 'Email Anda belum diverifikasi. Buka link verifikasi yang kami kirim ke email Anda, lalu masuk lagi.');
             Session::flash('old', ['email' => $email]);
@@ -525,10 +533,54 @@ class AuthController
             $token   = bin2hex(random_bytes(32));
             $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
             $this->userModel->setResetToken($user['id'], $token, $expires);
-            MailHelper::sendReset($user['email'], $user['name'], $token);
+            if (!MailHelper::sendReset($user['email'], $user['name'], $token)) {
+                NotificationHelper::mailFailed($user['name'], 'Reset Password', $user['role'] === 'client' ? 'client' : 'staff', (int) $user['id']);
+            }
         }
 
         redirect(APP_URL . '/forgot-password');
+    }
+
+    // ---------- GANTI PASSWORD (staf; klien lewat /dashboard/profile) ----------
+    public function showChangePassword(): void
+    {
+        Session::requireRole(STAFF_ROLES);
+        $title = 'Ganti Password';
+        require VIEW_PATH . '/auth/change-password.php';
+    }
+
+    public function changePassword(): void
+    {
+        Session::requireRole(STAFF_ROLES);
+        verifyCsrf();
+        $back = APP_URL . '/account/password';
+        $id   = (int) Session::userId();
+        $_POST = array_filter($_POST, 'is_string');
+
+        $v = new Validator($_POST);
+        $v->required(['current_password', 'password', 'password_confirm'])
+          ->minLength('password', 8)
+          ->match('password', 'password_confirm', 'Konfirmasi password tidak cocok');
+        if (!$v->passes()) {
+            Session::flash('error', implode(' ', array_merge(...array_map('array_values', array_map(static fn($m) => (array) $m, array_values($v->errors()))))));
+            redirect($back);
+        }
+        // Sesi yang tertinggal terbuka tidak boleh dipakai menebak password lama.
+        if (rate_limited('change_password', (string) $id, 10, 900)) {
+            Session::flash('error', 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.');
+            redirect($back);
+        }
+        if (!password_verify($_POST['current_password'], $this->userModel->findById($id)['password'])) {
+            Session::flash('error', 'Password saat ini salah.');
+            redirect($back);
+        }
+
+        $hash = password_hash($_POST['password'], PASSWORD_BCRYPT, ['cost' => 12]);
+        $this->userModel->update($id, ['password' => $hash, 'reset_token' => null, 'reset_expires' => null]);
+        Session::set('user_password_mark', Session::passwordMark($hash)); // perangkat ini tetap masuk
+        logAudit('user', $id, 'change_password');
+        Session::flash('success', 'Password diganti. Perangkat lain yang masih masuk otomatis keluar.');
+        redirect($back);
     }
 
     // ---------- RESET PASSWORD ----------

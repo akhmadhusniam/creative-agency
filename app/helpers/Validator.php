@@ -352,6 +352,21 @@ function revisionLimitError(mixed $limit, int $used): ?string
     return null;
 }
 
+const LIST_LIMIT = 200; // baris terbanyak di satu daftar; yang lebih lama dicari lewat kotak pencarian
+
+/** Kata kunci dari ?q= beserta pola LIKE-nya (% dan _ dicari apa adanya). */
+function search_query(): array
+{
+    $search = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+    return [$search, '%' . addcslashes($search, '%_\\') . '%'];
+}
+
+/** "12 pesanan", atau "200 terbaru" bila daftarnya terpotong. */
+function list_count(array $rows, string $noun): string
+{
+    return count($rows) === LIST_LIMIT ? LIST_LIMIT . ' terbaru, cari untuk yang lebih lama' : count($rows) . ' ' . $noun;
+}
+
 function csrfToken(): string
 {
     if (empty($_SESSION['csrf_token'])) {
@@ -367,6 +382,9 @@ function csrfField(): string
 
 function verifyCsrf(): void
 {
+    if ($_POST === [] && $_FILES === [] && str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data')) {
+        upload_too_large();
+    }
     $token = $_POST['csrf_token'] ?? '';
     if (!is_string($token) || !hash_equals(csrfToken(), $token)) {
         csrf_expired();

@@ -79,7 +79,9 @@ class AdminController
     public function orders(): void
     {
         Session::requirePermission('view_orders');
-        $orders = $this->db->query('
+        [$search, $like] = search_query();
+        $statusFilter = in_array($_GET['status'] ?? '', ORDER_STATUSES, true) ? $_GET['status'] : '';
+        $stmt = $this->db->prepare('
             SELECT o.*, u.name AS client_name, s.name AS service_name, 
                    d.name AS designer_name, m.name AS manager_name,
                    COUNT(DISTINCT p.id) AS payment_count,
@@ -90,9 +92,12 @@ class AdminController
             LEFT JOIN users d ON o.assigned_to = d.id
             LEFT JOIN users m ON o.manager_id = m.id
             LEFT JOIN payments p ON o.id = p.order_id
+            WHERE (o.order_code LIKE ? OR u.name LIKE ? OR u.email LIKE ?) AND (? = "" OR o.status = ?)
             GROUP BY o.id
-            ORDER BY o.created_at DESC
-        ')->fetchAll();
+            ORDER BY o.created_at DESC, o.id DESC
+            LIMIT ' . LIST_LIMIT);
+        $stmt->execute([$like, $like, $like, $statusFilter, $statusFilter]);
+        $orders = $stmt->fetchAll();
 
         $title = 'Kelola Pesanan';
         require VIEW_PATH . '/admin/orders.php';

@@ -27,14 +27,12 @@ class ClientDataController
 
     public function index(): void
     {
-        $search = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
-        $like   = '%' . addcslashes($search, '%_\\') . '%';
+        [$search, $like] = search_query();
         $clients = $this->rows("
             SELECT u.id, u.name, u.email, u.phone, u.created_at, COUNT(o.id) AS order_count, MAX(o.created_at) AS last_order
             FROM users u LEFT JOIN orders o ON o.user_id = u.id
             WHERE u.role = 'client' AND u.email <> " . self::ERASED . ' AND (u.name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)
-            GROUP BY u.id ORDER BY u.created_at DESC, u.id DESC LIMIT 200
-        ', [$like, $like, $like]);
+            GROUP BY u.id ORDER BY u.created_at DESC, u.id DESC LIMIT ' . LIST_LIMIT, [$like, $like, $like]);
 
         $title = 'Klien';
         require VIEW_PATH . '/admin/clients.php';
@@ -126,11 +124,12 @@ class ClientDataController
 
             // Notifikasi staf memuat nama klien, jadi dihapus sebelum baris yang ditunjuknya hilang.
             $this->run("DELETE FROM notifications WHERE user_id = ?
+                OR (related_entity_type = 'client' AND related_entity_id = ?)
                 OR (related_entity_type = 'order' AND related_entity_id IN ($mine))
                 OR (related_entity_type = 'payment' AND related_entity_id IN (SELECT id FROM payments WHERE order_id IN ($mine)))
                 OR (related_entity_type = 'testimonial' AND related_entity_id IN (SELECT id FROM testimonials WHERE user_id = ? OR order_id IN ($mine)))
                 OR (related_entity_type = 'message' AND related_entity_id IN (SELECT id FROM messages WHERE user_id = ? OR email = ?))",
-                [$id, $id, $id, $id, $id, $id, $client['email']]);
+                [$id, $id, $id, $id, $id, $id, $id, $client['email']]);
             $this->run('DELETE FROM messages WHERE user_id = ? OR email = ?', [$id, $client['email']]);
             $this->run("DELETE FROM testimonials WHERE user_id = ? OR order_id IN ($mine)", [$id, $id]);
             $this->run("DELETE FROM order_comments WHERE order_id IN ($mine)", [$id]);

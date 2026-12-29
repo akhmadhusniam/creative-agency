@@ -15,7 +15,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
 </form>
 
 <div class="card">
-  <div class="card-head"><h2>Daftar klien</h2><span class="num"><?= count($clients) === 200 ? '200 terbaru' : count($clients) . ' klien' ?></span></div>
+  <div class="card-head"><h2>Daftar klien</h2><span class="num"><?= list_count($clients, 'klien') ?></span></div>
   <?php if (!$clients): ?>
     <div class="empty"><h3><?= $search !== '' ? 'Tidak ada klien yang cocok' : 'Belum ada klien' ?></h3></div>
   <?php else: ?>

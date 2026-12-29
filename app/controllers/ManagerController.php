@@ -97,6 +97,7 @@ class ManagerController
         Session::requirePermission('view_all_orders');
         $statusFilter = $_GET['status'] ?? '';
         $priorityFilter = $_GET['priority'] ?? '';
+        [$search, $like] = search_query();
 
         $query = '
             SELECT o.*, u.name AS client_name, s.name AS service_name,
@@ -108,10 +109,10 @@ class ManagerController
             LEFT JOIN users d ON o.assigned_to = d.id
             LEFT JOIN users m ON o.manager_id = m.id
             LEFT JOIN payments p ON o.id = p.order_id
-            WHERE 1=1
+            WHERE (o.order_code LIKE ? OR u.name LIKE ? OR u.email LIKE ?)
         ';
 
-        $params = [];
+        $params = [$like, $like, $like];
 
         if (in_array($statusFilter, ORDER_STATUSES, true)) {
             $query .= ' AND o.status = ?';
@@ -123,7 +124,7 @@ class ManagerController
             $params[] = $priorityFilter;
         }
 
-        $query .= ' GROUP BY o.id ORDER BY o.created_at DESC';
+        $query .= ' GROUP BY o.id ORDER BY o.created_at DESC, o.id DESC LIMIT ' . LIST_LIMIT;
 
         $stmt = $this->db->prepare($query);
         $stmt->execute($params);

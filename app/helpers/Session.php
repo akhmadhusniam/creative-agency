@@ -17,7 +17,18 @@ class Session
                 'samesite' => 'Lax',
             ]);
             session_start();
+            // Polling lonceng bukan aktivitas pengguna: tab yang ditinggal tetap keluar sendiri.
+            $active = !str_ends_with((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/notifications/unread');
+            if ($active && isset($_COOKIE[SESSION_NAME])) {
+                // PHP hanya mengirim cookie saat sesi dibuat; kirim ulang supaya masa berlakunya ikut mundur.
+                $cookie = session_get_cookie_params();
+                unset($cookie['lifetime']);
+                setcookie(SESSION_NAME, session_id(), ['expires' => time() + SESSION_LIFETIME] + $cookie);
+            }
             self::syncUser();
+            if ($active) {
+                $_SESSION['last_active'] = time();
+            }
         }
     }
 
@@ -39,7 +50,8 @@ class Session
         $roleChanged = $row && $row['role'] !== ($_SESSION['user_role'] ?? null);
         // Password diganti atau direset -> perangkat lain yang masih masuk ikut keluar.
         $passwordChanged = $row && self::passwordMark($row['password']) !== ($_SESSION['user_password_mark'] ?? null);
-        if (!$row || !$row['is_active'] || $roleChanged || $passwordChanged) {
+        $idle = time() - ($_SESSION['last_active'] ?? time()) > SESSION_LIFETIME;
+        if (!$row || !$row['is_active'] || $roleChanged || $passwordChanged || $idle) {
             foreach (['user_id', 'user_password_mark', 'user_name', 'user_role', 'user_email', 'user_department', 'user_is_active'] as $key) {
                 unset($_SESSION[$key]);
             }
@@ -47,6 +59,7 @@ class Session
             self::flash('error', match (true) {
                 !$row || !$row['is_active'] => 'Akun Anda telah dinonaktifkan.',
                 $roleChanged                => 'Role akun Anda berubah. Silakan masuk kembali.',
+                $idle                       => 'Anda keluar otomatis karena lama tidak aktif. Silakan masuk kembali.',
                 default                     => 'Sesi Anda berakhir. Silakan masuk kembali.',
             });
             return;

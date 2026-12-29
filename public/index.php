@@ -68,6 +68,8 @@ $routes = [
         '/admin/2fa/setup'    => ['AuthController',   'showSetupTwoFactor'],
         '/admin/2fa/settings' => ['AuthController',   'twoFactorSettings'],
 
+        '/account/password'   => ['AuthController',   'showChangePassword'],
+
         '/dashboard'          => ['ClientController', 'dashboard'],
         '/dashboard/orders'   => ['ClientController', 'orders'],
         '/dashboard/orders/{id}' => ['ClientController', 'orderDetail'],
@@ -121,6 +123,7 @@ $routes = [
         '/register'           => ['AuthController',   'register'],
         '/forgot-password'    => ['AuthController',   'forgotPassword'],
         '/reset-password'     => ['AuthController',   'resetPassword'],
+        '/account/password'   => ['AuthController',   'changePassword'],
         '/contact'            => ['PageController',   'sendContact'],
 
         // Portal staff + 2FA

@@ -44,23 +44,27 @@ function remove_dir(string $dir): void
 }
 
 /** Satu request sebagai $who (cookie per orang). Mengembalikan [status, lokasi redirect, isi]. */
-function http(string $who, string $path, ?array $post = null): array
+function http(string $who, string $path, ?array $post = null, string $from = ""): array
 {
-    global $port;
+    global $port, $cookies; // $cookies: header Set-Cookie dari jawaban terakhir
     static $sessions = [];
     $ch = $sessions[$who] ??= curl_init();
-    $location = '';
+    $location = $cookies = '';
     curl_reset($ch);
     curl_setopt_array($ch, [
         CURLOPT_URL => str_starts_with($path, 'http') ? $path : "http://127.0.0.1:$port$path",
         CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEFILE => '', CURLOPT_TIMEOUT => 20,
-        CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$location) {
+        CURLOPT_HEADERFUNCTION => function ($ch, $line) use (&$location, &$cookies) {
+            $cookies .= stripos($line, 'Set-Cookie:') === 0 ? $line : '';
             if (stripos($line, 'Location:') === 0) {
                 $location = trim(substr($line, 9));
             }
             return strlen($line);
         },
     ]);
+    if ($from !== "") {
+        curl_setopt($ch, CURLOPT_REFERER, "http://127.0.0.1:$port$from"); // seperti browser
+    }
     if ($post !== null) {
         curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
     }
@@ -75,7 +79,7 @@ function submit(string $who, string $page, string $action, array $fields, ?strin
     check($code === 200, "$who membuka $page (HTTP $code)");
     check(str_contains($html, $action . '"'), "$who melihat formulir $action di $page");
     preg_match('/name="csrf_token" value="([^"]+)"/', $html, $m);
-    [$code, $location, $body] = http($who, $action, ['csrf_token' => $m[1] ?? ''] + $fields);
+    [$code, $location, $body] = http($who, $action, ['csrf_token' => $m[1] ?? ''] + $fields, $page);
     check(in_array($code, [302, 303], true), "$who mengirim $action (HTTP $code)");
     $body = http($who, $location)[2];
     if ($expect !== null) {
@@ -138,6 +142,7 @@ foreach (['app', 'bin', 'config', 'public'] as $dir) {
     copy_dir("$root/$dir", "$tmp/$dir");
 }
 mkdir("$tmp/storage");
+mkdir("$tmp/sessions");
 file_put_contents("$tmp/router.php", '<?php if (is_file(__DIR__ . "/public" . parse_url($_SERVER["REQUEST_URI"], PHP_URL_PATH))) return false;
 $_SERVER["SCRIPT_NAME"] = "/index.php"; require __DIR__ . "/public/index.php";');
 $png = "$tmp/bukti.png";
@@ -146,15 +151,16 @@ file_put_contents($png, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfF
 $env = [];
 $sendmail = PHP_OS_FAMILY === 'Windows' ? 'more' : 'cat'; // email dibaca dari storage/mail-log, tidak dikirim
 /** Nyalakan server uji dan arahkan request berikutnya ke sana. */
-function start_server(string $twofa): void
+function start_server(string $twofa, array $extra = []): void
 {
     global $servers, $port, $env, $tmp, $sendmail;
     $free = stream_socket_server('tcp://127.0.0.1:0');
     $port = (int) substr(strrchr(stream_socket_get_name($free, false), ':'), 1);
     fclose($free);
-    $env = ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => $twofa, 'SMTP_HOST' => ''] + getenv()
+    $env = $extra + ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => $twofa, 'SMTP_HOST' => ''] + getenv()
         + ['DB_HOST' => '127.0.0.1']; // bukan localhost: di Linux itu socket, yang tidak ada bila MariaDB di container
-    $servers[] = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
+    $servers[] = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", '-d', "session.save_path=\"$tmp/sessions\"",
+        '-d', 'post_max_size=1M', '-d', 'display_errors=0', '-d', 'log_errors=1', '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
         [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']], $pipes, $tmp, $env);
     for ($i = 0; $i < 50 && http('tamu', '/')[0] !== 200; $i++) {
         usleep(100000);
@@ -502,6 +508,78 @@ submit('cs', "/admin/messages/$tono", "/admin/messages/$tono/delete", [], 'Pesan
 check((int) $one('SELECT COUNT(*) FROM messages') === $others - 1 && $traces() === 0, 'hanya pesan itu dan notifikasinya yang terhapus');
 check(http('cs', "/admin/messages/$tono")[0] === 404, 'pesan yang dihapus tidak bisa dibuka');
 
+// ── Staf mengganti password sendiri ──
+login('designer-hp', 'designer@uji.test', '/designer/dashboard');
+$new = ['password' => PASSWORD . '9', 'password_confirm' => PASSWORD . '9'];
+submit('designer', '/account/password', '/account/password', ['current_password' => 'salah'] + $new, 'Password saat ini salah');
+submit('designer', '/account/password', '/account/password', ['current_password' => PASSWORD, 'password_confirm' => 'beda'] + $new, 'Konfirmasi password tidak cocok');
+check(http('designer-hp', '/designer/dashboard')[0] === 200, 'percobaan gagal tidak mengubah password');
+submit('designer', '/account/password', '/account/password', ['current_password' => PASSWORD] + $new, 'Password diganti');
+check(http('designer', '/designer/dashboard')[0] === 200 && http('designer-hp', '/designer/dashboard')[0] === 302, 'hanya perangkat lain yang keluar');
+foreach (['owner', 'manager', 'finance', 'cs'] as $who) {
+    check(str_contains(http($who, '/account/password')[2], 'aria-current="page"'), "$who membuka Ganti Password dari menu");
+}
+check(http('dewi', '/account/password')[0] === 403 || http('dewi', '/account/password')[0] === 302, 'halaman itu khusus staf');
+
+// ── Daftar pesanan dan tagihan: cari, saring, dan batas 200 ──
+$target = $pdo->query('SELECT o.order_code, o.status, u.email FROM orders o JOIN users u ON u.id = o.user_id WHERE o.status = "completed" ORDER BY o.id LIMIT 1')->fetch(PDO::FETCH_ASSOC);
+foreach (['owner' => '/admin/orders', 'manager' => '/manager/orders', 'finance' => '/finance/payments'] as $who => $path) {
+    $list = fn(string $q) => substr(strstr(http($who, "$path?$q")[2], '<main'), 0);
+    check(str_contains($list('q=' . $target['order_code']), ">{$target['order_code']}</b>"), "$who menemukan pesanan lewat kodenya");
+    check(!str_contains($list('q=%25'), '</tbody>') && http($who, "$path?q[]=x&status[]=x")[0] === 200, "$who: tanda % dicari apa adanya, isian aneh tidak merusak halaman");
+}
+check(!str_contains(http('owner', '/admin/orders?status=cancelled')[2], ">{$target['order_code']}</b>"), 'filter status menyaring pesanan');
+$pdo->exec("INSERT INTO orders (order_code, user_id, service_id, status, total, created_at) SELECT CONCAT('UJI-', seq), {$ids['client2']}, $service, 'pending', 1000, '2020-01-01' + INTERVAL seq DAY FROM seq_1_to_210");
+$pdo->exec("INSERT INTO payments (order_id, amount, status, created_at) SELECT id, total, 'pending', created_at FROM orders WHERE order_code LIKE 'UJI-%'");
+$html = http('owner', '/admin/orders')[2];
+check(str_contains($html, '200 terbaru') && !str_contains($html, '>UJI-1</b>'), 'daftar panjang dibatasi 200 terbaru');
+check(str_contains(http('owner', '/admin/orders?q=UJI-1')[2], '>UJI-1</b>') && str_contains(http('manager', '/manager/orders?q=UJI-1')[2], '>UJI-1</b>'), 'pesanan lama tetap ditemukan lewat pencarian');
+$html = http('finance', '/finance/payments')[2];
+check(str_contains($html, '<h3>UJI-1</h3>') && !str_contains($html, '<b>UJI-1</b>'), 'tagihan lama yang belum dibayar tetap ada di antrean finance');
+$pdo->exec("DELETE FROM orders WHERE order_code LIKE 'UJI-%'");
+
+// ── File melebihi post_max_size: pesan yang jelas, bukan "sesi kedaluwarsa" ──
+$big = "$tmp/besar.png";
+file_put_contents($big, str_repeat('x', 1100000));
+login('klien2', 'client2@uji.test', '/dashboard');
+$html = submit('klien2', '/dashboard/profile', '/dashboard/profile', ['name' => 'Uji client2', 'avatar' => new CURLFile($big, 'image/png', 'besar.png')], null);
+check(str_contains($html, 'File terlalu besar') && !str_contains($html, 'kedaluwarsa'), 'file terlalu besar dijelaskan');
+
+// ── Email gagal terkirim: staf diberi tahu, pendaftar tidak disuruh menunggu email ──
+start_server('0', ['SMTP_HOST' => '127.0.0.1', 'SMTP_PORT' => '1']);
+$failed = fn(int $user, string $type) => (int) $one('SELECT COUNT(*) FROM notifications WHERE user_id = ? AND title = "Email gagal terkirim" AND related_entity_type = ?', [$user, $type]);
+$boss = (int) $one('SELECT id FROM users WHERE role = "owner"');
+check($failed($boss, 'order') === 0, 'belum ada laporan email gagal selama email jalan');
+submit('cs', '/admin/orders/create', '/admin/orders/store', ['client_name' => 'Uji client2', 'client_email' => 'client2@uji.test'] + $form, 'dibuat. Tagihan menunggu');
+check($failed($ids['cs'], 'order') === 1 && $failed($boss, 'order') === 1, 'CS dan owner tahu email tagihan gagal terkirim');
+submit('wulan', '/register', '/register', ['name' => 'Wulan Uji', 'email' => 'wulan@uji.test', 'password' => PASSWORD, 'password_confirm' => PASSWORD], 'email verifikasinya gagal terkirim');
+check($failed($boss, 'client') === 1 && $failed($ids['cs'], 'client') === 0, 'owner tahu email verifikasi gagal terkirim');
+$wulan = (int) $one('SELECT id FROM users WHERE email = "wulan@uji.test"');
+check(str_contains(http('owner', '/admin/clients')[2], "/admin/clients/$wulan"), 'laporan itu membuka data klien yang ada');
+submit('wulan', '/forgot-password', '/forgot-password', ['email' => 'wulan@uji.test'], 'Jika email terdaftar');
+check($failed($boss, 'client') === 2, 'email reset yang gagal juga dilaporkan');
+submit('owner', "/admin/clients/$wulan", "/admin/clients/$wulan/erase", ['confirm_email' => 'wulan@uji.test'], 'Data klien dihapus');
+check((int) $one('SELECT COUNT(*) FROM notifications WHERE message LIKE "%Wulan Uji%"') === 0, 'laporan email gagal ikut terhapus bersama data klien');
+
+// ── Masa login: mundur saat dipakai, tidak oleh polling lonceng ──
+http('designer', '/designer/dashboard');
+check((bool) preg_match('/ca_session=[^;]+;.*Max-Age=7200/i', $cookies), 'membuka halaman memperpanjang masa login');
+check(http('designer', '/notifications/unread')[0] === 200 && $cookies === '', 'polling lonceng tidak memperpanjang masa login');
+$age = function (int $seconds) use ($tmp, $ids): int { // mundurkan aktivitas terakhir milik designer
+    $n = 0;
+    foreach (glob("$tmp/sessions/sess_*") as $f) {
+        $s = file_get_contents($f);
+        if (preg_match('/user_id\|(i:|s:\d+:")' . $ids['designer'] . '\b/', $s)) {
+            file_put_contents($f, preg_replace_callback('/last_active\|i:(\d+)/', fn($m) => 'last_active|i:' . ($m[1] - $seconds), $s, -1, $n));
+        }
+    }
+    return $n;
+};
+check($age(7000) === 1 && http('designer', '/designer/dashboard')[0] === 200, 'belum 2 jam diam: tetap masuk');
+check($age(7000) === 1 && http('designer', '/designer/dashboard')[0] === 200, 'hitungan 2 jam dimulai lagi setelah ada aktivitas');
+check($age(7300) === 1 && http('designer', '/notifications/unread')[0] === 302, 'lebih dari 2 jam diam: sesi berakhir');
+check(http('designer', '/designer/dashboard')[0] === 302 && str_contains(http('designer', '/login')[2], 'lama tidak aktif'), 'halaman login menjelaskan sebabnya');
+
 // ── 2FA menyala: kode aplikasi, kode pemulihan, dan wajib untuk owner ──
 require "$root/app/helpers/Totp.php";
 start_server('1');
@@ -540,13 +618,14 @@ check((int) $one('SELECT twofa_enabled FROM users WHERE role = "owner"') === 1, 
 $cli('--reset-2fa');
 check((int) $one('SELECT twofa_enabled FROM users WHERE role = "owner"') === 0, 'owner.php --reset-2fa mematikan 2FA lama');
 
+$pdo->exec('DELETE FROM rate_limits'); // semua login uji berasal dari satu IP
 // Lima kali salah mengunci akun, juga untuk password yang benar.
 for ($i = 0; $i < 5; $i++) {
     submit('penebak', '/login', '/login', ['email' => 'client2@uji.test', 'password' => 'salah'], 'Email atau password salah');
 }
 submit('penebak', '/login', '/login', ['email' => 'client2@uji.test', 'password' => PASSWORD], 'Akun dikunci sementara');
 
-$log = file_get_contents("$tmp/server.log");
+$log = preg_replace('/PHP Warning:\s+(PHP Request Startup: )?POST Content-Length[^\n]*/', '', file_get_contents("$tmp/server.log")); // dari uji file terlalu besar
 check(!preg_match('/PHP (Warning|Notice|Deprecated|Fatal)[^\n]*/', $log, $m), 'log server bersih: ' . ($m[0] ?? ''));
 
 echo "OK: $checks cek alur lolos\n";

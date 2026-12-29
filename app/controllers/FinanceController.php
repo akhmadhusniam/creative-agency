@@ -73,7 +73,8 @@ class FinanceController
     public function payments(): void
     {
         Session::requirePermission('view_all_payments');
-        $statusFilter = $_GET['status'] ?? '';
+        $statusFilter = in_array($_GET['status'] ?? '', PAYMENT_STATUSES, true) ? $_GET['status'] : '';
+        [$search, $like] = search_query();
 
         $query = '
             SELECT p.*, o.order_code, o.status AS order_status, u.name AS client_name, s.name AS service_name
@@ -81,20 +82,18 @@ class FinanceController
             JOIN orders o ON p.order_id = o.id
             JOIN users u ON o.user_id = u.id
             JOIN services s ON o.service_id = s.id
-            WHERE 1=1
+            WHERE (o.order_code LIKE ? OR u.name LIKE ? OR u.email LIKE ? OR p.invoice_number LIKE ?) AND (? = "" OR p.status = ?)
         ';
-        $params = [];
+        $params = [$like, $like, $like, $like, $statusFilter, $statusFilter];
 
-        if (in_array($statusFilter, PAYMENT_STATUSES, true)) {
-            $query .= ' AND p.status = ?';
-            $params[] = $statusFilter;
-        }
-
-        $query .= ' ORDER BY p.created_at DESC';
-
-        $stmt = $this->db->prepare($query);
+        $stmt = $this->db->prepare($query . ' ORDER BY p.created_at DESC, p.id DESC LIMIT ' . LIST_LIMIT);
         $stmt->execute($params);
         $payments = $stmt->fetchAll();
+
+        // Yang perlu ditindaklanjuti tidak ikut dibatasi: tagihan lama yang belum beres harus tetap terlihat.
+        $stmt = $this->db->prepare($query . ' AND (p.status = "pending" OR (p.status = "paid" AND o.status = "cancelled")) ORDER BY p.created_at DESC, p.id DESC');
+        $stmt->execute($params);
+        $todo = $stmt->fetchAll();
 
         $title = 'Kelola Pembayaran';
         require VIEW_PATH . '/finance/payments.php';

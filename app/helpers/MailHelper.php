@@ -103,7 +103,8 @@ class MailHelper
             return self::smtpSend($fromEmail, $toEmail, $message);
         }
 
-        return @mail($toEmail, $encodedSubject, $encodedBody, implode("\r\n", $headers));
+        $sent = @mail($toEmail, $encodedSubject, $encodedBody, implode("\r\n", $headers));
+        return $sent || APP_DEBUG; // development tanpa mail server: salinan di storage/mail-log sudah cukup
     }
 
     /**

@@ -8,11 +8,12 @@ $today = date('Y-m-d');
 ?>
 <style>
 .filters{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
-.filters select{font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;background:#fff}
+.filters select,.filters input{font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;background:#fff}
 </style>
 
 <div class="card">
   <form method="GET" class="filters">
+    <input type="search" name="q" maxlength="150" placeholder="Kode, nama, email" aria-label="Cari pesanan" value="<?= e($search) ?>">
     <select name="status" aria-label="Filter status">
       <option value="">Semua status</option>
       <?php foreach (ORDER_STATUS_LABELS as $key => $label): ?>
@@ -26,7 +27,8 @@ $today = date('Y-m-d');
       <?php endforeach; ?>
     </select>
     <button type="submit" class="btn btn-primary">Terapkan</button>
-    <?php if ($statusFilter || $priorityFilter): ?><a href="<?= APP_URL ?>/manager/orders" class="btn btn-ghost">Reset</a><?php endif; ?>
+    <?php if ($statusFilter || $priorityFilter || $search !== ''): ?><a href="<?= APP_URL ?>/manager/orders" class="btn btn-ghost">Reset</a><?php endif; ?>
+    <span class="num"><?= list_count($orders, 'pesanan') ?></span>
   </form>
 
   <?php if (!$orders): ?>

@@ -41,7 +41,7 @@ define('VIEW_PATH',    ROOT_PATH . '/app/views');
 
 // Session
 define('SESSION_NAME',     'ca_session');
-define('SESSION_LIFETIME', 7200); // 2 jam
+define('SESSION_LIFETIME', 7200); // 2 jam sejak aktivitas terakhir
 
 // Upload limits
 define('MAX_UPLOAD_MB',    10);

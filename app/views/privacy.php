@@ -69,7 +69,7 @@ $seo = [
       <p>Data juga bisa kami serahkan bila diwajibkan oleh hukum.</p>
 
       <h2>Cookie</h2>
-      <p>Kami memakai satu cookie sesi supaya form dan login berfungsi. Cookie ini berakhir setelah sekitar dua jam. Tidak ada cookie iklan atau pelacak. Daftar persiapan brief di halaman layanan disimpan di browser Anda sendiri dan tidak dikirim ke kami.</p>
+      <p>Kami memakai satu cookie sesi supaya form dan login berfungsi. Cookie ini berakhir setelah sekitar dua jam tidak dipakai. Tidak ada cookie iklan atau pelacak. Daftar persiapan brief di halaman layanan disimpan di browser Anda sendiri dan tidak dikirim ke kami.</p>
 
       <h2>Berapa lama disimpan</h2>
       <p>Data kami simpan selama akun atau kerja sama masih berjalan, dan selama dibutuhkan untuk pembukuan. Setelah data dihapus, salinannya masih ada di cadangan sampai cadangan itu terhapus.</p>
