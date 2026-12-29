@@ -20,6 +20,8 @@ sql() { sudo mariadb -N creative_agency -e "$1"; }
 sudo systemctl stop mysql 2> /dev/null || true
 sudo DEBIAN_FRONTEND=noninteractive apt-get purge -yq 'mysql-*' > "$LOG" 2>&1 || true
 sudo rm -rf /var/lib/mysql /etc/mysql
+# Runner juga membawa Xdebug, yang memutus koneksi saat kiriman melebihi post_max_size.
+sudo phpdismod xdebug
 echo "127.0.0.1 $D www.$D" | sudo tee -a /etc/hosts > /dev/null
 
 # Pengganti certbot: memastikan tantangan HTTP benar-benar terjangkau lewat Apache, lalu membuat sertifikat sendiri.

@@ -27,3 +27,4 @@ jobs:
       - run: php tests/flow.php
         env:
           DB_PASS: uji
+          XDEBUG_MODE: 'off' # Xdebug bawaan runner memutus koneksi saat kiriman melebihi post_max_size; VPS tidak memakainya
