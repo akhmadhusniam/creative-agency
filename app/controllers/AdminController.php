@@ -1285,4 +1285,22 @@ class AdminController
         $title = 'Detail Pesan';
         require VIEW_PATH . '/admin/message-detail.php';
     }
+
+    /** Hapus pesan kontak (spam, atau permintaan pengirim sesuai /privacy). */
+    public function deleteMessage(int $id): void
+    {
+        Session::requirePermission('handle_messages');
+        verifyCsrf();
+        $stmt = $this->db->prepare('DELETE FROM messages WHERE id = ?');
+        $stmt->execute([$id]);
+        if ($stmt->rowCount() !== 1) {
+            abort(404, 'Pesan ini tidak ada atau sudah dihapus.');
+        }
+        // Notifikasi staf memuat nama pengirim dan awal pesannya.
+        $this->db->prepare("DELETE FROM notifications WHERE related_entity_type = 'message' AND related_entity_id = ?")->execute([$id]);
+        logAudit('message', $id, 'delete');
+
+        Session::flash('success', 'Pesan dihapus.');
+        redirect(APP_URL . '/admin/messages');
+    }
 }

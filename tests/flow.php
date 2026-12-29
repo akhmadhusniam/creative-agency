@@ -479,6 +479,19 @@ check(http('rina', '/dashboard')[0] === 302 && http('owner', $data)[0] === 404, 
 submit('rina', '/login', '/login', ['email' => 'rina@uji.test', 'password' => PASSWORD . '2'], 'Email atau password salah');
 check((int) $one('SELECT COUNT(*) FROM messages WHERE email = "dewi@uji.test"') === 1 && (int) $one('SELECT is_active FROM users WHERE email = "dewi@uji.test"') === 1, 'klien lain tidak tersentuh');
 
+// Pesan dari orang tanpa akun dihapus dari Pesan Masuk, beserta notifikasi yang memuat namanya.
+submit('tamu', '/contact', '/contact', ['name' => 'Tono Tamu', 'email' => 'tono@uji.test', 'subject' => 'Tanya', 'body' => 'Mohon hapus data saya.'], null);
+$tono = (int) $one('SELECT id FROM messages WHERE email = "tono@uji.test"');
+$traces = fn() => (int) $one('SELECT COUNT(*) FROM notifications WHERE message LIKE "Tono Tamu%"');
+check($tono > 0 && $traces() > 0, 'pesan tamu tersimpan dan dikabarkan');
+http('cs', "/admin/messages/$tono/delete", ['csrf_token' => 'palsu']);
+http('designer', "/admin/messages/$tono/delete", []);
+check((int) $one('SELECT COUNT(*) FROM messages WHERE id = ?', [$tono]) === 1, 'hapus pesan butuh token dan hak akses');
+$others = (int) $one('SELECT COUNT(*) FROM messages');
+submit('cs', "/admin/messages/$tono", "/admin/messages/$tono/delete", [], 'Pesan dihapus');
+check((int) $one('SELECT COUNT(*) FROM messages') === $others - 1 && $traces() === 0, 'hanya pesan itu dan notifikasinya yang terhapus');
+check(http('cs', "/admin/messages/$tono")[0] === 404, 'pesan yang dihapus tidak bisa dibuka');
+
 // ── 2FA menyala: kode aplikasi, kode pemulihan, dan wajib untuk owner ──
 require "$root/app/helpers/Totp.php";
 start_server('1');
