@@ -221,6 +221,7 @@ Route lama `/admin/login` dialihkan otomatis ke `/login`.
 - [x] Pengembalian dana: finance mencatat dana yang ditransfer balik (penuh atau sebagian dengan rincian) untuk pesanan lunas yang dibatalkan; laporan menghitung pendapatan bersih — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Pengingat persetujuan: klien yang diam 14 hari diingatkan, 7 hari kemudian pesanan ditandai selesai (`bin/daily.php`, dijalankan cron) — DB lama: jalankan ulang `database/migrations.sql`
 - [x] Role customer service (`cs`): Pesan Masuk (dapat notifikasi tiap pesan kontak baru), buat pesanan dari konsultasi, lihat pesanan + status bayar + invoice (hanya baca), balas di diskusi pesanan; tidak bisa mengubah pesanan, pembayaran, staf, atau pengaturan — DB lama: jalankan baris `ALTER TABLE users ... 'cs' ...` (dekat awal `database/migrations.sql`)
+- [x] Data klien (`/admin/clients`, admin dan owner): cari klien, unduh salinan data (JSON), dan hapus data pribadi atas permintaan sesuai `/privacy`; pembayaran lunas tetap disimpan tanpa nama
 - [x] Alur pesan → pesanan → bayar: tombol "Buat pesanan" di Pesan Masuk mengisi form otomatis, klien dapat email berisi tagihan dan cara masuk, rekening tujuan diatur di `/admin/settings` (perubahannya tercatat di Audit Log)
 - [ ] Ganti konten contoh dengan portfolio asli (testimoni asli kini datang dari ulasan klien)
 

@@ -438,6 +438,47 @@ foreach (['/', '/services', '/services/' . $one('SELECT slug FROM services WHERE
 }
 check(http('tamu', '/fonts/bricolage-v10-latin.woff2')[0] === 200 && http('tamu', '/fonts/instrument-v4-latin.woff2')[0] === 200, 'file huruf tersedia');
 
+// ── Data klien: salinan dan penghapusan sesuai /privacy ────
+$data = "/admin/clients/$rina";
+check(http('cs', $data)[0] === 403 && http('manager', "$data/export")[0] === 403, 'hanya admin dan owner yang membuka data klien');
+check(http('owner', "/admin/clients/{$ids['designer']}")[0] === 404, 'akun staf tidak terbuka lewat halaman klien');
+check(str_contains(http('owner', '/admin/clients?q=rina%40uji')[2], $data) && !str_contains(http('owner', '/admin/clients?q=%25')[2], $data), 'pencarian klien, tanda % dicari apa adanya');
+submit('dewi', '/contact', '/contact', ['name' => 'Dewi Uji', 'email' => 'dewi@uji.test', 'subject' => 'Tanya', 'body' => 'Pesan milik klien lain.'], null);
+$pdo->exec("UPDATE orders SET status = 'in_progress' WHERE id = {$review['baru']}");
+submit('rina', "/dashboard/orders/{$review['baru']}", "/dashboard/orders/{$review['baru']}/files", ['file' => new CURLFile($png, 'image/png', 'Rina Uji.png')], 'terkirim ke tim kami');
+submit('rina', '/dashboard/profile', '/dashboard/profile', ['name' => 'Rina Uji', 'phone' => '0812', 'avatar' => new CURLFile($png, 'image/png', 'foto.png')], 'berhasil diperbarui');
+$avatar = "$tmp/public/uploads/" . $one('SELECT avatar FROM users WHERE id = ?', [$rina]);
+check(is_file($avatar), 'foto klien tersimpan');
+
+$json = json_decode(http('owner', "$data/export")[2], true);
+check($json['profile']['email'] === 'rina@uji.test' && count($json['orders']) === (int) $one('SELECT COUNT(*) FROM orders WHERE user_id = ?', [$rina]), 'salinan memuat profil dan semua pesanan');
+check(count($json['messages']) === 1 && count($json['reviews']) === 1 && str_contains(json_encode($json['orders']), 'Sudah bagus, terima kasih.'), 'salinan memuat pesan, ulasan, dan komentar');
+check(!str_contains(json_encode($json), 'dewi@uji.test') && !str_contains(json_encode($json), '$2y$'), 'salinan tidak memuat klien lain atau password');
+
+[, , $html] = http('owner', $data);
+check(str_contains($html, 'pesanan berjalan') && !str_contains($html, "$data/erase"), 'formulir hapus tidak ada selama pesanan berjalan');
+preg_match('/name="csrf_token" value="([^"]+)"/', http('owner', '/admin/users/create')[2], $m);
+http('owner', "$data/erase", ['csrf_token' => $m[1], 'confirm_email' => 'rina@uji.test']);
+check($one('SELECT email FROM users WHERE id = ?', [$rina]) === 'rina@uji.test' && is_file($avatar), 'permintaan langsung juga ditolak selama pesanan berjalan');
+$pdo->exec("UPDATE orders SET status = 'completed' WHERE user_id = $rina AND status <> 'cancelled'");
+submit('owner', $data, "$data/erase", ['confirm_email' => 'dewi@uji.test'], 'Tidak ada data yang dihapus');
+$paid = $one('SELECT CONCAT(amount, status, invoice_number, proof_path) FROM payments WHERE id = ?', [$payment]);
+submit('owner', $data, "$data/erase", ['confirm_email' => 'Rina@uji.test '], 'Data klien dihapus');
+
+// Sisir semua kolom teks, supaya tabel baru yang lupa dibersihkan ikut ketahuan.
+$columns = $pdo->query('SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = DATABASE() AND data_type IN ("varchar", "text", "longtext", "mediumtext")')->fetchAll(PDO::FETCH_NUM);
+$found = array_filter($columns, fn($c) => (int) $one("SELECT COUNT(*) FROM `$c[0]` WHERE `$c[1]` LIKE '%rina@uji%' OR `$c[1]` LIKE '%Rina Uji%' OR `$c[1]` LIKE '%Logo kedai%'") > 0);
+check(count($columns) > 40 && $found === [], 'tidak ada sisa data klien di: ' . json_encode(array_values($found)));
+check((int) $one('SELECT COUNT(*) FROM audit_logs WHERE user_id = ? AND (ip_address IS NOT NULL OR user_agent IS NOT NULL)', [$rina]) === 0, 'IP dan browser klien hilang dari audit log');
+clearstatcache(); // filenya dihapus oleh proses server, bukan proses ini
+check(!is_file($avatar), 'foto terhapus dari disk');
+check(glob("$tmp/storage/deliverables/*") === [], 'file pesanan terhapus dari disk');
+check($one('SELECT CONCAT(amount, status, invoice_number, proof_path) FROM payments WHERE id = ?', [$payment]) === $paid && http('finance', "/finance/payments/$payment/proof")[0] === 200, 'pembayaran lunas dan buktinya tetap ada');
+check(http('finance', "/finance/invoice/$payment")[0] === 200 && http('owner', "/admin/orders/$order/edit")[0] === 200, 'invoice dan pesanan lama tetap bisa dibuka');
+check(http('rina', '/dashboard')[0] === 302 && http('owner', $data)[0] === 404, 'klien keluar dan tidak lagi terdaftar');
+submit('rina', '/login', '/login', ['email' => 'rina@uji.test', 'password' => PASSWORD . '2'], 'Email atau password salah');
+check((int) $one('SELECT COUNT(*) FROM messages WHERE email = "dewi@uji.test"') === 1 && (int) $one('SELECT is_active FROM users WHERE email = "dewi@uji.test"') === 1, 'klien lain tidak tersentuh');
+
 // ── 2FA menyala: kode aplikasi, kode pemulihan, dan wajib untuk owner ──
 require "$root/app/helpers/Totp.php";
 start_server('1');
