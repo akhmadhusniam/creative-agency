@@ -20,8 +20,6 @@ sql() { sudo mariadb -N creative_agency -e "$1"; }
 sudo systemctl stop mysql 2> /dev/null || true
 sudo DEBIAN_FRONTEND=noninteractive apt-get purge -yq 'mysql-*' > "$LOG" 2>&1 || true
 sudo rm -rf /var/lib/mysql /etc/mysql
-# Runner juga membawa Xdebug, yang memutus koneksi saat kiriman melebihi post_max_size.
-sudo phpdismod xdebug
 echo "127.0.0.1 $D www.$D" | sudo tee -a /etc/hosts > /dev/null
 
 # Pengganti certbot: memastikan tantangan HTTP benar-benar terjangkau lewat Apache, lalu membuat sertifikat sendiri.
@@ -70,6 +68,9 @@ done
 same "$(code "https://$D/tidak-ada")" "404 " "halaman 404"
 
 # Kiriman di atas post_max_size (26 MB): jelaskan ukurannya, bukan "sesi kedaluwarsa".
+# Xdebug bawaan runner membuat PHP mati di sini; VPS tidak memakainya. Dimatikan setelah modul PHP Apache terpasang.
+sudo phpdismod xdebug
+sudo systemctl restart apache2
 head -c 28000000 /dev/zero > /tmp/besar.bin
 same "$(curl -s -c /tmp/kue -b /tmp/kue -o /dev/null -w '%{http_code}' "https://$D/contact")" "200" "halaman kontak"
 same "$(curl -s -c /tmp/kue -b /tmp/kue -o /dev/null -w '%{redirect_url} %{errormsg}' -e "https://$D/contact" -F file=@/tmp/besar.bin "https://$D/contact")" "https://$D/contact " "file terlalu besar kembali ke formulir"
