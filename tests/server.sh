@@ -66,6 +66,14 @@ for p in / /services /portfolio /about /contact /terms /privacy /login /register
     same "$(code "https://$D$p")" "200 " "halaman $p"
 done
 same "$(code "https://$D/tidak-ada")" "404 " "halaman 404"
+
+# Kiriman di atas post_max_size (26 MB): jelaskan ukurannya, bukan "sesi kedaluwarsa".
+head -c 28000000 /dev/zero > /tmp/besar.bin
+same "$(curl -s -c /tmp/kue -b /tmp/kue -o /dev/null -w '%{http_code}' "https://$D/contact")" "200" "halaman kontak"
+same "$(curl -s -c /tmp/kue -b /tmp/kue -o /dev/null -w '%{redirect_url} %{errormsg}' -e "https://$D/contact" -F file=@/tmp/besar.bin "https://$D/contact")" "https://$D/contact " "file terlalu besar kembali ke formulir"
+curl -s -c /tmp/kue -b /tmp/kue "https://$D/contact" > "$LOG"
+grep -q 'File terlalu besar' "$LOG"
+ok "file terlalu besar dijelaskan"
 curl -fsS -D "$LOG" -o /dev/null -H 'Accept-Encoding: gzip' "https://$D/"
 grep -qi '^content-encoding: gzip' "$LOG"
 ok "halaman dikompresi"

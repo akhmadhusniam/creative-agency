@@ -69,6 +69,7 @@ function http(string $who, string $path, ?array $post = null, string $from = "")
         curl_setopt($ch, CURLOPT_POSTFIELDS, $post);
     }
     $body = (string) curl_exec($ch);
+    $GLOBALS['curlError'] = curl_error($ch);
     return [curl_getinfo($ch, CURLINFO_RESPONSE_CODE), $location, $body];
 }
 
@@ -80,7 +81,7 @@ function submit(string $who, string $page, string $action, array $fields, ?strin
     check(str_contains($html, $action . '"'), "$who melihat formulir $action di $page");
     preg_match('/name="csrf_token" value="([^"]+)"/', $html, $m);
     [$code, $location, $body] = http($who, $action, ['csrf_token' => $m[1] ?? ''] + $fields, $page);
-    check(in_array($code, [302, 303], true), "$who mengirim $action (HTTP $code)");
+    check(in_array($code, [302, 303], true), "$who mengirim $action (HTTP $code) " . $GLOBALS['curlError']);
     $body = http($who, $location)[2];
     if ($expect !== null) {
         check(str_contains($body, $expect), "$who mengirim $action, seharusnya muncul: $expect");
@@ -161,7 +162,7 @@ function start_server(string $twofa, array $extra = []): void
     $env = $extra + ['APP_ENV' => 'development', 'APP_URL' => "http://127.0.0.1:$port", 'DB_NAME' => TEST_DB, 'TWOFA_ENABLED' => $twofa, 'SMTP_HOST' => ''] + getenv()
         + ['DB_HOST' => '127.0.0.1']; // bukan localhost: di Linux itu socket, yang tidak ada bila MariaDB di container
     $servers[] = proc_open([PHP_BINARY, '-d', "sendmail_path=$sendmail", '-d', "session.save_path=\"$tmp/sessions\"",
-        '-d', 'post_max_size=1M', '-d', 'display_errors=0', '-d', 'log_errors=1', '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
+        '-d', 'post_max_size=100K', '-d', 'display_errors=0', '-d', 'log_errors=1', '-S', "127.0.0.1:$port", '-t', "$tmp/public", "$tmp/router.php"],
         [1 => ['file', "$tmp/server.log", 'a'], 2 => ['file', "$tmp/server.log", 'a']], $pipes, $tmp, $env);
     for ($i = 0; $i < 50 && http('tamu', '/')[0] !== 200; $i++) {
         usleep(100000);
@@ -541,7 +542,7 @@ $pdo->exec("DELETE FROM orders WHERE order_code LIKE 'UJI-%'");
 
 // ── File melebihi post_max_size: pesan yang jelas, bukan "sesi kedaluwarsa" ──
 $big = "$tmp/besar.png";
-file_put_contents($big, str_repeat('x', 1100000));
+file_put_contents($big, str_repeat('x', 150000));
 login('klien2', 'client2@uji.test', '/dashboard');
 $html = submit('klien2', '/dashboard/profile', '/dashboard/profile', ['name' => 'Uji client2', 'avatar' => new CURLFile($big, 'image/png', 'besar.png')], null);
 check(str_contains($html, 'File terlalu besar') && !str_contains($html, 'kedaluwarsa'), 'file terlalu besar dijelaskan');
