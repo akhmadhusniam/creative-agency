@@ -6,7 +6,7 @@ require VIEW_PATH . '/partials/admin-nav.php';
 ?>
 <style>
 .testi-text{max-width:46ch;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.88rem;line-height:1.6}
-.stars{color:#B7791F;letter-spacing:.05em;white-space:nowrap}
+.stars{color:#A16207;letter-spacing:.05em;white-space:nowrap}
 </style>
 <div class="card">
   <div class="card-head"><h2>Daftar testimoni <span class="num">(<?= count($testimonials) ?>)</span></h2></div>

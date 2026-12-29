@@ -30,6 +30,7 @@ $userName  = Session::get('user_name') ?: 'Pengguna';
 $initials  = strtoupper(implode('', array_map(static fn($w) => mb_substr($w, 0, 1), array_slice(preg_split('/\s+/', trim($userName)), 0, 2))));
 // Lonceng notifikasi tampil di semua halaman portal (data bisa sudah disiapkan controller).
 require_once ROOT_PATH . '/app/helpers/NotificationHelper.php';
+require_once ROOT_PATH . '/app/helpers/RolePermission.php';
 $unreadCount         ??= NotificationHelper::unreadCount(Session::userId());
 $recentNotifications ??= NotificationHelper::recent(Session::userId());
 $successMsg = Session::getFlash('success');
@@ -56,11 +57,15 @@ body{font-family:var(--ff-body);background:var(--bg);color:var(--ink);display:fl
 a{text-decoration:none;color:inherit}
 img{max-width:100%;display:block}
 
+.skip-link{position:fixed;top:-60px;left:1rem;z-index:999;background:var(--ink);color:#fff;padding:.7rem 1.1rem;border-radius:9px;font-size:.82rem}
+.skip-link:focus{top:.75rem}
+
 /* ── Sidebar ─────────────────────────────────────────── */
 .sidebar{width:var(--sidebar);background:var(--ink);color:#fff;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:50;border-right:1px solid rgba(255,255,255,.06)}
 .sb-brand{display:flex;align-items:baseline;justify-content:space-between;gap:.75rem;padding:1.5rem 1.5rem 1.25rem;border-bottom:1px solid rgba(255,255,255,.08)}
 .sidebar-logo{font-family:var(--ff-head);font-weight:700;font-size:1.35rem;letter-spacing:-.015em}
 .sidebar-logo span{color:var(--accent)}
+.sb-logout{display:none}
 .sb-role{font-family:var(--fm);font-size:.76rem;color:var(--accent)}
 .sb-label{padding:1.5rem 1.5rem .6rem;font-family:var(--fm);font-size:.76rem;color:#8FA396}
 .sidebar-nav{list-style:none;flex:1;overflow-y:auto;padding:0 .75rem}
@@ -190,6 +195,9 @@ a.stat:hover::after{content:'→';color:var(--green)}
 .form-actions .right{display:flex;gap:.5rem;flex-wrap:wrap}
 .cover-preview{display:flex;align-items:center;gap:1rem;padding:.75rem;border:1px dashed var(--line);border-radius:10px;background:var(--cream-2);margin-bottom:.75rem}
 .cover-preview img{width:120px;height:80px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+input[type=file]{max-width:100%;font-family:var(--ff-body);font-size:.82rem;color:var(--muted)}
+input[type=file]::file-selector-button{margin-right:.75rem;padding:.55rem .9rem;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+input[type=file]::file-selector-button:hover{border-color:var(--ink)}
 /* Filter bar & daftar info — dipakai banyak halaman */
 .filter-bar{display:flex;align-items:flex-end;gap:.85rem;flex-wrap:wrap;margin-bottom:1.25rem;padding:1rem 1.25rem;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
 .filter-group{display:flex;flex-direction:column;gap:.35rem;min-width:160px}
@@ -224,14 +232,31 @@ a.stat:hover b{color:var(--green)}
 @media(max-width:900px){
   body{flex-direction:column}
   .sidebar{position:static;width:100%;border-right:0}
-  .sb-brand{padding:1rem 1.25rem .85rem}
+  .sb-brand{align-items:center;padding:.6rem 1.25rem}
+  .sb-role{margin-left:auto}
+  .sb-logout{display:inline-flex;align-items:center;min-height:44px;padding:0 .9rem;border:1px solid rgba(255,255,255,.2);border-radius:9px;font-size:.82rem;font-weight:600}
   .sb-label,.sidebar-footer{display:none}
   .sidebar-nav{display:flex;overflow-x:auto;gap:.25rem;padding:.5rem .75rem;scrollbar-width:none}
   .sidebar-nav::-webkit-scrollbar{display:none}
-  .sidebar-nav a{grid-template-columns:auto auto auto;gap:.4rem;white-space:nowrap;font-size:.8rem;padding:.5rem .7rem}
+  .sidebar-nav a{grid-template-columns:auto auto;gap:.4rem;min-height:44px;white-space:nowrap;font-size:.86rem;padding:.5rem .8rem}
+  .sidebar-nav .nav-num{display:none}
   .sidebar-nav a.active::before{display:none}
   .main{margin-left:0}
-  .appbar-date{display:none}
+  .appbar-date,.crumb span,.crumb i{display:none}
+  .crumb b{overflow:hidden;text-overflow:ellipsis}
+  .appbar-right{gap:.6rem}
+  .appbar-site{display:inline-flex;align-items:center;min-height:44px;padding:0 .8rem}
+  .btn{min-height:44px}
+  .btn-sm{min-height:40px}
+  /* 16px: di bawah itu Safari iPhone memperbesar halaman saat kolom disentuh */
+  .content input:not([type=checkbox]):not([type=radio]):not([type=file]),.content select,.content textarea{font-size:1rem}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat{min-height:0;gap:.6rem;padding:1rem 1.1rem;border-top:1px solid var(--line);margin-top:-1px}
+  .stat::after{display:none}
+  .stat span{padding-right:0}
+  .stat:last-child:nth-child(odd){grid-column:1/-1}
+  .table td:first-child{white-space:nowrap}
+  .table td:first-child a{display:inline-block;padding:.75rem 0}
   .content{padding:1.5rem 1rem 3rem}
   .form-grid{grid-template-columns:1fr}
 }
@@ -239,10 +264,12 @@ a.stat:hover b{color:var(--green)}
 <?php require __DIR__ . '/count-up.php'; ?>
 </head>
 <body>
+<a href="#main" class="skip-link">Lewati ke konten utama</a>
 <aside class="sidebar">
   <div class="sb-brand">
     <a href="<?= APP_URL ?>/" class="sidebar-logo" aria-label="BTMD — ke situs">btmd<span>.</span></a>
     <span class="sb-role"><?= e($shellLabel ?? 'Admin') ?></span>
+    <a href="<?= APP_URL ?>/logout" class="sb-logout">Keluar</a>
   </div>
   <div class="sb-label">Menu</div>
   <ul class="sidebar-nav">
@@ -255,6 +282,12 @@ a.stat:hover b{color:var(--green)}
       </li>
     <?php endforeach; ?>
   </ul>
+  <script>
+  { // HP: menu bergulir ke samping, jadi halaman aktif digeser ke dalam layar
+    const nav = document.querySelector('.sidebar-nav'), on = nav.querySelector('.active');
+    if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - 48;
+  }
+  </script>
   <div class="sidebar-footer">
     <?php if ($avatar = Session::get('user_avatar')): ?>
       <img class="sb-avatar" src="<?= APP_URL ?>/uploads/<?= e($avatar) ?>" alt="" width="38" height="38">
@@ -263,12 +296,12 @@ a.stat:hover b{color:var(--green)}
     <?php endif; ?>
     <div class="sidebar-user">
       <b><?= e($userName) ?></b>
-      <?= e(ucfirst(Session::get('user_role') ?: '')) ?>
+      <?= e(RolePermission::ROLES[Session::get('user_role')] ?? '') ?>
     </div>
     <a href="<?= APP_URL ?>/logout" class="sidebar-logout" title="Keluar" aria-label="Keluar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></a>
   </div>
 </aside>
-<main class="main">
+<main class="main" id="main">
   <div class="appbar">
     <div class="crumb"><span>BTMD</span><i>/</i><span><?= e($shellLabel ?? 'Admin') ?></span><i>/</i><b><?= e($pageTitle) ?></b></div>
     <div class="appbar-right">

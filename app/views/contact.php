@@ -102,7 +102,7 @@ $seo = [
 .ct-doc label:not(.ct-type){display:block;font-family:var(--fm);font-size:.82rem;font-weight:500;color:var(--muted);margin-bottom:.15rem}
 .ct-doc label .opt{text-transform:none;letter-spacing:0}
 .ct-doc input:not([type=radio]),.ct-doc select{width:100%;min-height:46px;padding:.55rem 0;border:0;border-bottom:1.5px solid var(--cream);border-radius:0;background:transparent;font-family:var(--fb);font-size:1rem;color:var(--ink);outline:none;transition:border-color .2s}
-.ct-doc textarea{width:100%;min-height:150px;margin-top:.4rem;padding:.9rem 1rem;border:1.5px solid var(--cream);border-radius:10px;background:var(--paper);font-family:var(--fb);font-size:.95rem;line-height:1.7;color:var(--ink);outline:none;resize:vertical;transition:border-color .2s}
+.ct-doc textarea{width:100%;min-height:150px;margin-top:.4rem;padding:.9rem 1rem;border:1.5px solid var(--cream);border-radius:10px;background:var(--paper);font-family:var(--fb);font-size:1rem;line-height:1.7;color:var(--ink);outline:none;resize:vertical;transition:border-color .2s}
 .ct-doc input:not([type=radio]):focus,.ct-doc select:focus,.ct-doc textarea:focus{border-color:var(--ink)}
 .ct-doc ::placeholder{color:#66716B;opacity:1}
 .ct-doc .err{border-color:#B91C1C!important}
@@ -158,7 +158,7 @@ $seo = [
   .contact-layout{padding-top:1.5rem;padding-bottom:3.5rem}
   .ct-doc{padding:1.5rem}
   .ct-doc-bar{padding:.8rem 1.5rem}
-  .form-row,.ct-types{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
   .ct-promise{grid-template-columns:1fr}
   .ct-list > div{grid-template-columns:1fr;gap:.25rem}
   .sent-summary{grid-template-columns:1fr}

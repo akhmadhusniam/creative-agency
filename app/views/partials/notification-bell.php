@@ -22,10 +22,16 @@ $recentNotifications = $recentNotifications ?? [];
 .notif-item.unread{background:#F6FDF9;box-shadow:inset 3px 0 0 var(--accent,#9DF5B4)}
 .notif-item .notif-title{font-size:.85rem;font-weight:600;margin-bottom:.2rem}
 .notif-item .notif-msg{font-size:.78rem;color:var(--muted,#50605A);line-height:1.45}
-.notif-item .notif-time{font-family:var(--fm);font-size:.76rem;color:#8FA396;margin-top:.35rem}
+.notif-item .notif-time{font-family:var(--fm);font-size:.76rem;color:var(--muted,#50605A);margin-top:.35rem}
 .notif-empty{padding:2rem 1rem;text-align:center;color:var(--muted,#50605A);font-size:.85rem}
 .notif-footer{padding:.65rem 1rem;text-align:center}
 .notif-footer a{font-size:.78rem;font-weight:600;color:var(--ink,#0C3B2B)}
+@media(max-width:900px){
+  .notif-bell summary{width:44px;height:44px}
+  .notif-bell{position:static} /* panel mengikuti appbar, supaya tidak keluar dari layar HP */
+  .notif-panel{left:1rem;right:1rem;width:auto;max-height:70vh}
+  .notif-panel-head form button,.notif-footer a{display:inline-flex;align-items:center;min-height:44px}
+}
 </style>
 
 <details class="notif-bell" data-poll="<?= APP_URL ?>/notifications/unread">

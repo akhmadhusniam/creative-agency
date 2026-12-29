@@ -32,6 +32,8 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .steps li{counter-increment:s;padding-top:.7rem;border-top:3px solid var(--line);font-size:.85rem;color:var(--muted)}
 .steps li::before{content:counter(s,decimal-leading-zero) ' ';font-family:var(--fm);font-size:.76rem}
 .steps li.done{border-color:var(--accent);color:inherit;font-weight:600}
+.next-step{display:flex;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;flex-wrap:wrap;margin-top:1.1rem;font-size:.9rem}
+#tinjau,#tagihan{scroll-margin-top:72px}
 .pay-actions{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 .pay-to{margin-top:1.2rem;display:grid;gap:.6rem}
 .pay-to p{font-size:.85rem;color:var(--muted)} .pay-to p a,.proof-form p a,.review-actions p a{text-decoration:underline;text-underline-offset:3px}
@@ -57,7 +59,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 .rating label{font-size:1.9rem;line-height:1;color:var(--line);cursor:pointer}
 .rating input:checked~label,.rating label:hover,.rating label:hover~label{color:#B7791F}
 .rating input:focus-visible+label{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
-.stars-lg{font-size:1.4rem;color:#B7791F;margin-bottom:.5rem}
+.stars-lg{font-size:1.4rem;color:#A16207;margin-bottom:.5rem}
 @media(max-width:560px){.steps{grid-template-columns:1fr 1fr}}
 </style>
 
@@ -71,8 +73,13 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
         <li class="<?= $i <= $reached ? 'done' : '' ?>"<?= $i === $reached ? ' aria-current="step"' : '' ?>><?= e($label) ?></li>
       <?php endforeach; ?>
     </ol>
+    <?php if ($status === 'pending' && $order['payment_status'] === 'pending' && !empty($order['proof_path'])): ?>
+      <p style="margin-top:.8rem;font-size:.85rem">Bukti transfer sudah kami terima dan sedang dicek finance.</p>
+    <?php elseif ($status === 'pending' && in_array($order['payment_status'], ['pending', 'failed'], true)): ?>
+      <div class="next-step"><p><?= $order['payment_status'] === 'failed' ? 'Pembayaran belum bisa kami konfirmasi. Unggah ulang bukti transfernya.' : 'Pengerjaan dimulai setelah pembayaran dikonfirmasi.' ?></p><a href="#tagihan" class="btn btn-primary">Bayar <?= formatRupiah((float) $order['payment_amount']) ?> ↓</a></div>
+    <?php endif; ?>
     <?php if ($status === 'revision'): ?><p style="margin-top:.8rem;font-size:.85rem">Sedang direvisi oleh desainer.</p><?php endif; ?>
-    <?php if ($status === 'client_review'): ?><p style="margin-top:.8rem;font-size:.85rem"><a href="#tinjau">Hasil sudah siap — tinjau dan beri persetujuan di bawah.</a></p><?php endif; ?>
+    <?php if ($status === 'client_review'): ?><div class="next-step"><p>Hasil sudah siap. Periksa, lalu setujui atau minta revisi.</p><a href="#tinjau" class="btn btn-primary">Tinjau hasil ↓</a></div><?php endif; ?>
   <?php endif; ?>
 </div>
 
@@ -149,7 +156,7 @@ $waText = "Halo, saya ingin konfirmasi pembayaran pesanan {$order['order_code']}
 <?php require VIEW_PATH . '/partials/order-comments.php'; ?>
 
 <?php if (!empty($order['payment_id'])): ?>
-<div class="card">
+<div class="card" id="tagihan">
   <div class="card-head"><h2><?= $isPaid ? 'Invoice' : 'Tagihan' ?></h2></div>
   <div class="pay-actions">
     <a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $order['id'] ?>/invoice" class="btn btn-primary" target="_blank" rel="noopener"><?= $isPaid ? 'Lihat invoice' : 'Lihat tagihan' ?></a>

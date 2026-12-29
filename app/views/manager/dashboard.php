@@ -63,7 +63,7 @@ $load = static fn(int $n): array => $n > 5 ? ['Penuh', 'high'] : ($n > 3 ? ['Sib
         <tbody>
           <?php foreach ($recentOrders as $o): ?>
             <tr>
-              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><a href="<?= APP_URL ?>/manager/orders/<?= (int) $o['id'] ?>/edit"><b><?= e($o['order_code']) ?></b></a></td>
               <td><?= e($o['client_name']) ?></td>
               <td><?= e($o['service_name']) ?></td>
               <td><?= $o['designer_name'] ? e($o['designer_name']) : '<span class="late">Belum di-assign</span>' ?></td>

@@ -37,18 +37,18 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
 
     <?php if (!$canEdit): ?>
     <div class="form-section">
-      <h3>Assignment & Status</h3>
+      <h3>Penugasan & Status</h3>
       <div class="info-grid">
-        <div class="info-item"><strong>Designer</strong><?= e($order['designer_name'] ?? 'Belum di-assign') ?></div>
+        <div class="info-item"><strong>Designer</strong><?= e($order['designer_name'] ?? 'Belum ditugaskan') ?></div>
         <div class="info-item"><strong>Manager</strong><?= e($order['manager_name'] ?? '—') ?></div>
-        <div class="info-item"><strong>Prioritas</strong><?= e(ucfirst($order['priority'])) ?></div>
+        <div class="info-item"><strong>Prioritas</strong><?= e(ORDER_PRIORITY_LABELS[$order['priority']] ?? $order['priority']) ?></div>
         <div class="info-item"><strong>Deadline</strong><?= $deadline ?></div>
         <div class="info-item"><strong>Status</strong><span class="badge badge-<?= e($order['status']) ?>"><?= e(ORDER_STATUS_LABELS[$order['status']] ?? $order['status']) ?></span></div>
       </div>
     </div>
     <div class="form-section">
       <h3>Brief Klien</h3>
-      <div class="field"><textarea readonly><?= e($order['brief'] ?? '') ?></textarea></div>
+      <div class="field"><textarea readonly aria-label="Brief klien"><?= e($order['brief'] ?? '') ?></textarea></div>
     </div>
     <?php else: ?>
 
@@ -56,7 +56,7 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
       <?= csrfField() ?>
 
       <div class="form-section">
-        <h3>Assignment & Jadwal</h3>
+        <h3>Penugasan & Jadwal</h3>
         <div class="form-grid">
           <div class="field">
             <label for="assigned_to">Designer</label>
@@ -83,10 +83,10 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
           </div>
 
           <div class="field">
-            <label for="priority">Priority</label>
+            <label for="priority">Prioritas</label>
             <select id="priority" name="priority">
               <?php foreach ($priorities as $priority): ?>
-                <option value="<?= $priority ?>" <?= $order['priority'] === $priority ? 'selected' : '' ?>><?= ucfirst($priority) ?></option>
+                <option value="<?= $priority ?>" <?= $order['priority'] === $priority ? 'selected' : '' ?>><?= e(ORDER_PRIORITY_LABELS[$priority] ?? $priority) ?></option>
               <?php endforeach; ?>
             </select>
           </div>
@@ -118,7 +118,7 @@ $deadline = !empty($order['deadline_date']) ? tgl('d M Y', $order['deadline_date
       <div class="form-section">
         <h3>Brief Klien</h3>
         <div class="field">
-          <textarea readonly><?= e($order['brief'] ?? '') ?></textarea>
+          <textarea readonly aria-label="Brief klien"><?= e($order['brief'] ?? '') ?></textarea>
         </div>
       </div>
 

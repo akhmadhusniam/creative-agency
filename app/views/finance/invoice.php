@@ -23,12 +23,12 @@ $studio = site_setting('site_name', 'BTMD');
 
         .parties { display: flex; justify-content: space-between; margin-bottom: 2rem; gap: 2rem; }
         .parties div { flex: 1; }
-        .parties h3 { font-size: 0.75rem; text-transform: uppercase; color: #999; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+        .parties h3 { font-size: 0.75rem; text-transform: uppercase; color: #666; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
         .parties p { font-size: 0.9rem; line-height: 1.5; overflow-wrap: anywhere; }
         @media (max-width: 560px) { .invoice-head, .parties { flex-direction: column; gap: 1rem; } .invoice-head .meta { text-align: left; } }
 
         table.items { width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; }
-        table.items th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: #999; padding: 0.6rem 0; border-bottom: 2px solid #0C3B2B; }
+        table.items th { text-align: left; font-size: 0.8rem; text-transform: uppercase; color: #666; padding: 0.6rem 0; border-bottom: 2px solid #0C3B2B; }
         table.items td { padding: 0.9rem 0; border-bottom: 1px solid #eee; font-size: 0.9rem; }
         table.items .amount-col { text-align: right; }
 
@@ -38,7 +38,7 @@ $studio = site_setting('site_name', 'BTMD');
         .total-row .total-amount { font-size: 1.6rem; font-weight: 800; }
 
         .pay-to { font-size: 0.9rem; color: #1a1a1a; margin-bottom: 1rem; }
-        .footnote { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #eee; font-size: 0.78rem; color: #999; line-height: 1.6; }
+        .footnote { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #eee; font-size: 0.78rem; color: #666; line-height: 1.6; }
 
         .print-btn { display: block; max-width: 720px; margin: 0 auto 1rem; text-align: right; }
         .print-btn button { padding: 0.6rem 1.4rem; background: #0C3B2B; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.85rem; }
@@ -109,7 +109,7 @@ $studio = site_setting('site_name', 'BTMD');
                 <tr>
                     <td>
                         <?= e($payment['service_name']) ?><br>
-                        <span style="color:#999;font-size:0.82rem;"><?= e(mb_strimwidth($payment['brief'] ?? '', 0, 120, '…')) ?></span>
+                        <span style="color:#666;font-size:0.82rem;"><?= e(mb_strimwidth($payment['brief'] ?? '', 0, 120, '…')) ?></span>
                     </td>
                     <td class="amount-col"><?= formatRupiah((float) $payment['amount']) ?></td>
                 </tr>

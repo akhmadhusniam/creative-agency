@@ -20,15 +20,15 @@ require VIEW_PATH . '/client/_shell.php';
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Kode</th><th>Layanan</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Tanggal</th></tr></thead>
+        <thead><tr><th>Kode</th><th>Status</th><th>Layanan</th><th>Total</th><th>Pembayaran</th><th>Tanggal</th></tr></thead>
         <tbody>
           <?php foreach ($orders as $o): $pay = $o['payment_status'] ?? ''; ?>
             <tr>
               <td><a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $o['id'] ?>"><b><?= e($o['order_code'] ?? '-') ?></b></a></td>
+              <td><span class="badge badge-<?= e($o['status'] ?? 'pending') ?>"><?= e(ORDER_STATUS_LABELS[$o['status'] ?? 'pending'] ?? ($o['status'] ?? '-')) ?></span></td>
               <td><?= e($o['service_name'] ?? '-') ?></td>
               <td><?= formatRupiah((float) ($o['total'] ?? 0)) ?></td>
               <td><?= $pay !== '' ? '<span class="badge badge-' . e($pay) . '">' . e(PAYMENT_STATUS_LABELS[$pay] ?? $pay) . '</span>' : '<span class="num">—</span>' ?></td>
-              <td><span class="badge badge-<?= e($o['status'] ?? 'pending') ?>"><?= e(ORDER_STATUS_LABELS[$o['status'] ?? 'pending'] ?? ($o['status'] ?? '-')) ?></span></td>
               <td class="num"><?= tgl('d M Y', $o['created_at'] ?? 'now') ?></td>
             </tr>
           <?php endforeach; ?>

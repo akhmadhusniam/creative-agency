@@ -19,7 +19,7 @@ $canEdit = RolePermission::can('manage_orders');
         <tbody>
           <?php foreach ($orders as $o): ?>
             <tr>
-              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><a href="<?= APP_URL ?>/admin/orders/<?= (int) $o['id'] ?>/edit"><b><?= e($o['order_code']) ?></b></a></td>
               <td><?= e($o['client_name']) ?></td>
               <td><?= e($o['service_name']) ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>

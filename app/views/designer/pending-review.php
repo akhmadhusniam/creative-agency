@@ -15,11 +15,11 @@ require VIEW_PATH . '/designer/_shell.php';
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Kode</th><th>Klien</th><th>Layanan</th><th>Status</th><th>Update terakhir</th><th></th></tr></thead>
+        <thead><tr><th>Kode</th><th>Klien</th><th>Layanan</th><th>Status</th><th>Terakhir diubah</th><th></th></tr></thead>
         <tbody>
           <?php foreach ($orders as $o): ?>
             <tr>
-              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><a href="<?= APP_URL ?>/designer/orders/<?= (int) $o['id'] ?>"><b><?= e($o['order_code']) ?></b></a></td>
               <td><?= e($o['client_name']) ?></td>
               <td><?= e($o['service_name']) ?></td>
               <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>

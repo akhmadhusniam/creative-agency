@@ -10,7 +10,7 @@ $staffTotal = array_sum(array_map(static fn($r) => (int) $r['count'], $staffStat
 
 <div class="stats">
   <a class="stat is-dark" href="<?= APP_URL ?>/admin/orders"><b><?= (int) $totalOrders ?></b><span>Total pesanan</span></a>
-  <a class="stat<?= $pendingOrders ? ' is-alert' : '' ?>" href="<?= APP_URL ?>/admin/orders"><b><?= (int) $pendingOrders ?></b><span>Menunggu konfirmasi</span></a>
+  <a class="stat<?= $pendingOrders ? ' is-alert' : '' ?>" href="<?= APP_URL ?>/admin/orders"><b><?= (int) $pendingOrders ?></b><span>Menunggu pembayaran</span></a>
   <div class="stat"><b><?= (int) $paidOrders ?></b><span>Pembayaran lunas</span></div>
   <a class="stat" href="<?= APP_URL ?>/admin/users"><b><?= $staffTotal ?></b><span>Staf aktif</span></a>
 </div>
@@ -26,7 +26,7 @@ $staffTotal = array_sum(array_map(static fn($r) => (int) $r['count'], $staffStat
         <tbody>
           <?php foreach ($recentOrders as $o): ?>
             <tr>
-              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><a href="<?= APP_URL ?>/admin/orders/<?= (int) $o['id'] ?>/edit"><b><?= e($o['order_code']) ?></b></a></td>
               <td><?= e($o['name']) ?></td>
               <td><?= e($o['service_name']) ?></td>
               <td><?= $o['designer_name'] ? e($o['designer_name']) : '<span class="num">—</span>' ?></td>
@@ -46,7 +46,7 @@ $staffTotal = array_sum(array_map(static fn($r) => (int) $r['count'], $staffStat
   <div class="card-head"><h2>Komposisi tim</h2><a href="<?= APP_URL ?>/admin/users" class="btn btn-sm">Kelola staf →</a></div>
   <div class="info-grid" style="margin:0">
     <?php foreach ($staffStats as $s): ?>
-      <div class="info-item"><strong><?= e(ucfirst($s['role'])) ?></strong><?= (int) $s['count'] ?> orang</div>
+      <div class="info-item"><strong><?= e(RolePermission::ROLES[$s['role']] ?? $s['role']) ?></strong><?= (int) $s['count'] ?> orang</div>
     <?php endforeach; ?>
   </div>
 </div>

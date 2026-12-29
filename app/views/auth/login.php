@@ -54,7 +54,7 @@ a{color:inherit;}
 .form-group{margin-bottom:1.15rem;}
 label{display:block;font-size:.8rem;font-weight:600;margin-bottom:.45rem;}
 .input-wrap{position:relative;}
-input{width:100%;padding:.82rem 1rem;border:1.5px solid var(--line);border-radius:10px;font-family:var(--fb);font-size:.92rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s;}
+input{width:100%;padding:.82rem 1rem;border:1.5px solid var(--line);border-radius:10px;font-family:var(--fb);font-size:1rem;background:#fff;color:var(--ink);transition:border-color .15s,box-shadow .15s;}
 input::placeholder{color:#9AA79F;}
 input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(12,59,43,.08);}
 input.has-toggle{padding-right:4.4rem;}

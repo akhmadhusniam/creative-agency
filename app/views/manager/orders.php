@@ -8,7 +8,7 @@ $today = date('Y-m-d');
 ?>
 <style>
 .filters{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1.1rem}
-.filters select{font:inherit;font-size:.85rem;border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;background:#fff}
+.filters select{font:inherit;font-size:1rem;border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;background:#fff}
 </style>
 
 <div class="card">
@@ -39,7 +39,7 @@ $today = date('Y-m-d');
           <?php foreach ($orders as $o):
             $late = !empty($o['deadline_date']) && $o['deadline_date'] < $today && !in_array($o['status'], ['completed', 'cancelled'], true); ?>
             <tr>
-              <td><b><?= e($o['order_code']) ?></b></td>
+              <td><a href="<?= APP_URL ?>/manager/orders/<?= (int) $o['id'] ?>/edit"><b><?= e($o['order_code']) ?></b></a></td>
               <td><?= e($o['client_name']) ?></td>
               <td><?= e($o['service_name']) ?></td>
               <td><?= $o['designer_name'] ? e($o['designer_name']) : '<span class="late">Belum di-assign</span>' ?></td>

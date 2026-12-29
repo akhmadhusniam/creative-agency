@@ -19,7 +19,7 @@ foreach ($orders as $o) {
   <a class="stat is-dark" href="<?= APP_URL ?>/dashboard/orders"><b><?= count($orders) ?></b><span>Total pesanan</span></a>
   <div class="stat"><b><?= $statusCounts['in_progress'] ?></b><span>Sedang dikerjakan</span></div>
   <div class="stat"><b><?= $statusCounts['completed'] ?></b><span>Selesai</span></div>
-  <div class="stat"><b><?= $statusCounts['pending'] ?></b><span>Menunggu konfirmasi</span></div>
+  <div class="stat"><b><?= $statusCounts['pending'] ?></b><span>Menunggu pembayaran</span></div>
 </div>
 
 <div class="card">
@@ -34,14 +34,14 @@ foreach ($orders as $o) {
   <?php else: ?>
     <div class="table-wrap">
       <table class="table">
-        <thead><tr><th>Kode</th><th>Layanan</th><th>Total</th><th>Status</th><th>Tanggal</th></tr></thead>
+        <thead><tr><th>Kode</th><th>Status</th><th>Layanan</th><th>Total</th><th>Tanggal</th></tr></thead>
         <tbody>
           <?php foreach (array_slice($orders, 0, 5) as $o): ?>
             <tr>
               <td><a href="<?= APP_URL ?>/dashboard/orders/<?= (int) $o['id'] ?>"><b><?= e($o['order_code']) ?></b></a></td>
+              <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
               <td><?= e($o['service_name'] ?? '-') ?></td>
               <td><?= formatRupiah((float) $o['total']) ?></td>
-              <td><span class="badge badge-<?= e($o['status']) ?>"><?= e(ORDER_STATUS_LABELS[$o['status']] ?? $o['status']) ?></span></td>
               <td class="num"><?= tgl('d M Y', $o['created_at']) ?></td>
             </tr>
           <?php endforeach; ?>

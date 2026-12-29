@@ -75,7 +75,7 @@ if ($portfolio) {
 .fbtn::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--ink);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
 .fbtn:hover,.fbtn.active{color:var(--ink)}
 .fbtn.active::after{transform:none}
-.fbtn-count{font-size:.62rem;color:var(--green)}
+.fbtn-count{font-size:.75rem;color:var(--green)}
 
 /* Daftar kasus: baris zig-zag */
 .pf-list{max-width:var(--container);margin:0 auto;padding:4rem clamp(1rem,4vw,3rem) 6rem}

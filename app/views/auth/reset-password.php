@@ -19,7 +19,7 @@ a {color:inherit;text-decoration:none;}
 .card-desc {font-size:.9rem;color:var(--muted);margin-bottom:1.5rem;line-height:1.6;}
 .form-group {margin-bottom:1.2rem;}
 label {display:block;font-size:.85rem;font-weight:500;margin-bottom:.45rem;color:var(--muted);}
-input[type="password"] {font-family:var(--ff-body);width:100%;padding:.6rem .75rem;border:1px solid var(--cream);border-radius:6px;font-size:.875rem;}
+input[type="password"] {font-family:var(--ff-body);width:100%;padding:.6rem .75rem;border:1px solid var(--cream);border-radius:6px;font-size:1rem;}
 input[type="password"]:focus {outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(23,116,79,.2);}
 .btn-primary {width:100%;padding:.8rem;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:8px;font-family:var(--ff-head);font-weight:700;font-size:1rem;letter-spacing:.04em;cursor:pointer;transition:background .2s,color .2s;}
 .btn-primary:hover {background:#165A41;border-color:#165A41;}
